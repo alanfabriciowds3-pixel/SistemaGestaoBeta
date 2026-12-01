@@ -33,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
         receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) { entregarFila(); }
         };
-        registerReceiver(receiver, new IntentFilter(NotificationListener.ACAO));
+            androidx.core.content.ContextCompat.registerReceiver(this, receiver, new IntentFilter(NotificationListener.ACAO), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
