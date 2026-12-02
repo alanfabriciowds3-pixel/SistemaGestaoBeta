@@ -3344,5 +3344,25 @@ setTimeout(function(){d.style.opacity='0';setTimeout(function(){d.remove();},450
 console.log('[v2] 28-I ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+const MAPA={
+ 'br.com.gabba.caixa':'caixa',
+ 'com.nu.production':'nubank',
+ 'com.c6bank.app':'c6',
+ 'br.com.intermedium':'inter',
+ 'com.google.android.apps.walletnfcrel':'caixa'
+};
+const _p=window.parsePaymentNotification;
+window.parsePaymentNotification=function(raw,src){
+ const r=_p(raw,src); if(!r)return r;
+ const k=String(src||'').toLowerCase();
+ for(const b in MAPA){ if(k.indexOf(b)>=0){ r.accountId=MAPA[b]; break; } }
+ return r;
+};
+console.log('[v2] 28-N ok');
+})();
+</script>
 </body>
 </html>
