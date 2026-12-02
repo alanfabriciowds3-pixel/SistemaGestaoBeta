@@ -2,6 +2,75 @@
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
 <meta charset="UTF-8">
+  <style>
+.qr-card {
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(15, 23, 42, .1);
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, .08);
+}
+.dark .qr-card {
+  background: rgba(30, 41, 59, .88);
+  border-color: rgba(148, 163, 184, .18);
+  box-shadow: 0 20px 50px rgba(2, 6, 23, .4);
+}
+.qr-panel {
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, .22);
+  width: 100%; max-width: 344px;
+  margin-left: auto; margin-right: auto;
+}
+.qr-panel .field { height: 38px; font-size: .75rem; padding: 0 .75rem; border-radius: .65rem; }
+.qr-panel .money-wrap .field { padding-left: 2.35rem; }
+.qr-panel .lbl { font-size: .6rem; letter-spacing: .04em; margin-bottom: 3px; line-height: 1.15; text-align: left; }
+.qr-panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: end; }
+@media (max-width: 420px) { .qr-panel-grid { grid-template-columns: minmax(0, 1fr); } }
+.qr-pill { background: #e2e8f0; border: 1px solid rgba(15, 23, 42, .12); color: #334155; }
+.dark .qr-pill { background: #1e263d; border-color: rgba(148, 163, 184, .16); color: #cbd5e1; }
+.qr-subbox { background: #f1f5f9; border: 1px solid rgba(15, 23, 42, .1); }
+.dark .qr-subbox { background: #0f172a; border-color: rgba(148, 163, 184, .16); }
+.qr-chip {
+  padding: 6px 10px; min-height: 32px; border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, .12); background: #e2e8f0;
+  color: #0f172a; font-size: 11px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+.dark .qr-chip { border-color: rgba(148, 163, 184, .16); background: #1e263d; color: #f1f5f9; }
+.qr-chip.selected { background: rgba(91, 77, 245, .18); border-color: #6366f1; color: #4338ca; }
+.dark .qr-chip.selected { color: #c7d2fe; }
+.hidden { display: none !important; }
+.qr-pct-fab {
+  position: fixed; left: 18px; bottom: 22px;
+  width: 56px; height: 56px; border-radius: 9999px; border: none;
+  background: #10b981; color: #fff; font-size: 15px; font-weight: 900;
+  box-shadow: 0 12px 28px rgba(16, 185, 129, .35);
+  cursor: pointer; z-index: 45;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .2s ease, background .3s ease;
+}
+.qr-pct-fab:hover { transform: scale(1.05); }
+.qr-nav-fab {
+  position: fixed; right: 18px; bottom: 22px;
+  width: 56px; height: 56px; border-radius: 9999px;
+  background: #1e293b; color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, .25);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .45);
+  cursor: pointer; z-index: 45;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform .2s ease, border-color .2s ease;
+}
+html:not(.dark) .qr-nav-fab {
+  background: #fff; color: #1e293b;
+  border-color: rgba(15, 23, 42, .14);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .16);
+}
+.qr-nav-fab:hover { transform: scale(1.05); border-color: #6366f1; }
+.receipt-surface { background: #1e283c; color: #f1f5f9; border: 1px solid rgba(148, 163, 184, .16); font-variant-numeric: tabular-nums; }
+.receipt-inner-box { background: #161e2e; border: 1px solid rgba(148, 163, 184, .14); }
+.money-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+</style>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistema de Gestão Definitivo</title>
 <meta name="theme-color" content="#4f46e5">
