@@ -3785,6 +3785,41 @@ window.renderAdminFinance=function(){try{_a.apply(this,arguments);}catch(e){}
 setTimeout(trocar,900);setTimeout(trocar,2500);
 console.log('[v2] 28-U ok');
 })();
+<script>
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='html.font-xlarge{--font-scale:20px}';
+document.head.appendChild(st);
+function removerTeto(){
+ try{Array.prototype.slice.call(document.querySelectorAll('button,a,label')).forEach(function(el){var t=(el.textContent||'').trim().toLowerCase();if(t.indexOf('zerar teto')>=0&&t.length<50&&!el.id)el.remove();});}catch(e){}
+}
+function addBtn(){
+ if(document.getElementById('btnFontXX'))return;
+ var alvo=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){return (b.getAttribute('data-font-btn')==='large')||((b.textContent||'').trim()==='A+');})[0];
+ if(!alvo)return;
+ try{if(getComputedStyle(alvo.parentNode).display==='grid')alvo.parentNode.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}catch(e){}
+ var b=document.createElement('button');
+ b.type='button';b.id='btnFontXX';b.setAttribute('data-font-btn','xlarge');b.textContent='A++';
+ b.className=(alvo.className||'').replace('bg-brand-600','bg-slate-200 dark:bg-slate-700').replace('text-white','text-slate-700 dark:text-slate-200');
+ b.onclick=function(){
+  try{
+   if(typeof setFont==='function'){setFont('xlarge');}
+   else{var h=document.documentElement;h.classList.remove('font-small','font-medium','font-large','font-xlarge');h.classList.add('font-xlarge');setLocal(STORAGE.fontScale,'xlarge');}
+  }catch(e){}
+ };
+ alvo.parentNode.appendChild(b);
+}
+var _af=window.applySavedFont;
+if(typeof _af==='function'){
+ window.applySavedFont=function(){try{document.documentElement.classList.remove('font-xlarge');}catch(e){}return _af.apply(this,arguments);};
+}
+document.addEventListener('click',function(){setTimeout(function(){removerTeto();addBtn();},80);},true);
+setTimeout(function(){removerTeto();addBtn();},900);
+setTimeout(function(){removerTeto();addBtn();},2500);
+console.log('[v2] 28-V ok');
+})();
+</script>
 </script>
 </body>
 </html>
