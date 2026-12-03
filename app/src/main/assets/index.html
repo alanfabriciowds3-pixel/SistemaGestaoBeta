@@ -3708,5 +3708,83 @@ window.renderAdminFinance=function(){try{_a.apply(this,arguments);}catch(e){}try
 console.log('[v2] 28-T ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+var SEL='';
+function M(v){return money(Number(v)||0);}
+function fechar(){var d=document.getElementById('fechNovo');if(d)d.classList.add('hidden');}
+window.fecharFechNovo=fechar;
+function meses(){var s={};orders.forEach(function(o){var m=(o.saida||'').slice(0,7);if(m)s[m]=1;});txs.forEach(function(t){var m=(t.date||'').slice(0,7);if(m)s[m]=1;});s[todayISO().slice(0,7)]=1;return Object.keys(s).sort().reverse();}
+function criar(){
+ var d=document.createElement('div');d.id='fechNovo';
+ d.className='hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 no-print';
+ d.onclick=function(e){if(e.target===d)fechar();};
+ d.innerHTML='<div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[92vh] overflow-hidden">'+
+ '<div class="p-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50">'+
+ '<span class="text-xl">📅</span><b class="text-sm font-extrabold text-slate-900 dark:text-white flex-1">Fechamento Mensal</b>'+
+ '<select id="fechNovoMes" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 dark:text-slate-200"></select>'+
+ '<button type="button" onclick="fecharFechNovo()" class="text-slate-400 text-2xl font-bold px-1">×</button></div>'+
+ '<div id="fechNovoBody" class="p-4 overflow-y-auto space-y-3 num-align flex-1"></div>'+
+ '<div class="p-3 border-t border-slate-100 dark:border-slate-700"><button type="button" onclick="fecharFechNovo()" class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold">Fechar</button></div></div>';
+ document.body.appendChild(d);
+ d.querySelector('#fechNovoMes').onchange=function(e){SEL=e.target.value;desenhar();};
+ return d;
+}
+function abrir(){var d=document.getElementById('fechNovo')||criar();if(!SEL)SEL=todayISO().slice(0,7);desenhar();d.classList.remove('hidden');}
+window.abrirFechNovo=abrir;
+function desenhar(){
+ var sel=document.getElementById('fechNovoMes');
+ var ms=meses();if(ms.indexOf(SEL)<0)SEL=ms[0]||todayISO().slice(0,7);
+ if(sel){sel.innerHTML=ms.map(function(m){return '<option value="'+m+'">'+fmtMonthYearLabel(m)+'</option>';}).join('');sel.value=SEL;}
+ var m=SEL, mo=orders.filter(function(o){return (o.saida||'').startsWith(m);});
+ var bruto=0,frete=0,lucroPed=0,cli={};
+ mo.forEach(function(o){var v=calcValores(o);bruto+=Number(v.faturamento)||0;frete+=Number(v.meuCustoFrete)||0;lucroPed+=Number(v.lucroLiq)||0;
+  var k=(o.cliente||'Cliente').trim();if(!cli[k])cli[k]={n:0,lucro:0,frete:0};cli[k].n++;cli[k].lucro+=Number(v.lucroLiq)||0;cli[k].frete+=Number(v.meuCustoFrete)||0;});
+ var desps=txs.filter(function(t){return (t.date||'').startsWith(m)&&t.status==='paid'&&t.type==='expense';});
+ var op=0,dv=0;desps.forEach(function(t){var c=t.cat||'',a=Number(t.amount)||0;if(/fornecedor|log[ií]stica|frete|mercadoria/i.test(c))return;if(typeof isBusinessCat==='function'&&isBusinessCat(c))op+=a;else dv+=a;});
+ var lucro=lucroPed-op;var pct=bruto>0?(lucro/bruto*100):0;
+ var teto=0;try{var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});if(typeof getTetoConsumedAmount==='function')teto=getTetoConsumedAmount(tt,m);}catch(e){}
+ var tetoLim=3000;try{tetoLim=getLocal(STORAGE.teto,{limit:3000}).limit||3000;}catch(e){}
+ /* despesas agrupadas */
+ var g={};desps.forEach(function(t){var c=t.cat||'Outros';if(!g[c])g[c]=[];g[c].push(t);});
+ var despHtml=Object.keys(g).sort(function(a,b){return g[b].reduce(function(s,t){return s+(Number(t.amount)||0);},0)-g[a].reduce(function(s,t){return s+(Number(t.amount)||0);},0);}).map(function(c){
+  var arr=g[c],tot=arr.reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  return '<details class="bg-white/90 dark:bg-slate-800/90 rounded-xl border border-slate-200/70 dark:border-slate-700 px-3 py-2"><summary class="flex justify-between text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"><span>'+escapeHtml(c)+' <span class="text-slate-400 font-normal">('+arr.length+')</span></span><span class="text-rose-500">'+M(tot)+'</span></summary><div class="mt-1.5 space-y-1">'+arr.map(function(t){return '<div class="flex justify-between text-[11px] text-slate-500"><span class="truncate pr-2">'+(t.date||'').split('-').reverse().join('/')+' · '+escapeHtml(t.desc||'')+'</span><span>'+M(t.amount)+'</span></div>';}).join('')+'</div></details>';
+ }).join('');
+ /* cartões */
+ var carHtml=(cardsConfig||[]).map(function(c){
+  var lim=Number(c.limit)||0,usado=Number(c.currentBill)||0,disp=Math.max(0,lim-usado);
+  var pu=lim>0?(usado/lim*100):0,pd=100-pu;
+  return '<div class="py-2"><div class="flex justify-between text-xs font-bold text-slate-700 dark:text-slate-200"><span>'+escapeHtml(c.name)+'</span><span>'+M(usado)+' / '+M(lim)+'</span></div><div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-1"><i style="display:block;height:100%;width:'+pu.toFixed(1)+'%;background:#a855f7"></i></div><p class="text-[10px] text-slate-500 mt-1">'+pu.toFixed(1)+'% usado · disponível '+M(disp)+' ('+pd.toFixed(1)+'%)</p></div>';
+ }).join('');
+ /* clientes */
+ var rankHtml=Object.keys(cli).sort(function(a,b){return cli[b].lucro-cli[a].lucro;}).map(function(k){
+  var sh=lucroPed>0?(cli[k].lucro/lucroPed*100):0;
+  return '<div class="py-1.5 border-b border-slate-100 dark:border-slate-700/50 last:border-0"><div class="flex justify-between text-[12.5px]"><b class="text-slate-700 dark:text-slate-200">'+escapeHtml(k)+'</b><strong class="text-emerald-600 dark:text-emerald-400">'+M(cli[k].lucro)+'</strong></div><div class="flex justify-between text-[10px] text-slate-500"><span>'+cli[k].n+' pedido(s) · frete '+M(cli[k].frete)+'</span><span>'+sh.toFixed(1)+'% do lucro</span></div></div>';
+ }).join('');
+ var body='<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4">'+
+  '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Resultado do negócio</p>'+
+  '<div class="flex justify-between py-1"><span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Receita bruta</span><b class="text-sm text-indigo-600 dark:text-indigo-400">'+M(bruto)+'</b></div>'+
+  '<div class="flex justify-between py-1"><span class="text-[11px] font-bold uppercase text-rose-500">(−) Frete</span><b class="text-sm text-rose-500">'+M(frete)+'</b></div>'+
+  '<div class="flex justify-between py-1"><span class="text-[11px] font-bold uppercase text-sky-600 dark:text-sky-400">(=) Receita líquida</span><b class="text-sm text-sky-600 dark:text-sky-400">'+M(lucroPed)+'</b></div>'+
+  '<div class="flex justify-between py-1"><span class="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">(−) Despesas operacionais</span><b class="text-sm text-amber-600 dark:text-amber-400">'+M(op)+'</b></div>'+
+  '<div class="border-t border-slate-200 dark:border-slate-700 mt-2 pt-2 flex justify-between items-baseline"><span class="text-[11px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">(=) Lucro líquido</span><span class="text-xl font-black text-emerald-600 dark:text-emerald-400">'+M(lucro)+'</span></div>'+
+  '<p class="text-[10px] text-slate-500 mt-1">Margem líquida '+pct.toFixed(1)+'%</p></div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Despesas do mês · toque para abrir</p>'+(despHtml||'<p class="text-xs text-slate-400">Sem despesas.</p>')+'</div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border p-4" style="border-color:rgba(168,85,247,.35)"><p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-1">Cartão de crédito</p>'+(carHtml||'<p class="text-xs text-slate-400">Sem cartões.</p>')+'</div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border p-4" style="border-color:rgba(251,113,133,.35)"><p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500 mb-2">Pessoal · fora do negócio</p><div class="flex justify-between text-xs py-1"><span class="text-slate-500">Cartão e outras</span><b class="text-purple-600 dark:text-purple-400">'+M(dv)+'</b></div><div class="flex justify-between text-xs py-1"><span class="text-slate-500">Teto consumido</span><b>'+M(teto)+' de '+M(tetoLim)+'</b></div></div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Ranking de clientes</p>'+(rankHtml||'<p class="text-xs text-slate-400 py-2">Sem clientes.</p>')+'</div>';
+ document.getElementById('fechNovoBody').innerHTML=body;
+}
+function trocar(){var el=document.querySelector('[onclick="openChartsModal()"]');if(el)el.setAttribute('onclick','abrirFechNovo()');}
+var _a=window.renderAdminFinance;
+window.renderAdminFinance=function(){try{_a.apply(this,arguments);}catch(e){}
+ try{var l=document.getElementById('adm-fin-list');if(l&&l.innerHTML.indexOf('Conta Negócio')<0){var s=0;try{s=(typeof getAccountBalance==='function')?getAccountBalance('negocio'):0;}catch(e){}l.insertAdjacentHTML('afterbegin','<div class="p-3.5 m-3 rounded-2xl border border-teal-200 dark:border-teal-800/50 bg-teal-50/70 dark:bg-teal-900/20 num-align"><p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">Conta Negócio</p><p class="text-lg font-black text-slate-900 dark:text-white">'+M(s)+'</p></div>');}}catch(e){}
+};
+setTimeout(trocar,900);setTimeout(trocar,2500);
+console.log('[v2] 28-U ok');
+})();
+</script>
 </body>
 </html>
