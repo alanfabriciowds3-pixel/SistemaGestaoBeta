@@ -3410,5 +3410,24 @@ if(typeof _rmc==='function'){
 console.log('[v2] 28-L1 ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+try{
+ setTimeout(function(){
+  var d=new Date(); d.setDate(0);
+  var prev=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  var k='lembrete_fech_'+prev;
+  if(!(closedMonthsMap||{})[prev] && !localStorage.getItem(k)){
+   localStorage.setItem(k,'1');
+   setTimeout(function(){
+    if(typeof showAppToast==='function')showAppToast('⚠️ '+fmtMonthYearLabel(prev)+' ainda não foi fechado.');
+   },2500);
+  }
+ },1500);
+}catch(e){}
+console.log('[v2] 28-L2 ok');
+})();
+</script>
 </body>
 </html>
