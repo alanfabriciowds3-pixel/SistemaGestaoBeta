@@ -4183,6 +4183,109 @@ var _n=0;var _iv=setInterval(function(){garantirAjuste();if(++_n>30)clearInterva
 LOG('ok');
 })();
 </script>
+<!-- ===== 28-Y : MELHORIAS (backup, post-it, teto, conta negócio) ===== -->
+<script>
+(function(){
+'use strict';
+var LOG=function(m){try{console.log('[v7] 28-Y '+m);}catch(e){}};
+var OBS_KEY='gestao_obs_v1';
+var K_TETO='gestao_premium_teto';
+function money(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function getObs(){try{var o=JSON.parse(localStorage.getItem(OBS_KEY)||'[]');return Array.isArray(o)?o:[];}catch(e){return[];}}
+function setObs(a){localStorage.setItem(OBS_KEY,JSON.stringify(a));}
+
+function renomear(root,de,para){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+  while(n=w.nextNode()){if(n.nodeValue&&n.nodeValue.indexOf(de)>=0&&!n.__w7){n.nodeValue=n.nodeValue.replace(de,para);n.__w7=true;}}
+}
+function perigosos(){
+  var els=document.querySelectorAll('button,label');
+  for(var i=0;i<els.length;i++){
+    var el=els[i],t=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if((/Restaurar Padrão/.test(t)||/Zerar Tudo \(Do Zero\)/.test(t))&&!el.dataset.w7h){el.dataset.w7h='1';el.style.display='none';}
+  }
+}
+function zonaRisco(){
+  var sub=document.getElementById('settingsSubPanel');
+  if(!sub||document.getElementById('w7zona'))return;
+  var b=document.createElement('button');
+  b.id='w7zona';b.type='button';b.textContent='⚠️ Zona de risco';
+  b.className='w-full text-left px-2 py-1.5 rounded-lg text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:bg-white/60 dark:hover:bg-slate-700/50 cursor-pointer';
+  b.onclick=function(){
+    var aberto=b.dataset.open==='1',els=document.querySelectorAll('[data-w7h]');
+    for(var i=0;i<els.length;i++)els[i].style.display=aberto?'none':'';
+    b.dataset.open=aberto?'0':'1';b.textContent=aberto?'⚠️ Zona de risco':'⚠️ Fechar zona de risco';
+  };
+  sub.appendChild(b);
+}
+function menu(){
+  var sub=document.getElementById('settingsSubPanel');
+  if(sub){
+    renomear(sub,'Exportar Backup','Salvar dados (.json)');
+    renomear(sub,'Importar Backup','Restaurar dados (.json)');
+    renomear(sub,'Baixar Sistema (.html)','Salvar programa (.html)');
+  }
+  perigosos();zonaRisco();
+}
+
+function renderStrip(){
+  var card=document.getElementById('qrSearchCard');if(!card)return;
+  var strip=document.getElementById('w7-obs');
+  if(!strip){
+    strip=document.createElement('div');strip.id='w7-obs';
+    strip.className='hidden mt-1.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60';
+    var m=document.getElementById('qrSearchMatches');
+    if(m&&m.parentNode)m.parentNode.insertBefore(strip,m);else card.appendChild(strip);
+  }
+  var obs=getObs().filter(function(o){return !o.done;});
+  if(!obs.length){strip.classList.add('hidden');strip.innerHTML='';return;}
+  var o=obs[0];strip.classList.remove('hidden');
+  strip.innerHTML='<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8">'+
+    '<span data-a="open" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer">📎 '+String(o.text).replace(/</g,'&lt;')+'</span>'+
+    '<button type="button" data-a="ok" style="flex:none;padding:2px 7px;border-radius:6px;background:transparent;border:1px solid #334155;color:#34d399;font-size:11px">✓</button>'+
+    '<button type="button" data-a="del" style="flex:none;padding:2px 7px;border-radius:6px;background:transparent;border:1px solid #334155;color:#f87171;font-size:11px">🗑</button></div>';
+  strip.querySelector('[data-a="open"]').onclick=function(){try{qrAbrirObs();}catch(e){}};
+  strip.querySelector('[data-a="ok"]').onclick=function(){var a=getObs();for(var i=0;i<a.length;i++){if(a[i].id===o.id)a[i].done=true;}setObs(a);renderStrip();};
+  strip.querySelector('[data-a="del"]').onclick=function(){setObs(getObs().filter(function(x){return x.id!==o.id;}));renderStrip();};
+}
+
+function garantirAjuste(){
+  var t;try{t=JSON.parse(localStorage.getItem(K_TETO)||'null');}catch(e){return;}
+  if(!t)return;if(!Array.isArray(t.cycleExpenses))t.cycleExpenses=[];
+  for(var i=0;i<t.cycleExpenses.length;i++){if(String(t.cycleExpenses[i].id)==='w7_ajuste_nov1153')return;}
+  t.cycleExpenses.push({id:'w7_ajuste_nov1153',desc:'Ajuste: valor não lançado (nov/2026)',amount:1153,date:'2026-11-30',source:'ajuste',cat:'Gasto'});
+  localStorage.setItem(K_TETO,JSON.stringify(t));
+  try{if(typeof updateTetoFab==='function')updateTetoFab();}catch(e){}
+}
+
+function mergeNegocio(){
+  var l=document.getElementById('adm-fin-list');
+  if(l){for(var i=0;i<l.children.length;i++){var el=l.children[i];if((el.textContent||'').indexOf('Conta Negócio')>=0&&el.dataset.w7nc!=='1'){el.style.display='none';el.dataset.w7nc='1';}}}
+  var p=document.getElementById('adm-total-profit');if(!p)return;
+  var card=p.closest('.bg-gradient-to-br');if(!card)return;
+  var box=document.getElementById('w7-negocio');
+  if(!box){box=document.createElement('div');box.id='w7-negocio';
+    box.style.cssText='position:relative;z-index:10;margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25)';
+    card.appendChild(box);}
+  var m=todayISO().slice(0,7);
+  var paid=(typeof txs!=='undefined'?txs:[]).filter(function(t){return t.accountId==='negocio'&&(t.date||'').startsWith(m)&&t.status==='paid';});
+  var rec=paid.filter(function(t){return t.type==='income'||t.type==='transfer_in';}).reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  var des=paid.filter(function(t){return t.type==='expense'||t.type==='transfer_out';}).reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  box.innerHTML='<div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;text-transform:uppercase;color:#94a3b8;letter-spacing:.04em"><span>Conta Negócio</span><span>'+m.split('-').reverse().join('/')+'</span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:6px">'+
+    '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Entradas</div><div style="font-size:11px;font-weight:900;color:#34d399">'+money(rec)+'</div></div>'+
+    '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Saídas</div><div style="font-size:11px;font-weight:900;color:#f87171">'+money(des)+'</div></div>'+
+    '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Resultado</div><div style="font-size:11px;font-weight:900;color:'+(rec-des>=0?'#34d399':'#f87171')+'">'+money(rec-des)+'</div></div></div>';
+}
+
+var _t=0;
+function tick(){var a=Date.now();if(a-_t<700)return;_t=a;
+  try{menu();}catch(e){}try{renderStrip();}catch(e){}try{mergeNegocio();}catch(e){}}
+setInterval(tick,900);setTimeout(tick,600);
+var _n=0;var _iv=setInterval(function(){garantirAjuste();if(++_n>30)clearInterval(_iv);},2000);
+LOG('ok');
+})();
 </script>
 </body>
 </html>
