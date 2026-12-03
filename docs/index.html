@@ -4873,5 +4873,7 @@ setInterval(tick,300);setTimeout(tick,200);
 try{console.log('[v14] 28-INV5 ok');}catch(e){}
 })();
 </script>
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
 </html>
