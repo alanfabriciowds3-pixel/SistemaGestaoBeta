@@ -3584,5 +3584,56 @@ setTimeout(function(){d.style.transition='opacity .4s';d.style.opacity='0';setTi
 console.log('[v2] 28-R ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+function zerarValores(){
+ if(!window.confirm('Zerar TODOS os valores (saldos, cartões, lançamentos, teto)?\nOs clientes serão mantidos.'))return;
+ try{txs=[];}catch(e){}
+ try{orders=[];}catch(e){}
+ try{cardsConfig.forEach(function(c){c.currentBill=0;c.history=[];});}catch(e){}
+ try{var t=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});t.cycleExpenses=[];setLocal(STORAGE.teto,t);}catch(e){}
+ try{closedMonthsMap={};}catch(e){}
+ try{saveAll();}catch(e){}
+ try{if(typeof renderFinance==='function')renderFinance();}catch(e){}
+ try{if(typeof renderAdminFinance==='function')renderAdminFinance();}catch(e){}
+ try{if(typeof updateTetoFab==='function')updateTetoFab();}catch(e){}
+ try{showAppToast('Valores zerados. Clientes mantidos.');}catch(e){}
+}
+function limpar(){
+ try{
+  Array.prototype.slice.call(document.querySelectorAll('button,a,label')).forEach(function(el){
+   var t=(el.textContent||'').trim().toLowerCase();
+   if(t.indexOf('zerar tudo')>=0&&t.length<70&&!el.id)el.remove();
+  });
+ }catch(e){}
+}
+function botao(){
+ if(document.getElementById('btnZerarValores'))return;
+ var alvo=Array.prototype.slice.call(document.querySelectorAll('button,a,label')).filter(function(el){return (el.textContent||'').indexOf('Restaurar Padrão')>=0;})[0];
+ if(!alvo)return;
+ var b=document.createElement('button');
+ b.type='button';b.id='btnZerarValores';
+ b.className='w-full text-left px-2 py-2 rounded-lg text-[12px] font-bold text-rose-600 dark:text-rose-400 hover:bg-white/60 dark:hover:bg-slate-700/50 cursor-pointer';
+ b.textContent='🗑️ Zerar valores (mantém clientes)';
+ b.onclick=zerarValores;
+ alvo.parentNode.insertBefore(b,alvo.nextSibling);
+}
+window.toggleSelectedMonthClosingStatus=function(){
+ var m=(document.getElementById('chartMonthSelector')||{}).value;if(!m)return;
+ try{closedMonthsMap[m]=!closedMonthsMap[m];}catch(e){}
+ try{saveAll();}catch(e){}
+ var cl=false;try{cl=Boolean(closedMonthsMap[m]);}catch(e){}
+ var b=document.getElementById('chart-month-status-badge'),btn=document.getElementById('btnToggleMonthClosingStatus');
+ if(b){b.textContent=cl?'Mês Fechado':'Mês Aberto';b.className=cl?'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400':'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';}
+ if(btn)btn.textContent=cl?'Reabrir Mês':'Fechar Mês';
+ try{window.renderMonthlyClosingContent();}catch(e){}
+ try{showAppToast(cl?'Mês fechado.':'Mês reaberto.');}catch(e){}
+};
+document.addEventListener('click',function(){setTimeout(function(){limpar();botao();},80);},true);
+setTimeout(function(){limpar();botao();},900);setTimeout(function(){limpar();botao();},2500);
+console.log('[v2] 28-S ok');
+})();
+</script>
 </body>
 </html>
