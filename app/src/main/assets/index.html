@@ -3584,5 +3584,76 @@ setTimeout(function(){d.style.transition='opacity .4s';d.style.opacity='0';setTi
 console.log('[v2] 28-R ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+function n(v){return Number(v)||0;}
+function M(v){return money(n(v));}
+function mesSel(){var s=document.getElementById('chartMonthSelector');return (s&&s.value)||todayISO().slice(0,7);}
+function linha(l,v,c){return '<div class="flex justify-between items-baseline py-1.5"><span class="text-[11px] font-extrabold uppercase tracking-wider '+(c||'text-slate-500')+'">'+l+'</span><span class="font-black text-sm '+(c||'')+'">'+v+'</span></div>';}
+function montar(){
+ var m=mesSel();
+ var mo=orders.filter(function(o){return (o.saida||'').startsWith(m);});
+ var bruto=0,margem=0,frete=0,cli={};
+ mo.forEach(function(o){
+  var v=calcValores(o);
+  bruto+=n(v.faturamento);margem+=n(v.margemVal);frete+=n(v.meuCustoFrete);
+  var k=(o.cliente||'Cliente').trim();
+  if(!cli[k])cli[k]={lucro:0,frete:0};
+  cli[k].lucro+=n(v.lucroLiq);cli[k].frete+=n(v.meuCustoFrete);
+ });
+ var liq=margem-frete;
+ var op=0,dv=0;
+ txs.filter(function(t){return (t.date||'').startsWith(m)&&t.status==='paid'&&t.type==='expense';}).forEach(function(t){
+  var c=t.cat||'',a=n(t.amount);
+  if(/fornecedor|log[ií]stica|frete|mercadoria/i.test(c))return;
+  if(typeof isBusinessCat==='function'&&isBusinessCat(c))op+=a;else dv+=a;
+ });
+ var lucroNeg=liq-op;
+ var pct=bruto>0?(lucroNeg/bruto*100):0;
+ var teto=0;
+ try{var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});if(typeof getTetoConsumedAmount==='function')teto=getTetoConsumedAmount(tt,m);}catch(e){}
+ var cliHtml=Object.keys(cli).sort(function(a,b){return cli[b].lucro-cli[a].lucro;}).map(function(k){
+  return '<div class="flex justify-between items-center py-1.5 border-b border-slate-100 dark:border-slate-700/50 last:border-0"><div><p class="text-[13px] font-bold text-slate-800 dark:text-slate-200">'+escapeHtml(k)+'</p><p class="text-[10px] text-slate-500">frete '+M(cli[k].frete)+'</p></div><strong class="text-[13px] text-emerald-600 dark:text-emerald-400">'+M(cli[k].lucro)+'</strong></div>';
+ }).join('');
+ return '<div class="space-y-3">'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4 num-align">'+
+ '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Resultado do negócio</p>'+
+ linha('Receita bruta',M(bruto),'text-indigo-600 dark:text-indigo-400')+
+ linha('(−) Frete · adiantamento',M(frete),'text-rose-500')+
+ linha('(=) Receita líquida',M(liq),'text-sky-600 dark:text-sky-400')+
+ linha('(−) Despesas operacionais',M(op),'text-amber-600 dark:text-amber-400')+
+ '<div class="border-t border-slate-200 dark:border-slate-700 mt-2 pt-2 flex justify-between items-baseline"><span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">(=) Lucro líquido</span><span class="text-xl font-black text-emerald-600 dark:text-emerald-400">'+M(lucroNeg)+'</span></div>'+
+ '<p class="text-[10px] text-slate-500 mt-1">Margem líquida de '+pct.toFixed(1)+'%</p>'+
+ '</div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border p-4 num-align" style="border-color:rgba(192,132,252,.35)">'+
+ '<p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Despesas pessoais · fora do negócio</p>'+
+ '<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Cartão e outras</span><strong class="text-purple-600 dark:text-purple-400">'+M(dv)+'</strong></div>'+
+ '<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Teto consumido</span><strong>'+M(teto)+'</strong></div>'+
+ '</div>'+
+ '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4 num-align">'+
+ '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Resultado por cliente</p>'+
+ (cliHtml||'<p class="text-xs text-slate-400 py-2">Sem clientes neste mês.</p>')+
+ '</div></div>';
+}
+function pintar(){
+ var box=document.querySelector('#chartsModal .overflow-y-auto');
+ if(!box)return;
+ box.innerHTML=montar();
+}
+function negocio(){
+ var l=document.getElementById('adm-fin-list');
+ if(!l)return;
+ if(l.innerHTML.indexOf('Conta Negócio')>=0)return;
+ var saldo=0;try{saldo=(typeof getAccountBalance==='function')?getAccountBalance('negocio'):0;}catch(e){}
+ l.insertAdjacentHTML('afterbegin','<div class="p-3.5 m-3 rounded-2xl border border-teal-200 dark:border-teal-800/50 bg-teal-50/70 dark:bg-teal-900/20 num-align"><p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">Conta Negócio</p><p class="text-lg font-black text-slate-900 dark:text-white">'+M(saldo)+'</p></div>');
+}
+var _r=window.renderMonthlyClosingContent;
+window.renderMonthlyClosingContent=function(){_r.apply(this,arguments);try{pintar();}catch(e){}};
+var _a=window.renderAdminFinance;
+window.renderAdminFinance=function(){_a.apply(this,arguments);try{negocio();}catch(e){}};
+setTimeout(function(){try{pintar();}catch(e){}},1200);
+console.log('[v2] 28-Q ok');
+</script>
 </body>
 </html>
