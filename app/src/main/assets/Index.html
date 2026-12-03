@@ -4003,5 +4003,48 @@ console.log('[v2] 28-V ok');
   LOG('ok');
 })();
 </script>
+<!-- ===== 28-X : CORREÇÃO REAL DO ESTORNO ===== -->
+<script>
+(function(){
+'use strict';
+window.deleteTx = function(id){
+  askAppConfirm('Estornar lançamento','O dinheiro volta pra conta e o pedido volta pra "A Receber". Confirmar?').then(function(ok){
+    if(!ok) return;
+    var tx = txs.find(function(t){ return t.id === id; });
+    if(tx && tx.refId && tx.type === 'income'){
+      var o = orders.find(function(x){ return x.id === tx.refId; });
+      if(o){
+        o.isFinalized = false;
+        o.finalizedAt = '';
+        o.clienteRecebeu = '';
+        try{ delete o.receivableAmount; }catch(e){ o.receivableAmount = null; }
+      }
+    }
+    txs = txs.filter(function(t){ return t.id !== id && t.paidFrom !== id; });
+    try{
+      var t = getLocal(STORAGE.teto, {limit:3000, cycleExpenses:[]});
+      if(t && Array.isArray(t.cycleExpenses)){
+        t.cycleExpenses = t.cycleExpenses.filter(function(e){ return String(e.id) !== String(id); });
+        setLocal(STORAGE.teto, t);
+      }
+    }catch(e){}
+    saveAll();
+    try{ updateTetoFab(); }catch(e){}
+    renderFinance();
+    try{ if(currentTab === 'orders') renderOrders(); }catch(e){}
+    showAppToast('Estornado: dinheiro voltou pra conta e pedido está em "A Receber".');
+  });
+};
+window.addEventListener('click', function(ev){
+  var el = ev.target && ev.target.closest ? ev.target.closest('[onclick]') : null;
+  if(!el) return;
+  var oc = el.getAttribute('onclick') || '';
+  var m = oc.match(/^\s*deleteTx\(\s*['"]([^'"]+)['"]\s*\)/);
+  if(!m) return;
+  ev.preventDefault(); ev.stopPropagation();
+  window.deleteTx(m[1]);
+}, true);
+})();
+</script>
 </body>
 </html>
