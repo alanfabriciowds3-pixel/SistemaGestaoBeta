@@ -4287,5 +4287,141 @@ var _n=0;var _iv=setInterval(function(){garantirAjuste();if(++_n>30)clearInterva
 LOG('ok');
 })();
 </script>
+<!-- ===== 28-Z : ajuste no teto, ciclo nos pedidos, admin igual, conta negócio no fechamento ===== -->
+<script>
+(function(){
+'use strict';
+var LOG=function(m){try{console.log('[v8] 28-Z '+m);}catch(e){}};
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function rot(m){try{return fmtMonthYearLabel(m);}catch(e){return m;}}
+var W8_MES=null;
+
+/* esconde o card Conta Negócio que o 28-Y pôs no Resumo Geral */
+var css=document.createElement('style');
+css.textContent='#w7-negocio{display:none !important}';
+document.head.appendChild(css);
+
+/* ---------- 1) TETO: botão de ajuste manual ---------- */
+function ajusteTeto(){
+  var lista=document.getElementById('qrTetoItensList');if(!lista)return;
+  if(document.getElementById('w8-ajuste'))return;
+  var box=document.createElement('div');box.id='w8-ajuste';box.style.cssText='margin-top:10px';
+  box.innerHTML='<button type="button" id="w8-ajuste-btn" style="width:100%;padding:8px;border-radius:10px;background:transparent;border:1px dashed #475569;color:#94a3b8;font-size:11px;font-weight:800">＋ Ajuste manual</button>'+
+   '<div id="w8-ajuste-form" style="display:none;margin-top:8px;flex-direction:column;gap:6px">'+
+   '<input id="w8-ajuste-desc" placeholder="Descrição do ajuste" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;font-size:12px">'+
+   '<div style="display:flex;gap:6px"><input id="w8-ajuste-valor" inputmode="decimal" placeholder="0,00" style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;font-size:12px">'+
+   '<button type="button" id="w8-ajuste-salvar" style="padding:8px 14px;border-radius:8px;background:#4f46e5;color:#fff;font-size:12px;font-weight:800">Salvar</button></div></div>';
+  lista.parentNode.insertBefore(box,lista.nextSibling);
+  box.querySelector('#w8-ajuste-btn').onclick=function(){
+    var f=box.querySelector('#w8-ajuste-form');
+    f.style.display=(f.style.display==='none'||!f.style.display)?'flex':'none';
+  };
+  box.querySelector('#w8-ajuste-salvar').onclick=function(){
+    var desc=box.querySelector('#w8-ajuste-desc').value.trim();
+    var raw=box.querySelector('#w8-ajuste-valor').value.replace(/[^\d.,-]/g,'');
+    if(raw.indexOf(',')>-1)raw=raw.replace(/\./g,'').replace(',','.');
+    var v=parseFloat(raw)||0;
+    if(v<=0){try{showAppToast('Valor inválido.','error');}catch(e){}return;}
+    var sel=document.getElementById('tetoMonthSelector');
+    var m=(sel&&sel.value)||hoje().slice(0,7);
+    try{
+      var t=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+      if(!Array.isArray(t.cycleExpenses))t.cycleExpenses=[];
+      t.cycleExpenses.push({id:(typeof genId==='function'?genId():'_aj'+Date.now()),desc:desc||'Ajuste manual',amount:v,date:m+'-15',source:'ajuste',cat:'Gasto'});
+      setLocal(STORAGE.teto,t);
+    }catch(e){}
+    box.querySelector('#w8-ajuste-desc').value='';box.querySelector('#w8-ajuste-valor').value='';
+    try{qrAtualizarModalTeto();}catch(e){}
+    try{showAppToast('Ajuste lançado no teto.');}catch(e){}
+  };
+}
+
+/* ---------- 2) PEDIDOS: cards por ciclo ---------- */
+function mesesPedidos(){
+  var s={};orders.forEach(function(o){var m=(o.saida||'').slice(0,7);if(m)s[m]=1;});
+  s[hoje().slice(0,7)]=1;return Object.keys(s).sort().reverse();
+}
+function mesSel(){var s=document.getElementById('w8-month');return (s&&s.value)||W8_MES||hoje().slice(0,7);}
+function seletorPedidos(){
+  var c=document.getElementById('ord-count');if(!c)return;
+  if(document.getElementById('w8-month'))return;
+  var card=c.parentElement,grid=card.parentElement;
+  var w=document.createElement('div');w.className='flex items-center justify-between gap-2 px-1';
+  w.innerHTML='<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ciclo</span><select id="w8-month" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 dark:text-slate-200"></select>';
+  grid.parentNode.insertBefore(w,grid);
+  w.querySelector('select').onchange=function(){W8_MES=this.value;pintarPedidos();pintarAdmin();};
+}
+function opcoesPedidos(){
+  var s=document.getElementById('w8-month');if(!s)return;
+  var ms=mesesPedidos(),cur=s.value||W8_MES||hoje().slice(0,7);
+  if(ms.indexOf(cur)<0)ms.push(cur);ms.sort().reverse();
+  s.innerHTML=ms.map(function(m){var f=false;try{f=Boolean(closedMonthsMap[m]);}catch(e){}return '<option value="'+m+'">'+rot(m)+(f?' · fechado':'')+'</option>';}).join('');
+  if(ms.indexOf(cur)>=0)s.value=cur;W8_MES=s.value;
+}
+function pintarPedidos(){
+  var m=mesSel(),n=0,inv=0,fat=0,lucro=0;
+  orders.forEach(function(o){if((o.saida||'').startsWith(m)){var v=calcValores(o);n++;inv+=v.inv;fat+=v.faturamento;lucro+=v.lucroLiq;}});
+  var e;
+  if(e=document.getElementById('ord-count'))e.textContent=n;
+  if(e=document.getElementById('ord-inv'))e.textContent=M(inv);
+  if(e=document.getElementById('ord-fat'))e.textContent=M(fat);
+  if(e=document.getElementById('ord-profit'))e.textContent=M(lucro);
+}
+function pintarAdmin(){
+  var m=mesSel(),fat=0,lucro=0;
+  orders.forEach(function(o){if((o.saida||'').startsWith(m)){var v=calcValores(o);fat+=v.faturamento;lucro+=v.lucroLiq;}});
+  var p=document.getElementById('adm-total-profit');if(p)p.textContent=M(lucro);
+  var f=document.getElementById('adm-total-fat');if(f)f.textContent=M(fat);
+}
+
+/* ---------- 4) CONTA NEGÓCIO dentro do Fechamento ---------- */
+function esconderNegocioAdm(){
+  var l=document.getElementById('adm-fin-list');if(!l)return;
+  for(var i=0;i<l.children.length;i++){var el=l.children[i];if((el.textContent||'').indexOf('Conta Negócio')>=0)el.style.display='none';}
+}
+function negocioFech(){
+  var body=document.getElementById('fechNovoBody');if(!body)return;
+  if(document.getElementById('w8-negocio'))return;
+  var sel=document.getElementById('fechNovoMes');
+  var m=(sel&&sel.value)||hoje().slice(0,7);
+  var paid=(typeof txs!=='undefined'?txs:[]).filter(function(t){return t.accountId==='negocio'&&(t.date||'').startsWith(m)&&t.status==='paid';});
+  var rec=paid.filter(function(t){return t.type==='income'||t.type==='transfer_in';}).reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  var des=paid.filter(function(t){return t.type==='expense'||t.type==='transfer_out';}).reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  var d=document.createElement('div');d.id='w8-negocio';
+  d.className='bg-white/90 dark:bg-slate-800/90 rounded-2xl border p-4 num-align';
+  d.style.borderColor='rgba(45,212,191,.35)';
+  d.innerHTML='<div style="display:flex;justify-content:space-between"><p class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-300">Conta Negócio</p><span class="text-[10px] font-bold text-slate-400">'+rot(m)+'</span></div>'+
+   '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:8px">'+
+   '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Entradas</div><div style="font-size:12px;font-weight:900;color:#34d399">'+M(rec)+'</div></div>'+
+   '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Saídas</div><div style="font-size:12px;font-weight:900;color:#f87171">'+M(des)+'</div></div>'+
+   '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">Resultado</div><div style="font-size:12px;font-weight:900;color:'+(rec-des>=0?'#34d399':'#f87171')+'">'+M(rec-des)+'</div></div></div>';
+  body.appendChild(d);
+}
+
+/* ---------- wrappers ---------- */
+var _ro=window.renderOrders;
+if(typeof _ro==='function')window.renderOrders=function(){var r=_ro.apply(this,arguments);try{seletorPedidos();opcoesPedidos();pintarPedidos();}catch(e){}return r;};
+var _rao=window.renderAdminOrders;
+if(typeof _rao==='function')window.renderAdminOrders=function(){var r=_rao.apply(this,arguments);try{pintarAdmin();}catch(e){}return r;};
+
+try{
+  var mo=new MutationObserver(function(){try{negocioFech();}catch(e){}});
+  var body=document.getElementById('fechNovoBody');if(body)mo.observe(body,{childList:true});
+  else{var iv0=setInterval(function(){var b=document.getElementById('fechNovoBody');if(b){mo.observe(b,{childList:true});clearInterval(iv0);}},1000);}
+}catch(e){}
+
+var _t=0;
+function tick(){
+  var a=Date.now();if(a-_t<700)return;_t=a;
+  try{seletorPedidos();opcoesPedidos();pintarPedidos();}catch(e){}
+  try{ajusteTeto();}catch(e){}
+  try{negocioFech();}catch(e){}
+  try{esconderNegocioAdm();}catch(e){}
+}
+setInterval(tick,900);setTimeout(tick,700);
+LOG('ok');
+})();
+</script>
 </body>
 </html>
