@@ -23,6 +23,9 @@ jobs:
         with:
           gradle-version: 8.5
 
+      - name: Gerar keystore
+        run: keytool -genkeypair -v -keystore release.jks -alias sistemabeta -keyalg RSA -keysize 2048 -validity 10000 -storepass sistemabeta123 -keypass sistemabeta123 -dname "CN=Sistema Beta, OU=Dev, O=Dev, L=SP, ST=SP, C=BR"
+
       - name: Compilar o APK
         run: gradle assembleRelease --no-daemon
 
@@ -31,3 +34,10 @@ jobs:
         with:
           name: app-release
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Verificar assinatura
+        continue-on-error: true
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+
