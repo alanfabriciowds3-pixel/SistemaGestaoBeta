@@ -4841,5 +4841,37 @@ setInterval(tick,800);setTimeout(tick,500);
 try{console.log('[v13] 28-INV4 ok');}catch(e){}
 })();
 </script>
+<!-- ===== 28-INV5 : nome + card sem piscar ===== -->
+<script>
+(function(){
+'use strict';
+function nome(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;
+  while(n=w.nextNode()){
+    var t=n.nodeValue||'',s=t.trim();
+    if(!s||s.length>25)continue;
+    if(/^patrim[oô]nio/i.test(s))n.nodeValue=t.replace(/patrim[oô]nio/i,'VALOR CONSOLIDADO');
+    else if(/^valor total geral/i.test(s))n.nodeValue=t.replace(/valor total geral/i,'VALOR CONSOLIDADO');
+  }
+}
+function fix(){
+  var b=document.getElementById('w12-box');
+  if(!b)return;
+  b.style.display='';
+  var els=b.querySelectorAll('span,strong');
+  for(var i=0;i<els.length;i++){
+    var el=els[i];if(el.children.length)continue;
+    var t=(el.textContent||'').trim();
+    if(t==='Aplicado')el.textContent='APLICADO';
+    else if(t==='Resgatado')el.textContent='RESGATADO';
+    else if(t==='Rendimento')el.textContent='RENDIMENTO';
+    else if(t==='Em aberto')el.textContent='EM ABERTO';
+  }
+}
+function tick(){try{nome();}catch(e){}try{fix();}catch(e){}}
+setInterval(tick,300);setTimeout(tick,200);
+try{console.log('[v14] 28-INV5 ok');}catch(e){}
+})();
+</script>
 </body>
 </html>
