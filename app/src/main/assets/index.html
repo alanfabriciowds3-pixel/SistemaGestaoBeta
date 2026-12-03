@@ -3464,5 +3464,49 @@ if(typeof _r==='function'){window.renderMonthlyClosingContent=function(){_r.appl
 console.log('[v2] 28-M ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+function injetar(){
+ var m=document.getElementById('qrTetoModal');if(!m)return;
+ var btns=Array.prototype.slice.call(m.querySelectorAll('button'));
+ var btn=btns.filter(function(b){return (b.getAttribute('onclick')||'').indexOf('qrZerarCicloTeto')>=0;})[0];
+ if(!btn)return;
+ var velho=document.getElementById('btnUndoTeto');if(velho)velho.remove();
+ if(!localStorage.getItem('teto_undo_'+selectedTetoMonth))return;
+ var b=document.createElement('button');
+ b.type='button';b.id='btnUndoTeto';
+ b.className='w-full py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold mt-2 cursor-pointer';
+ b.textContent='↩️ Desfazer último zerar';
+ b.onclick=function(){
+  var raw=localStorage.getItem('teto_undo_'+selectedTetoMonth);if(!raw)return;
+  var d=JSON.parse(raw);
+  var t=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+  if(!Array.isArray(t.cycleExpenses))t.cycleExpenses=[];
+  (d.itens||[]).forEach(function(it){
+   if(!t.cycleExpenses.some(function(e){return String(e.id)===String(it.id)&&Number(e.amount)===Number(it.amount);}))t.cycleExpenses.push(it);
+  });
+  setLocal(STORAGE.teto,t);
+  localStorage.removeItem('teto_undo_'+selectedTetoMonth);
+  if(typeof updateTetoFab==='function')updateTetoFab();
+  if(typeof qrAtualizarModalTeto==='function')qrAtualizarModalTeto();
+  showAppToast('Despesas restauradas.');
+ };
+ btn.parentNode.insertBefore(b,btn.nextSibling);
+}
+var _z=window.qrZerarCicloTeto;
+window.qrZerarCicloTeto=function(){
+ try{
+  var t=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+  var doMes=(t.cycleExpenses||[]).filter(function(e){return (e.date||'').startsWith(selectedTetoMonth);});
+  if(doMes.length)localStorage.setItem('teto_undo_'+selectedTetoMonth,JSON.stringify({quando:Date.now(),itens:doMes}));
+ }catch(e){}
+ return _z.apply(this,arguments);
+};
+var _q=window.qrAtualizarModalTeto;
+window.qrAtualizarModalTeto=function(){_q.apply(this,arguments);try{injetar();}catch(e){}};
+console.log('[v2] 28-J ok');
+})();
+</script>
 </body>
 </html>
