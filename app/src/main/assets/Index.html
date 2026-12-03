@@ -4620,5 +4620,109 @@ setInterval(tick,900);setTimeout(tick,700);
 LOG('ok');
 })();
 </script>
+<!-- ===== 28-INV3 : investimento simplificado + ações em Contas a Receber ===== -->
+<script>
+(function(){
+'use strict';
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ehInv(c){return /^investimento/i.test(String(c||'').trim());}
+function ehAplic(t){return t&&t.type==='transfer_out'&&ehInv(t.cat);}
+function esc(s){return String(s==null?'':s).replace(/</g,'&lt;');}
+
+/* esconde os botões Recebi dentro da caixinha do Admin (ações vão p/ Contas a Receber) */
+var css=document.createElement('style');
+css.textContent='#w10-box [data-rec]{display:none!important}';
+document.head.appendChild(css);
+
+/* ---------- 1) Formulário simplificado ---------- */
+function formSimples(){
+  var cat=document.getElementById('fCat');if(!cat)return;
+  var ft=document.getElementById('fType');
+  var inv=ehInv(cat.value)&&(!ft||ft.value==='expense');
+  var valLbl=null,sitLbl=null,ls=document.querySelectorAll('#finModal label.lbl');
+  for(var i=0;i<ls.length;i++){var t=ls[i].textContent.toLowerCase();if(t.indexOf('valor')>=0)valLbl=ls[i];if(t.indexOf('situa')>=0)sitLbl=ls[i];}
+  if(valLbl)valLbl.textContent=inv?'Valor aplicado (R$)':'Valor (R$)';
+  if(sitLbl&&sitLbl.parentNode)sitLbl.parentNode.style.display=inv?'none':'';
+  var ret=document.getElementById('w10-ret');
+  if(ret){
+    if(!document.getElementById('w10-retlbl')){var l=document.createElement('div');l.id='w10-retlbl';l.style.cssText='font-size:10px;color:#94a3b8;margin:4px 0 -2px';ret.parentNode.insertBefore(l,ret);}
+    document.getElementById('w10-retlbl').textContent='Total que vai voltar (com o lucro)';
+    ret.setAttribute('placeholder','Ex.: 1500,00');
+    var lu=document.getElementById('w10-lucro');
+    if(!lu){lu=document.createElement('div');lu.id='w10-lucro';lu.style.cssText='font-size:11px;font-weight:800;color:#34d399;margin-top:4px';ret.parentNode.appendChild(lu);}
+    var a=parseMoney((document.getElementById('fAmount')||{}).value||''),p=parseMoney(ret.value||'');
+    lu.textContent='Lucro previsto: '+M(Math.max(0,p-a));
+    lu.style.display=inv?'':'none';
+  }
+  var cta=document.getElementById('w10-conta'),acc=document.getElementById('fAccount');
+  if(cta){cta.style.display='none';if(acc)cta.value=acc.value;}
+  var st=document.getElementById('fStatus');if(inv&&st)st.value='paid';
+}
+
+/* ---------- 2) Ações em Contas a Pagar / Receber ---------- */
+function receber(id){
+  var t=null;for(var i=0;i<txs.length;i++){if(txs[i].id===id){t=txs[i];break;}}
+  if(!t||t.investStatus==='recebido')return;
+  var ap=Number(t.amount)||0,pv=Number(t.retornoPrevisto)||ap;if(pv<ap)pv=ap;
+  var rend=Number((pv-ap).toFixed(2)),conta=t.contaRetorno||t.accountId||'caixa';
+  txs.unshift({id:genId(),refId:t.id,desc:'Resgate: '+t.desc,amount:ap,type:'transfer_in',cat:'Resgate de Investimento',date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+  if(rend>0)txs.unshift({id:genId(),refId:t.id,desc:'Rendimento: '+t.desc,amount:rend,type:'income',cat:'Rendimento de Investimento',escopo:(t.escopo||'negocio'),date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+  t.investStatus='recebido';t.dataRecebimento=new Date().toISOString();t.rendimentoRecebido=rend;
+  saveAll();
+  try{renderAdminFinance();}catch(e){}try{renderFinance();}catch(e){}
+  try{showAppToast('Recebido: resgate '+M(ap)+(rend>0?' + rendimento '+M(rend):''));}catch(e){}
+}
+function remover(id){
+  if(!confirm('Excluir esta aplicação? Se já foi recebida, o resgate e o rendimento também saem.'))return;
+  txs=txs.filter(function(t){return t.id!==id&&t.refId!==id;});
+  saveAll();
+  try{renderAdminFinance();}catch(e){}try{renderFinance();}catch(e){}
+  try{showAppToast('Aplicação excluída.');}catch(e){}
+}
+function listaPending(){
+  var pl=document.getElementById('pending-list');if(!pl)return;
+  var apps=txs.filter(ehAplic).sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
+  var sig=apps.map(function(t){return t.id+(t.investStatus==='recebido'?'R':'A');}).join('|');
+  var old=document.getElementById('w11-inv');
+  if(old&&old.dataset.sig===sig)return;
+  if(old)old.remove();
+  if(!apps.length)return;
+  var d=document.createElement('div');d.id='w11-inv';d.dataset.sig=sig;
+  d.style.cssText='margin-bottom:10px;padding:10px;border:1px dashed #475569;border-radius:12px';
+  var h='<p style="font-size:10px;font-weight:800;text-transform:uppercase;color:#22d3ee;margin-bottom:6px">Investimentos · retorno previsto</p>';
+  apps.forEach(function(t){
+    var aberto=t.investStatus!=='recebido';
+    h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.12)">'
+      +'<div style="min-width:0"><b style="font-size:12px">'+esc(t.desc)+'</b>'
+      +'<div style="font-size:10px;color:#94a3b8">'+(String(t.escopo||'negocio')==='pessoal'?'Pessoal':'Negócio')+' · aplicado '+M(t.amount)+' · previsto '+M(Number(t.retornoPrevisto)||Number(t.amount)||0)+'</div></div>'
+      +'<div style="display:flex;gap:6px;flex:none">'
+      +(aberto?'<button type="button" data-invrec="'+t.id+'" style="padding:7px 10px;border-radius:8px;background:#059669;color:#fff;font-size:11px;font-weight:800">Recebi</button>':'<span style="font-size:10px;color:#34d399;font-weight:700">Recebido</span>')
+      +'<button type="button" data-invdel="'+t.id+'" style="padding:7px 9px;border-radius:8px;background:#7f1d1d;color:#fff;font-size:11px;font-weight:800">✕</button>'
+      +'</div></div>';
+  });
+  d.innerHTML=h;
+  pl.insertBefore(d,pl.firstChild);
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-invrec],[data-invdel]'):null;
+  if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  var r=b.getAttribute('data-invrec'),x=b.getAttribute('data-invdel');
+  if(r){if(confirm('Confirmar recebimento desta aplicação?'))receber(r);}
+  else if(x){remover(x);}
+},true);
+
+/* ---------- loop ---------- */
+var _t=0;
+function tick(){
+  var a=Date.now();if(a-_t<600)return;_t=a;
+  try{formSimples();}catch(e){}
+  try{listaPending();}catch(e){}
+}
+setInterval(tick,800);setTimeout(tick,600);
+try{console.log('[v11] 28-INV3 ok');}catch(e){}
+})();
+</script>
 </body>
 </html>
