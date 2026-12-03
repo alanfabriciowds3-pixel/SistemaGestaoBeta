@@ -1,7 +1,7 @@
 {
   "name": "Sistema Beta",
   "short_name": "Sistema Beta",
-  "start_url": "./",
+  "start_url": "./instalar.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
