@@ -3508,5 +3508,35 @@ window.qrAtualizarModalTeto=function(){_q.apply(this,arguments);try{injetar();}c
 console.log('[v2] 28-J ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+var KEY='notif_ativas';
+function ativas(){var v=localStorage.getItem(KEY);return v===null?true:v==='1';}
+function pintar(){
+ var b=document.getElementById('btnNotifToggle');if(!b)return;
+ b.textContent=ativas()?'🔔 Notificações: LIGADAS':'🔕 Notificações: DESLIGADAS';
+ b.className='w-full text-left px-2 py-2 rounded-lg text-[12px] font-bold cursor-pointer '+(ativas()?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400')+' hover:bg-white/60 dark:hover:bg-slate-700/50';
+}
+function setAtivas(v){localStorage.setItem(KEY,v?'1':'0');pintar();showAppToast(v?'Notificações LIGADAS.':'Notificações DESLIGADAS.');}
+function injetar(){
+ if(document.getElementById('btnNotifToggle')){pintar();return;}
+ var alvo=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){return (b.getAttribute('onclick')||'')==='exportJSON()';})[0];
+ if(!alvo)return;
+ var b=document.createElement('button');
+ b.type='button';b.id='btnNotifToggle';
+ b.onclick=function(){setAtivas(!ativas());};
+ alvo.parentNode.insertBefore(b,alvo);
+ pintar();
+}
+var _p=window.processPaymentNotification;
+window.processPaymentNotification=function(){
+ if(!ativas())return {ok:false,reason:'disabled'};
+ return _p.apply(this,arguments);
+};
+injetar();setTimeout(injetar,1500);
+console.log('[v2] 28-P ok');
+})();
+</script>
 </body>
 </html>
