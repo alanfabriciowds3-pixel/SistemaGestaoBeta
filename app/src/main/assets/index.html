@@ -3364,5 +3364,51 @@ window.parsePaymentNotification=function(raw,src){
 console.log('[v2] 28-N ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+const TROCAS={
+ 'RECEITAS':'RECEITA BRUTA',
+ 'INVESTIMENTO':'INVESTIMENTO (MERCADORIA)',
+ 'LUCRO BRUTO':'MARGEM BRUTA',
+ 'DESP. OPERAÇÃO':'DESPESAS OPERACIONAIS',
+ 'DESP. DIVERSAS/CARTÃO':'DESPESAS PESSOAIS'
+};
+function trocarRotulos(){
+ try{
+  const modal=document.getElementById('chartsModal');
+  if(modal){
+   const w=document.createTreeWalker(modal,NodeFilter.SHOW_TEXT);
+   let n;
+   while((n=w.nextNode())){
+    const t=(n.nodeValue||'').trim();
+    if(TROCAS[t])n.nodeValue=n.nodeValue.replace(t,TROCAS[t]);
+   }
+  }
+  const w2=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let m2;
+  while((m2=w2.nextNode())){
+   const t2=(m2.nodeValue||'').trim();
+   if(t2.indexOf('Patrimônio')===0)m2.nodeValue=m2.nodeValue.replace('Patrimônio','Valor Total Geral');
+  }
+ }catch(e){}
+}
+const _rmc=window.renderMonthlyClosingContent;
+if(typeof _rmc==='function'){
+ window.renderMonthlyClosingContent=function(){
+  _rmc.apply(this,arguments);
+  try{
+   const m=(document.getElementById('chartMonthSelector')||{}).value||todayISO().slice(0,7);
+   let margem=0;
+   orders.filter(o=>(o.saida||'').startsWith(m)).forEach(o=>{margem+=(calcValores(o).margemVal||0);});
+   const gp=document.getElementById('chart-month-gross-profit');
+   if(gp)gp.textContent=money(margem);
+   trocarRotulos();
+  }catch(e){}
+ };
+}
+console.log('[v2] 28-L1 ok');
+})();
+</script>
 </body>
 </html>
