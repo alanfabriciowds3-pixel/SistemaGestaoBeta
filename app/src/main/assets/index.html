@@ -4184,6 +4184,203 @@ setInterval(decorar,900);setTimeout(decorar,700);
 window.estornarLancamento=function(id){var r=estornarRegistro((acharTx(id)||{}).k,id,null);if(r.ok)finalizar(r);return r;};
 LOG('ok');
 })();
+<!-- ========== 28-W4 : ESTORNO CERTO (nomes reais) + CONSERTOS ========== -->
+<script>
+(function(){
+'use strict';
+var LOG=function(m){try{console.log('[v6] 28-W4 '+m);}catch(e){}};
+var K_ORD='gestao_premium_orders',K_TX='gestao_premium_txs',K_TETO='gestao_premium_teto';
+var ARQ='gestao_estornos_arquivo';
+
+['w5-fab','w5-painel'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
+var cs=document.createElement('style');
+cs.textContent='.w5-btn{display:none !important}';
+document.head.appendChild(cs);
+
+function ler(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function arr(k){var v=ler(k);return Array.isArray(v)?v:[];}
+function salvar(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function primeiro(){for(var i=0;i<arguments.length;i++){var a=arguments[i];if(a!=null&&a!=='')return a;}return null;}
+function numBr(x){if(typeof x==='number')return x;if(x==null||x==='')return NaN;var s=String(x).replace(/[R$\s]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s);}
+function fmt(n){n=numBr(n);if(isNaN(n))return '—';var g=n<0;n=Math.abs(n);var p=n.toFixed(2).split('.');return (g?'-':'')+'R$ '+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+p[1];}
+function assinatura(t){try{return JSON.stringify(t);}catch(e){return null;}}
+function textoDe(t){return [t.desc,t.descricao,t.description,t.nome,t.title,t.obs].filter(function(x){return x!=null&&x!=='';}).join(' ');}
+function numPedidoDe(t){var m=textoDe(t).match(/pedido\s*n?[º°\.]?\s*0*(\d+)/i);return m?String(parseInt(m[1],10)):null;}
+function txRecebido(t){if(!t)return false;return /recebid|pago|conclu|quitad/i.test(String(t.status||''));}
+function pedidoPago(o){return !!(o&&(o.syncFin||o.isFinalized||o.finalizedAt));}
+
+function reviver(o){
+  var m=[];
+  if(o.syncFin){o.syncFin=false;m.push('syncFin');}
+  if(o.isFinalized){o.isFinalized=false;m.push('isFinalized');}
+  if(o.finalizedAt){o.finalizedAt=null;m.push('finalizedAt');}
+  return m.length>0;
+}
+function reviverPorTx(t){
+  var ords=arr(K_ORD),q=0,n=numPedidoDe(t);
+  for(var i=0;i<ords.length;i++){
+    var o=ords[i];if(!o)continue;
+    var bate=(t.refId&&String(t.refId)===String(o.id))||
+             (n&&o.pedido!=null&&String(parseInt(o.pedido,10))===String(parseInt(n,10)));
+    if(bate&&reviver(o))q++;
+  }
+  if(q)salvar(K_ORD,ords);
+  return q;
+}
+function temTx(o){
+  var txs=arr(K_TX),i;
+  for(i=0;i<txs.length;i++){var t=txs[i];if(t&&t.refId&&String(t.refId)===String(o.id))return true;}
+  var n=o.pedido!=null?String(parseInt(o.pedido,10)):null;
+  if(n){for(i=0;i<txs.length;i++){var t2=txs[i];if(!t2)continue;var n2=numPedidoDe(t2);if(n2&&String(parseInt(n2,10))===n&&txRecebido(t2))return true;}}
+  return false;
+}
+function estornarTx(k,sig){
+  var a=arr(k),idx=-1;
+  for(var i=0;i<a.length;i++){if(assinatura(a[i])===sig){idx=i;break;}}
+  if(idx<0)return{ok:false,msg:'não achei o lançamento'};
+  var t=a[idx],q=reviverPorTx(t);
+  try{var arq=ler(ARQ)||[];var cp={};Object.keys(t).forEach(function(f){cp[f]=t[f];});cp._estornadoEm=new Date().toISOString();arq.push(cp);salvar(ARQ,arq.slice(-800));}catch(e){}
+  a.splice(idx,1);salvar(k,a);
+  return {ok:true,ordens:q};
+}
+function listarTeto(){var t=ler(K_TETO);return (t&&Array.isArray(t.cycleExpenses))?t.cycleExpenses:[];}
+function apagarTeto(id){
+  var t=ler(K_TETO);if(!t||!Array.isArray(t.cycleExpenses))return false;
+  var a=t.cycleExpenses.length;
+  t.cycleExpenses=t.cycleExpenses.filter(function(e){return String(e.id)!==String(id);});
+  salvar(K_TETO,t);return t.cycleExpenses.length<a;
+}
+
+function toast(msg,cor){
+  var d=document.getElementById('w6-toast');
+  if(!d){d=document.createElement('div');d.id='w6-toast';
+    d.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#111827;color:#fff;padding:14px 18px;border-radius:14px;font-size:15px;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none';
+    document.body.appendChild(d);}
+  d.style.background=cor||'#111827';d.textContent=msg;d.style.opacity='1';
+  clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0';},3800);
+}
+
+function esconderZerar(){
+  var els=document.querySelectorAll('button,a,div,span');
+  for(var i=0;i<els.length;i++){
+    var el=els[i];if(el.dataset.w6h)continue;
+    var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(t.length<40&&/Zerar Tudo \(Do Zero\)/i.test(t)){el.style.display='none';el.dataset.w6h='1';}
+  }
+}
+
+function painel(){
+  var old=document.getElementById('w6-painel');if(old){old.remove();return;}
+  var p=document.createElement('div');p.id='w6-painel';
+  p.style.cssText='position:fixed;top:8px;left:8px;right:8px;bottom:8px;overflow:auto;background:#0b1220;color:#e5e7eb;border:1px solid #334155;border-radius:18px;padding:14px;z-index:2147483100;font-size:15px;box-shadow:0 10px 40px rgba(0,0,0,.7)';
+  p.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-weight:800;font-size:19px">🛠 Estorno / Conserto</div><button id="w6-x" style="width:52px;height:52px;border-radius:14px;background:#334155;color:#fff;font-size:24px">✕</button></div>'+
+    '<button id="w6-a" style="width:100%;padding:18px;border-radius:14px;background:#7c2d12;color:#fff;font-size:17px;font-weight:800;margin-bottom:10px">↩ Estornar um lançamento</button>'+
+    '<button id="w6-b" style="width:100%;padding:18px;border-radius:14px;background:#1e40af;color:#fff;font-size:17px;font-weight:800;margin-bottom:10px">🔧 Pedidos pagos sem dinheiro</button>'+
+    '<button id="w6-c" style="width:100%;padding:18px;border-radius:14px;background:#065f46;color:#fff;font-size:17px;font-weight:800;margin-bottom:10px">🧹 Despesas do teto</button>'+
+    '<button id="w6-d" style="width:100%;padding:18px;border-radius:14px;background:#334155;color:#e2e8f0;font-size:17px;font-weight:800;margin-bottom:10px">🔍 Diagnóstico</button>'+
+    '<div id="w6-out" style="margin-top:6px"></div>';
+  document.body.appendChild(p);
+  p.querySelector('#w6-x').onclick=function(){p.remove();};
+  p.querySelector('#w6-a').onclick=function(){telaEstorno(p);};
+  p.querySelector('#w6-b').onclick=function(){telaOrfaos(p);};
+  p.querySelector('#w6-c').onclick=function(){telaTeto(p);};
+  p.querySelector('#w6-d').onclick=function(){telaDiag(p);};
+}
+
+function telaEstorno(p){
+  var out=p.querySelector('#w6-out');
+  var a=arr(K_TX).filter(txRecebido);
+  if(!a.length){out.innerHTML='<div style="color:#a7f3d0;padding:14px">Nenhum lançamento recebido/pago.</div>';return;}
+  var h='<div style="color:#94a3b8;font-size:14px;margin-bottom:10px">Toque no lançamento que quer desfazer:</div>';
+  a.forEach(function(t,ix){
+    var pos=String(t.type||'')==='entrada';
+    h+='<button data-i="'+ix+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px;border-radius:14px;background:#111c2e;border:1px solid #334155;margin-bottom:10px;color:#e5e7eb;text-align:left;font-size:16px">'+
+      '<span style="min-width:0"><b>'+String(t.desc||'(sem nome)').slice(0,38)+'</b><br><span style="font-size:13px;color:#94a3b8">'+String(t.date||'')+' · '+String(t.status||'')+'</span></span>'+
+      '<span style="color:'+(pos?'#34d399':'#f87171')+';font-weight:800;white-space:nowrap">'+(pos?'+':'-')+' '+fmt(t.amount)+'</span></button>';
+  });
+  out.innerHTML=h;
+  var bs=out.querySelectorAll('button[data-i]');
+  for(var i=0;i<bs.length;i++)(function(b){
+    b.onclick=function(){
+      var t=a[parseInt(b.dataset.i,10)];
+      if(!confirm('↩ Estornar "'+String(t.desc||'').slice(0,30)+'"?\n\nO dinheiro volta pra conta e o pedido volta a ficar ativo.'))return;
+      var r=estornarTx(K_TX,assinatura(t));
+      if(r.ok){p.remove();toast('↩ Estornado. Pedido(s) reativado(s): '+r.ordens,'#065f46');setTimeout(function(){location.reload();},900);}
+      else toast(r.msg||'Não deu.','#92400e');
+    };
+  })(bs[i]);
+}
+
+function telaOrfaos(p){
+  var out=p.querySelector('#w6-out');
+  var ords=arr(K_ORD),lista=[];
+  for(var i=0;i<ords.length;i++){var o=ords[i];if(!o||!pedidoPago(o))continue;if(temTx(o))continue;lista.push(o);}
+  if(!lista.length){out.innerHTML='<div style="color:#a7f3d0;padding:14px">✔ Nenhum pedido pago sem dinheiro.</div>';return;}
+  var h='<div style="color:#fca5a5;font-weight:700;font-size:14px;margin-bottom:10px">Marcados como pagos, mas sem dinheiro:</div>';
+  lista.forEach(function(o,ix){
+    h+='<label style="display:flex;gap:12px;align-items:center;padding:18px;border:1px solid #334155;border-radius:14px;margin-bottom:10px;background:#111c2e;font-size:16px">'+
+      '<input type="checkbox" data-i="'+ix+'" style="width:26px;height:26px;flex:none">'+
+      '<span style="min-width:0"><b>'+String(o.cliente||'?')+'</b><br><span style="font-size:13px;color:#94a3b8">Pedido '+String(o.pedido||'')+' · '+String(o.saida||'')+'</span></span></label>';
+  });
+  h+='<button id="w6-fix" style="width:100%;padding:18px;border-radius:14px;background:#b45309;color:#fff;font-weight:800;font-size:17px">↩ Reativar os marcados</button>';
+  out.innerHTML=h;
+  out.querySelector('#w6-fix').onclick=function(){
+    var cb=out.querySelectorAll('input[type=checkbox]:checked');
+    if(!cb.length){toast('Marque pelo menos um.','#92400e');return;}
+    for(var i=0;i<cb.length;i++){
+      var o=lista[parseInt(cb[i].dataset.i,10)],ords2=arr(K_ORD);
+      for(var j=0;j<ords2.length;j++){if(String(ords2[j].id)===String(o.id))reviver(ords2[j]);}
+      salvar(K_ORD,ords2);
+    }
+    toast('↩ Pedido(s) reativado(s).','#065f46');
+    setTimeout(function(){location.reload();},900);
+  };
+}
+
+function telaTeto(p){
+  var out=p.querySelector('#w6-out');
+  var ex=listarTeto();
+  if(!ex.length){out.innerHTML='<div style="color:#a7f3d0;padding:14px">Nenhuma despesa no ciclo.</div>';return;}
+  var h='<div style="color:#94a3b8;font-size:14px;margin-bottom:10px">Toque numa despesa para APAGAR do teto:</div>';
+  ex.forEach(function(e,ix){
+    h+='<button data-i="'+ix+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px;border-radius:14px;background:#111c2e;border:1px solid #334155;margin-bottom:10px;color:#e5e7eb;text-align:left;font-size:16px">'+
+      '<span style="min-width:0"><b>'+String(e.name||e.desc||'?')+'</b><br><span style="font-size:13px;color:#94a3b8">'+String(e.date||'')+'</span></span>'+
+      '<span style="color:#f87171;font-weight:800;white-space:nowrap">'+fmt(e.amount)+'</span></button>';
+  });
+  out.innerHTML=h;
+  var bs=out.querySelectorAll('button[data-i]');
+  for(var i=0;i<bs.length;i++)(function(b){
+    b.onclick=function(){
+      var e=ex[parseInt(b.dataset.i,10)];
+      if(!confirm('Apagar "'+String(e.name||e.desc||'')+'" do teto?'))return;
+      if(apagarTeto(e.id)){toast('Despesa apagada do teto.','#065f46');setTimeout(function(){location.reload();},800);}
+      else toast('Não deu.','#92400e');
+    };
+  })(bs[i]);
+}
+
+function telaDiag(p){
+  var t=[];
+  for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i),v=arr(k);
+    if(v.length)t.push(k+'  →  '+v.length+' itens | '+Object.keys(v[0]||{}).join(','));
+    else t.push(k+'  →  '+String(localStorage.getItem(k)).slice(0,50));
+  }
+  p.querySelector('#w6-out').innerHTML='<textarea style="width:100%;height:55vh;background:#020617;color:#93c5fd;border:1px solid #334155;border-radius:10px;font-size:12px;padding:10px">'+t.join('\n')+'</textarea>';
+}
+
+var bt=document.createElement('button');
+bt.id='w6-fab';bt.textContent='🛠';
+bt.style.cssText='position:fixed;left:12px;bottom:100px;width:60px;height:60px;border-radius:50%;background:#1e293b;color:#fff;border:2px solid #64748b;font-size:26px;z-index:2147483200;box-shadow:0 6px 20px rgba(0,0,0,.55)';
+bt.onclick=painel;
+document.body.appendChild(bt);
+
+setInterval(function(){esconderZerar();},1500);
+setTimeout(esconderZerar,800);
+window.estornarLancamento=function(id){return 'use o painel 🛠';};
+LOG('ok');
+})();
+</script>
 </script>
 </body>
 </html>
