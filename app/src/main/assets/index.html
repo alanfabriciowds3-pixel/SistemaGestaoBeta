@@ -3429,5 +3429,40 @@ try{
 console.log('[v2] 28-L2 ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+function build(){
+ var m=(document.getElementById('chartMonthSelector')||{}).value||todayISO().slice(0,7);
+ var mo=orders.filter(function(o){return (o.saida||'').startsWith(m);});
+ var pago=0,dev=0,ab=0,cx={};
+ mo.forEach(function(o){
+  var v=calcValores(o),f=Number(v.meuCustoFrete)||0;
+  pago+=f;
+  if(o.isFinalized||o.clienteRecebeu)dev+=f;else ab+=f;
+  var k=(o.cliente||'Cliente').trim();cx[k]=(cx[k]||0)+f;
+ });
+ var linhas=Object.entries(cx).sort(function(a,b){return b[1]-a[1];}).map(function(e){
+  return '<div class="flex justify-between text-[11px] py-1"><span class="text-slate-600 dark:text-slate-300 truncate">'+escapeHtml(e[0])+'</span><strong>'+money(e[1])+'</strong></div>';
+ }).join('');
+ return '<div id="cardFreteExtra" class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4 mt-3 num-align">'+
+ '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Frete do mês</p>'+
+ '<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Pago</span><strong class="text-rose-500">'+money(pago)+'</strong></div>'+
+ '<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Devolvido</span><strong class="text-emerald-500">'+money(dev)+'</strong></div>'+
+ '<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Em aberto</span><strong>'+money(ab)+'</strong></div>'+
+ (linhas?'<div class="border-t border-slate-200 dark:border-slate-700 mt-2 pt-2">'+linhas+'</div>':'')+
+ '</div>';
+}
+function injetar(){
+ var box=document.querySelector('#chartsModal .overflow-y-auto');
+ if(!box)return;
+ var v=document.getElementById('cardFreteExtra');if(v)v.remove();
+ box.insertAdjacentHTML('beforeend',build());
+}
+var _r=window.renderMonthlyClosingContent;
+if(typeof _r==='function'){window.renderMonthlyClosingContent=function(){_r.apply(this,arguments);try{injetar();}catch(e){}};}
+console.log('[v2] 28-M ok');
+})();
+</script>
 </body>
 </html>
