@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,13 +53,10 @@ jobs:
           echo "APK gerado: $APK"
           cp "$APK" base.apk
 
-          # tira qualquer assinatura antiga/parcial
           zip -d base.apk "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.DSA" "META-INF/*.EC" || true
 
-          # alinhamento
           "$BT/zipalign" -f -p 4 base.apk aligned.apk || cp base.apk aligned.apk
 
-          # assina do zero
           "$BT/apksigner" sign \
             --ks release.jks --ks-key-alias sistemabeta \
             --ks-pass pass:sistemabeta123 --key-pass pass:sistemabeta123 \
@@ -66,9 +66,20 @@ jobs:
           echo "===== VERIFICACAO ====="
           "$BT/apksigner" verify --print-certs SistemaBeta-assinado.apk
           ls -lh SistemaBeta-assinado.apk
+          sha256sum SistemaBeta-assinado.apk
 
-      - name: Enviar APK
+      - name: Enviar APK (artifact)
         uses: actions/upload-artifact@v4
         with:
           name: SistemaBeta-assinado
           path: SistemaBeta-assinado.apk
+
+      - name: Publicar na aba Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-$(date +%Y%m%d-%H%M)"
+          gh release create "$TAG" SistemaBeta-assinado.apk \
+            --title "Sistema Beta - $TAG" \
+            --notes "APK assinado, pronto para instalar no celular."
