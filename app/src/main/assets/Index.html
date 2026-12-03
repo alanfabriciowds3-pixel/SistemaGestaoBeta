@@ -4422,6 +4422,201 @@ function tick(){
 setInterval(tick,900);setTimeout(tick,700);
 LOG('ok');
 })();
+<!-- ===== 28-INV : Investimentos (pessoal/negócio) + seletor de ciclo ===== -->
+<script>
+(function(){
+'use strict';
+var LOG=function(m){try{console.log('[v10] 28-INV '+m);}catch(e){}};
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dtHora(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return String(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ehInv(c){return /^investimento/i.test(String(c||'').trim());}
+
+/* ---------- A) Campos no Novo Lançamento ---------- */
+var _sft=window.saveFinTx;
+window.saveFinTx=function(e){
+  var catEl=document.getElementById('fCat'),cat=catEl?catEl.value:'';
+  var inv=ehInv(cat);
+  var e1=document.getElementById('w10-esc'),e2=document.getElementById('w10-ret'),e3=document.getElementById('w10-conta');
+  var escopo=e1?e1.value:'negocio',ret=e2?parseMoney(e2.value):0,conta=e3?e3.value:'caixa';
+  _sft(e);
+  if(inv){
+    try{
+      var t=txs[0];
+      if(t&&ehInv(t.cat)){
+        t.type='transfer_out';t.escopo=escopo||'negocio';t.retornoPrevisto=Number(ret)||0;
+        t.contaRetorno=conta||'caixa';t.investStatus='aberto';
+        if(!t.dataAplicacao)t.dataAplicacao=t.createdAt||new Date().toISOString();
+        saveAll();
+        if(typeof renderFinance==='function')renderFinance();
+      }
+    }catch(err){}
+  }
+};
+function camposInv(){
+  var fcat=document.getElementById('fCat');if(!fcat)return;
+  if(!document.getElementById('w10-esc')){
+    var box=document.createElement('div');box.id='w10-invbox';
+    box.style.cssText='display:none;margin-top:8px;padding:10px;border:1px dashed #475569;border-radius:12px;flex-direction:column;gap:8px';
+    box.innerHTML='<div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em">Investimento</div>'+
+      '<div style="display:flex;gap:6px">'+
+      '<select id="w10-esc" style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;font-size:12px"><option value="negocio">Negócio</option><option value="pessoal">Pessoal</option></select>'+
+      '<select id="w10-conta" style="flex:1;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;font-size:12px"></select>'+
+      '</div>'+
+      '<input id="w10-ret" inputmode="decimal" placeholder="Retorno previsto (R$)" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;font-size:12px">';
+    var alvo=fcat.closest('div')||fcat.parentNode;
+    alvo.insertAdjacentElement('afterend',box);
+  }
+  var b=document.getElementById('w10-invbox');
+  var ft=document.getElementById('fType');
+  var show=ehInv(fcat.value)&&(!ft||ft.value==='expense');
+  b.style.display=show?'flex':'none';
+  if(show){
+    var cs=document.getElementById('w10-conta');
+    if(cs&&!cs.dataset.ini){
+      var src=document.getElementById('fAccount');
+      cs.innerHTML=src?src.innerHTML:'<option value="caixa">Caixa</option>';
+      Array.prototype.forEach.call(cs.querySelectorAll('option[value="invest"],option[value="negocio"]'),function(o){o.remove();});
+      cs.dataset.ini='1';
+    }
+  }
+}
+setInterval(function(){try{camposInv();}catch(e){}},700);
+
+/* ---------- B) Caixinha de Investimentos no Admin ---------- */
+function ehAplic(t){return t&&t.type==='transfer_out'&&ehInv(t.cat);}
+function ehResg(t){return t&&t.type==='transfer_in'&&/resgate/i.test(t.cat||'');}
+function ehRend(t){return t&&t.type==='income'&&/rendimento de investimento/i.test(t.cat||'');}
+function totaisInv(){
+  var ap=0,rt=0,rd=0;
+  txs.forEach(function(t){if(!t)return;if(ehAplic(t))ap+=Number(t.amount)||0;else if(ehResg(t))rt+=Number(t.amount)||0;else if(ehRend(t))rd+=Number(t.amount)||0;});
+  return {ap:ap,rt:rt,rd:rd,ab:Math.max(0,ap-rt)};
+}
+function rendDe(id){var s=0;txs.forEach(function(t){if(t&&t.refId===id&&ehRend(t))s+=Number(t.amount)||0;});return s;}
+function cardInv(){
+  var l=document.getElementById('adm-fin-list');if(!l)return;
+  for(var i=0;i<l.children.length;i++){var el=l.children[i];if((el.textContent||'').indexOf('Aplicado')>=0&&(el.textContent||'').indexOf('Em aberto')>=0)el.style.display='none';}
+  var old=document.getElementById('w10-box');if(old)old.remove();
+  var tt=totaisInv();
+  var itens=txs.filter(ehAplic).sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
+  var h='<p class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">Investimentos</p>'+
+    '<div class="flex justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300">Aplicado</span><strong>'+M(tt.ap)+'</strong></div>'+
+    '<div class="flex justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300">Resgatado</span><strong class="text-emerald-600">'+M(tt.rt)+'</strong></div>'+
+    '<div class="flex justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300">Rendimento</span><strong class="text-emerald-600">'+M(tt.rd)+'</strong></div>'+
+    '<div class="flex justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300">Em aberto</span><strong>'+M(tt.ab)+'</strong></div>';
+  if(itens.length){
+    h+='<div style="margin-top:8px;border-top:1px solid rgba(148,163,184,.25);padding-top:8px">';
+    itens.forEach(function(t){
+      var e=String(t.escopo||'negocio')==='pessoal'?'Pessoal':'Negócio';
+      var aberto=t.investStatus!=='recebido';
+      h+='<div style="padding:8px 0;border-bottom:1px solid rgba(148,163,184,.12)">'+
+        '<div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">'+
+        '<div style="min-width:0"><b style="font-size:12px">'+esc(t.desc)+'</b>'+
+        '<div style="font-size:10px;color:#94a3b8">'+e+' · Aplicado em '+dtHora(t.dataAplicacao||t.createdAt)+'</div>'+
+        (aberto?'':'<div style="font-size:10px;color:#34d399">Recebido em '+dtHora(t.dataRecebimento)+' · rend. '+M(rendDe(t.id))+'</div>')+
+        '</div><div style="text-align:right;flex:none"><div style="font-size:12px;font-weight:800">'+M(t.amount)+'</div>'+
+        (aberto?'<button type="button" data-rec="'+t.id+'" style="margin-top:4px;padding:7px 12px;border-radius:8px;background:#059669;color:#fff;font-size:11px;font-weight:800">Recebi</button>':'<div style="font-size:10px;color:#34d399">Recebido</div>')+
+        '</div></div></div>';
+    });
+    h+='</div>';
+  } else {
+    h+='<div style="font-size:11px;color:#94a3b8;margin-top:6px">Nenhuma aplicação. Lance em Finanças → Novo Lançamento → Despesa → Investimento.</div>';
+  }
+  var d=document.createElement('div');d.id='w10-box';
+  d.className='p-3.5 m-3 rounded-2xl border border-cyan-200 dark:border-cyan-800/50 bg-cyan-50/70 dark:bg-cyan-900/20 num-align';
+  d.innerHTML=h;
+  l.insertBefore(d,l.firstChild);
+}
+
+/* ---------- C) Recebi ---------- */
+function receber(id){
+  var t=null;for(var i=0;i<txs.length;i++){if(txs[i].id===id){t=txs[i];break;}}
+  if(!t)return;
+  if(t.investStatus==='recebido'){try{showAppToast('Já recebido.','error');}catch(e){}return;}
+  var aplicado=Number(t.amount)||0,previsto=Number(t.retornoPrevisto)||aplicado;
+  if(previsto<aplicado)previsto=aplicado;
+  var rend=Number((previsto-aplicado).toFixed(2)),conta=t.contaRetorno||'caixa';
+  try{
+    txs.unshift({id:genId(),refId:t.id,desc:'Resgate: '+t.desc,amount:aplicado,type:'transfer_in',cat:'Resgate de Investimento',date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+    if(rend>0)txs.unshift({id:genId(),refId:t.id,desc:'Rendimento: '+t.desc,amount:rend,type:'income',cat:'Rendimento de Investimento',escopo:(t.escopo||'negocio'),date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+    t.investStatus='recebido';t.dataRecebimento=new Date().toISOString();t.rendimentoRecebido=rend;
+    saveAll();
+  }catch(e){}
+  try{renderAdminFinance();}catch(e){}
+  try{renderFinance();}catch(e){}
+  try{showAppToast('Recebido! Resgate '+M(aplicado)+(rend>0?' + rendimento '+M(rend):'')+'.');}catch(e){}
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-rec]'):null;
+  if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  if(confirm('Confirmar recebimento desta aplicação?'))receber(b.getAttribute('data-rec'));
+},true);
+
+/* ---------- D) Rendimento no Fechamento e no Resumo Admin ---------- */
+function rendMes(m){
+  var s=0;txs.forEach(function(t){if(t&&ehRend(t)&&String(t.escopo||'negocio')==='negocio'&&(t.date||'').startsWith(m))s+=Number(t.amount)||0;});
+  return s;
+}
+function extraFech(){
+  var body=document.getElementById('fechNovoBody');if(!body)return;
+  var old=document.getElementById('w10-rend');if(old)old.remove();
+  var sel=document.getElementById('fechNovoMes');var m=(sel&&sel.value)||hoje().slice(0,7);
+  var v=rendMes(m);if(v<=0)return;
+  var c=document.createElement('div');c.id='w10-rend';
+  c.className='bg-white/90 dark:bg-slate-800/90 rounded-2xl border p-4 num-align';
+  c.style.borderColor='rgba(52,211,153,.35)';
+  c.innerHTML='<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Rendimento de investimento · Negócio</p><div class="flex justify-between text-xs py-1"><span class="text-slate-500">No mês</span><b class="text-emerald-600">+ '+M(v)+'</b></div>';
+  body.appendChild(c);
+}
+function admRend(){
+  var p=document.getElementById('adm-total-profit');if(!p)return;
+  var card=p.closest('.bg-gradient-to-br');if(!card)return;
+  var v=rendMes(hoje().slice(0,7));
+  var old=document.getElementById('w10-admrend');
+  if(v<=0){if(old)old.remove();return;}
+  if(old){old.textContent='+ Rendimento de investimento (Negócio): '+M(v);return;}
+  var d=document.createElement('div');d.id='w10-admrend';
+  d.style.cssText='position:relative;z-index:10;margin-top:8px;font-size:10px;color:#34d399;font-weight:800';
+  d.textContent='+ Rendimento de investimento (Negócio): '+M(v);
+  card.appendChild(d);
+}
+try{var mo=new MutationObserver(function(){try{extraFech();}catch(e){}});var fb=document.getElementById('fechNovoBody');if(fb)mo.observe(fb,{childList:true});}catch(e){}
+
+/* ---------- E) Seletor de ciclo discreto (sem piscar) ---------- */
+var st=document.createElement('style');st.textContent='#w8-month{display:none !important}';document.head.appendChild(st);
+function mesesP(){var s={};try{orders.forEach(function(o){var m=(o.saida||'').slice(0,7);if(m)s[m]=1;});}catch(e){}s[hoje().slice(0,7)]=1;return Object.keys(s).sort().reverse();}
+function sigP(){return mesesP().map(function(m){var f=false;try{f=Boolean(closedMonthsMap[m]);}catch(e){}return m+(f?'F':'');}).join('|');}
+function montarP(){
+  var old=document.getElementById('w8-month');if(!old)return;
+  var wrap=old.parentNode,lab=wrap.querySelector('span');if(lab)lab.style.display='none';
+  wrap.style.justifyContent='flex-end';
+  var sel=document.getElementById('w9-month');
+  if(!sel){
+    sel=document.createElement('select');sel.id='w9-month';
+    sel.style.cssText='background:transparent;border:1px solid rgba(148,163,184,.22);border-radius:8px;padding:1px 5px;font-size:10px;font-weight:700;color:#94a3b8;max-width:118px';
+    wrap.appendChild(sel);
+    sel.onchange=function(){try{old.value=sel.value;}catch(e){}try{window.renderOrders();}catch(e){}try{window.renderAdminOrders();}catch(e){}};
+  }
+  if(document.activeElement===sel)return;
+  var a=sigP();if(sel.dataset.sig===a)return;sel.dataset.sig=a;
+  var ms=mesesP(),cur=old.value||hoje().slice(0,7);if(ms.indexOf(cur)<0)ms.push(cur);
+  sel.innerHTML=ms.map(function(m){var f=false;try{f=Boolean(closedMonthsMap[m]);}catch(e){}return '<option value="'+m+'">'+(function(x){try{return fmtMonthYearLabel(x);}catch(e){return x;}})(m)+(f?' · fechado':'')+'</option>';}).join('');
+  sel.value=cur;
+}
+
+/* ---------- loop ---------- */
+var _t=0;
+function tick(){
+  var a=Date.now();if(a-_t<700)return;_t=a;
+  try{cardInv();}catch(e){}
+  try{admRend();}catch(e){}
+  try{montarP();}catch(e){}
+}
+setInterval(tick,900);setTimeout(tick,700);
+LOG('ok');
+})();
 </script>
 </body>
 </html>
