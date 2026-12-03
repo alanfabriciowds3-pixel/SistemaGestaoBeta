@@ -4724,5 +4724,122 @@ setInterval(tick,800);setTimeout(tick,600);
 try{console.log('[v11] 28-INV3 ok');}catch(e){}
 })();
 </script>
+<!-- ===== 28-INV4 : débito na conta + detalhe no card + nome ===== -->
+<script>
+(function(){
+'use strict';
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ehInv(c){return /^investimento/i.test(String(c||'').trim());}
+function ehAplic(t){return t&&t.type==='transfer_out'&&ehInv(t.cat);}
+function esc(s){return String(s==null?'':s).replace(/</g,'&lt;');}
+function row(l,v,c){return '<div class="flex justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300">'+l+'</span><strong class="'+(c||'')+'">'+M(v)+'</strong></div>';}
+function tc(l,v,c){return '<div><div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700">'+l+'</div><div style="font-size:11px;font-weight:900;'+(c?'color:'+c:'')+'">'+M(v)+'</div></div>';}
+
+/* esconde a caixinha antiga (a nossa assume) */
+var css=document.createElement('style');
+css.textContent='#w10-box{display:none!important}';
+document.head.appendChild(css);
+
+/* 1) DEBITA A CONTA ESCOLHIDA */
+var _s=window.saveFinTx;
+window.saveFinTx=function(e){
+  var cat=(document.getElementById('fCat')||{}).value||'';
+  var inv=ehInv(cat);
+  var acc=(document.getElementById('fAccount')||{}).value||'caixa';
+  var antes=txs.length;
+  _s(e);
+  if(inv&&txs.length>antes){
+    try{
+      var t=txs[0];
+      if(t&&ehInv(t.cat)){
+        t.accountId=acc;t.fromAccountId=acc;t.contaRetorno=acc;
+        saveAll();
+        if(typeof renderFinance==='function')renderFinance();
+      }
+    }catch(err){}
+  }
+};
+
+/* 2) RECEBER / EXCLUIR (com toAccountId correto) */
+function receber(id){
+  var t=null;for(var i=0;i<txs.length;i++){if(txs[i].id===id){t=txs[i];break;}}
+  if(!t||t.investStatus==='recebido')return;
+  var ap=Number(t.amount)||0,pv=Number(t.retornoPrevisto)||ap;if(pv<ap)pv=ap;
+  var rend=Number((pv-ap).toFixed(2)),conta=t.contaRetorno||t.accountId||'caixa';
+  txs.unshift({id:genId(),refId:t.id,desc:'Resgate: '+t.desc,amount:ap,type:'transfer_in',cat:'Resgate de Investimento',date:hoje(),createdAt:new Date().toISOString(),accountId:conta,toAccountId:conta,status:'paid'});
+  if(rend>0)txs.unshift({id:genId(),refId:t.id,desc:'Rendimento: '+t.desc,amount:rend,type:'income',cat:'Rendimento de Investimento',escopo:(t.escopo||'negocio'),date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+  t.investStatus='recebido';t.dataRecebimento=new Date().toISOString();t.rendimentoRecebido=rend;
+  saveAll();
+  try{renderAdminFinance();}catch(e){}try{renderFinance();}catch(e){}
+  try{showAppToast('Recebido: '+M(ap)+(rend>0?' + rendimento '+M(rend):''));}catch(e){}
+}
+function remover(id){
+  if(!confirm('Excluir esta aplicação? Se já recebida, o resgate e o rendimento também saem.'))return;
+  txs=txs.filter(function(t){return t.id!==id&&t.refId!==id;});
+  saveAll();
+  try{renderAdminFinance();}catch(e){}try{renderFinance();}catch(e){}
+  try{showAppToast('Aplicação excluída.');}catch(e){}
+}
+window.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-invrec],[data-invdel]'):null;
+  if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  var r=b.getAttribute('data-invrec'),x=b.getAttribute('data-invdel');
+  if(r){if(confirm('Confirmar recebimento desta aplicação?'))receber(r);}
+  else if(x){remover(x);}
+},true);
+
+/* 3) CARD DETALHADO NO ADMIN */
+function cardDetalhe(){
+  var l=document.getElementById('adm-fin-list');if(!l)return;
+  var apps=txs.filter(ehAplic).sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
+  var sig=apps.map(function(t){return t.id+(t.investStatus==='recebido'?'R':'A');}).join('|');
+  var box=document.getElementById('w12-box');
+  if(box&&box.dataset.sig===sig)return;
+  if(box)box.remove();
+  var ap=0,rt=0,rd=0;
+  txs.forEach(function(t){if(!t)return;if(ehAplic(t))ap+=Number(t.amount)||0;else if(t.type==='transfer_in'&&/resgate/i.test(t.cat||''))rt+=Number(t.amount)||0;else if(t.type==='income'&&/rendimento de investimento/i.test(t.cat||''))rd+=Number(t.amount)||0;});
+  var h='<p class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">Investimentos</p>'+
+    row('Aplicado',ap)+row('Resgatado',rt,'text-emerald-600')+row('Rendimento',rd,'text-emerald-600')+row('Em aberto',Math.max(0,ap-rt));
+  if(apps.length){
+    h+='<div style="margin-top:8px;border-top:1px solid rgba(148,163,184,.25);padding-top:6px">';
+    apps.forEach(function(t){
+      var inv=Number(t.amount)||0,pv=Number(t.retornoPrevisto)||inv;if(pv<inv)pv=inv;
+      h+='<div style="padding:8px 0;border-bottom:1px solid rgba(148,163,184,.12)">'
+        +'<div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px">'+esc(t.desc)+'</b><span style="font-size:10px;font-weight:700;color:'+(t.investStatus==='recebido'?'#34d399':'#fbbf24')+'">'+(t.investStatus==='recebido'?'Recebido':'Em aberto')+'</span></div>'
+        +'<div style="font-size:10px;color:#94a3b8;margin-top:1px">'+(String(t.escopo||'negocio')==='pessoal'?'Pessoal':'Negócio')+'</div>'
+        +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px;text-align:center">'
+        +tc('Investido',inv)+tc('A receber',pv)+tc('Lucro',Math.max(0,pv-inv),'#34d399')
+        +'</div></div>';
+    });
+    h+='</div>';
+  }else h+='<div style="font-size:11px;color:#94a3b8;margin-top:6px">Nenhuma aplicação ainda.</div>';
+  var d=document.createElement('div');d.id='w12-box';d.dataset.sig=sig;
+  d.className='p-3.5 m-3 rounded-2xl border border-cyan-200 dark:border-cyan-800/50 bg-cyan-50/70 dark:bg-cyan-900/20 num-align';
+  d.innerHTML=h;
+  l.insertBefore(d,l.firstChild);
+}
+
+/* 4) NOME: PATRIMÔNIO / VALOR GERAL → VALOR CONSOLIDADO */
+function nome(){
+  var els=document.querySelectorAll('p,span,h3,div');
+  for(var i=0;i<els.length;i++){
+    var el=els[i];if(el.children.length)continue;
+    var t=(el.textContent||'').trim();
+    if(/^(patrim[oô]nio|valor geral)$/i.test(t))el.textContent='VALOR CONSOLIDADO';
+  }
+}
+
+var _t=0;
+function tick(){
+  var a=Date.now();if(a-_t<600)return;_t=a;
+  try{cardDetalhe();}catch(e){}
+  try{nome();}catch(e){}
+}
+setInterval(tick,800);setTimeout(tick,500);
+try{console.log('[v13] 28-INV4 ok');}catch(e){}
+})();
+</script>
 </body>
 </html>
