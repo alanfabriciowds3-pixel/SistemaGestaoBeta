@@ -3820,6 +3820,189 @@ setTimeout(function(){removerTeto();addBtn();},2500);
 console.log('[v2] 28-V ok');
 })();
 </script>
+<!-- ================= 28-W : ESTORNO (↩) nos lançamentos já pagos ================= -->
+<script>
+(function(){
+  'use strict';
+  var LOG = function(m){ console.log('[v3] 28-W ' + m); };
+  var ARCHIVE_KEY = 'gestao_estornos_arquivo';
+  var RX_TXKEY = /(fin|tx|transac|mov|fluxo|lanc|caixa)/i;
+  var RX_DEL   = /(delete|del|excluir|exclu|remover|remove)/i;
+
+  function toast(msg){
+    var d = document.getElementById('w-toast');
+    if(!d){
+      d = document.createElement('div'); d.id = 'w-toast';
+      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:88vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none';
+      document.body.appendChild(d);
+    }
+    d.textContent = msg; d.style.opacity = '1';
+    clearTimeout(d._t); d._t = setTimeout(function(){ d.style.opacity = '0'; }, 3200);
+  }
+
+  function chavesCandidatas(){
+    var ks = [];
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(k === ARCHIVE_KEY) continue;
+      if(RX_TXKEY.test(k)) ks.push(k);
+    }
+    return ks;
+  }
+  function ehListaTx(v){
+    if(!Array.isArray(v) || !v.length) return false;
+    var o = v[0];
+    if(!o || typeof o !== 'object') return false;
+    return ('amount' in o) || ('valor' in o) || ('value' in o) || ('type' in o) || ('tipo' in o);
+  }
+  function buscar(id){
+    var ks = chavesCandidatas();
+    for(var j=0;j<ks.length;j++){
+      var k = ks[j], v;
+      try{ v = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ continue; }
+      if(!ehListaTx(v)) continue;
+      for(var i=0;i<v.length;i++){
+        var t = v[i];
+        if(t && (String(t.id) === String(id) || String(t.uid) === String(id))){
+          return { k:k, arr:v, idx:i, t:t };
+        }
+      }
+    }
+    return null;
+  }
+  function ehPago(t){
+    if(!t) return false;
+    if(t.pago===true||t.paid===true||t.recebido===true||t.quitado===true||t.baixado===true) return true;
+    var s = String(t.status || t.situacao || '').toLowerCase();
+    return /pago|paga|recebid|quitad|baixad|conclu/.test(s);
+  }
+
+  /* reabre pedido / conta a receber ou a pagar vinculada */
+  function reabrirVinculo(t){
+    var alvos = [];
+    Object.keys(t).forEach(function(f){
+      if(/^(id|uid)$/i.test(f)) return;
+      if(/(order|pedido|bill|conta|pend|receber|pagar|ref)/i.test(f) && t[f] && typeof t[f] !== 'object'){
+        alvos.push(String(t[f]));
+      }
+    });
+    if(!alvos.length) return;
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(k === ARCHIVE_KEY) continue;
+      if(!/(order|pedido|conta|bill|pend|receber|pagar)/i.test(k)) continue;
+      var v; try{ v = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ continue; }
+      if(!Array.isArray(v)) continue;
+      var mudou = false;
+      v.forEach(function(o){
+        if(!o || typeof o !== 'object') return;
+        var oid = String(o.id != null ? o.id : (o.pedidoId != null ? o.pedidoId : ''));
+        if(!oid || alvos.indexOf(oid) < 0) return;
+        ['pago','paid','recebido','quitado','baixado','finalizado'].forEach(function(f){
+          if(o[f] === true){ o[f] = false; mudou = true; }
+        });
+        if(o.status && /pago|recebid|quitad|finaliz|conclu/i.test(String(o.status))){
+          o.status = 'pendente'; mudou = true;
+        }
+      });
+      if(mudou) localStorage.setItem(k, JSON.stringify(v));
+    }
+  }
+
+  function redesenhar(){
+    var fns = ['renderFinance','renderAdminFinance','renderOrders','renderPedidos','renderDashboard','renderAll','renderReport','renderFinanceiro','updateTotals','renderCards'];
+    var ok = false;
+    fns.forEach(function(n){
+      try{ if(typeof window[n] === 'function'){ window[n](); ok = true; } }catch(e){}
+    });
+    try{
+      var m = document.getElementById('fechNovo');
+      if(m && typeof window.fecharFechNovo === 'function' && !m.classList.contains('hidden')) window.fecharFechNovo();
+    }catch(e){}
+    if(!ok) setTimeout(function(){ location.reload(); }, 250);
+  }
+
+  function estornar(id){
+    var r = buscar(id);
+    if(!r){ toast('Não achei esse lançamento. Recarregue o app.'); return false; }
+    try{
+      var arq = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+      var copia = {}; Object.keys(r.t).forEach(function(f){ copia[f] = r.t[f]; });
+      copia._estornadoEm = new Date().toISOString();
+      copia._chave = r.k;
+      arq.push(copia);
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(arq.slice(-500)));
+    }catch(e){}
+    try{ reabrirVinculo(r.t); }catch(e){}
+    r.arr.splice(r.idx, 1);
+    localStorage.setItem(r.k, JSON.stringify(r.arr));
+    redesenhar();
+    toast('↩ Estornado. O dinheiro voltou para a conta de origem.');
+    LOG('estorno ok id=' + id);
+    return true;
+  }
+
+  function extrairId(oc){
+    var m = oc.match(/\(([^)]*)\)/);
+    if(!m) return null;
+    var raw = m[1].split(',')[0].trim();
+    raw = raw.replace(/^['"`]|['"`]$/g, '');
+    return raw || null;
+  }
+
+  /* clique: só intercepta quando o lançamento JÁ está pago */
+  document.addEventListener('click', function(ev){
+    var el = ev.target && ev.target.closest ? ev.target.closest('button, a, [onclick]') : null;
+    if(!el) return;
+    var oc = el.getAttribute ? (el.getAttribute('onclick') || '') : '';
+    if(!RX_DEL.test(oc)) return;
+    var id = extrairId(oc);
+    if(!id) return;
+    var r = buscar(id);
+    if(!r || !ehPago(r.t)) return;   // pendente -> deixa o ✕ normal funcionar
+    ev.preventDefault();
+    ev.stopPropagation();
+    if(!confirm('↩ Estornar este lançamento?\n\nEle sai da lista e o dinheiro volta para a conta de origem.')) return;
+    estornar(id);
+  }, true);
+
+  /* deixa o botão com cara de ↩ */
+  var _ultimo = 0;
+  function decorar(){
+    var agora = Date.now();
+    if(agora - _ultimo < 400) return;
+    _ultimo = agora;
+    var els = document.querySelectorAll('[onclick]');
+    for(var i=0;i<els.length;i++){
+      var el = els[i];
+      if(el.dataset.wEstorno) continue;
+      var oc = el.getAttribute('onclick') || '';
+      if(!RX_DEL.test(oc)) continue;
+      var id = extrairId(oc);
+      if(!id) continue;
+      var r = buscar(id);
+      if(!r || !ehPago(r.t)) continue;
+      el.dataset.wEstorno = '1';
+      el.textContent = '↩';
+      el.title = 'Estornar (o dinheiro volta para a conta)';
+      el.classList.add('w-btn-estorno');
+    }
+  }
+  var st = document.createElement('style');
+  st.textContent = '.w-btn-estorno{background:#fef3c7 !important;color:#92400e !important;border:1px solid #f59e0b !important;font-weight:700;}';
+  document.head.appendChild(st);
+
+  try{
+    new MutationObserver(function(){ decorar(); })
+      .observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  setInterval(decorar, 900);
+  setTimeout(decorar, 600);
+
+  window.estornarLancamento = estornar;   // dá pra chamar no console: estornarLancamento("id")
+  LOG('ok');
+})();
+</script>
 </script>
 </body>
 </html>
