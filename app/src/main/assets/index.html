@@ -3538,5 +3538,51 @@ injetar();setTimeout(injetar,1500);
 console.log('[v2] 28-P ok');
 })();
 </script>
+<script>
+(function(){
+'use strict';
+/* esconde os zerar perigosos */
+var st=document.createElement('style');
+st.textContent='button[onclick="qrZerarCicloTeto()"]{display:none!important}button[onclick="resetData()"]{display:none!important}';
+document.head.appendChild(st);
+
+/* devolve no fim do menu */
+function linha(t,fn,cls){
+ var b=document.createElement('button');b.type='button';
+ b.className='w-full text-left px-2 py-2 rounded-lg text-[12px] font-bold cursor-pointer hover:bg-white/60 dark:hover:bg-slate-700/50 '+cls;
+ b.textContent=t;b.onclick=fn;return b;
+}
+function menu(){
+ var anc=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){return (b.getAttribute('onclick')||'')==='resetData()';})[0];
+ if(!anc||document.getElementById('zonaRisco'))return;
+ var w=document.createElement('div');w.id='zonaRisco';
+ w.className='pt-2 mt-2 border-t border-rose-300/50';
+ var p=document.createElement('p');
+ p.className='px-2 text-[9px] font-black uppercase tracking-wider text-rose-500 mb-1';
+ p.textContent='Zona de risco';w.appendChild(p);
+ w.appendChild(linha('🧹 Zerar teto do mês',function(){if(typeof qrZerarCicloTeto==='function')qrZerarCicloTeto();},'text-rose-600 dark:text-rose-400'));
+ w.appendChild(linha('🗑️ Zerar tudo (do zero)',function(){if(confirm('Apagar TODOS os dados? Não tem volta.')){if(typeof resetData==='function')resetData();}},'text-rose-700 dark:text-rose-300'));
+ anc.parentNode.insertBefore(w,anc.nextSibling);
+}
+setTimeout(menu,800);setTimeout(menu,2500);
+
+/* splash novo */
+var velho=document.getElementById('splashS');if(velho)velho.remove();
+var css=document.createElement('style');
+css.textContent=
+'#splashR{position:fixed;inset:0;z-index:99999;background:#0F172A;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
+'#splashR .sq{width:112px;height:112px;border-radius:28px;background:#00CFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,207,255,.25);animation:cairR .7s cubic-bezier(.55,.05,.9,.4) forwards,sumirR .3s ease .8s forwards}'+
+'#splashR .s{font-size:72px;font-weight:900;color:#fff;font-family:Inter,Arial,sans-serif;line-height:1;animation:pularR 1.3s ease-in-out 1s forwards}'+
+'@keyframes cairR{0%{transform:translateY(-70vh) rotate(-6deg)}85%{transform:translateY(0) rotate(0)}100%{transform:translateY(0) scaleY(.92) scaleX(1.08)}}'+
+'@keyframes sumirR{to{background:transparent;box-shadow:none}}'+
+'@keyframes pularR{0%{transform:translate(0,0) rotate(0)}15%{transform:translate(-16px,-22px) rotate(-10deg)}30%{transform:translate(0,0)}45%{transform:translate(16px,-22px) rotate(10deg)}60%{transform:translate(0,0)}75%{transform:translate(-10px,-14px) rotate(-6deg)}100%{transform:translate(0,0)}}';
+document.head.appendChild(css);
+var d=document.createElement('div');d.id='splashR';
+d.innerHTML='<div class="sq"><div class="s">S</div></div>';
+(function colar(){if(!document.body){setTimeout(colar,20);return;}document.body.appendChild(d);})();
+setTimeout(function(){d.style.transition='opacity .4s';d.style.opacity='0';setTimeout(function(){d.remove();},450);},2600);
+console.log('[v2] 28-R ok');
+})();
+</script>
 </body>
 </html>
