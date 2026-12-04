@@ -4876,17 +4876,7 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html>Entendi os dois pontos — e o "travou" tem causa clara: a **V3** procurava o lançamento comparando com a lista interna (`txs`) e, quando não achava, **bloqueava o toque e não abria nada**. Resultado: modal novo não abria e o antigo ficava bloqueado → tela morta. E a bolinha redonda eu tinha trocado por aquela pílula feia.
-
-A V4 abaixo resolve as três coisas: abre **sempre** (lê a própria linha, nem depende de achar a tx), devolve a **bolinha redonda**, e **remove as sobras** da V3 da tela.
-
----
-
-## Cole este bloco no FIM do `index.html` (substitui a V3)
-
-Antes: ⚙ → **Salvar programa (.html)** (`beta_v4.html`).
-
-```html
+</html>
 <script>
 /* ================= BETA V4 — 04/12 (substitui a V3) =================
    (A) Detalhes do lançamento: abre SEMPRE (lê a linha; enriquece se achar a tx)
