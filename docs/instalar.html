@@ -18,6 +18,24 @@
 </script>
 </body>
 </html><script>
+(function(){
+  function ligar(){
+    if (typeof window.processPaymentNotification !== 'function') return setTimeout(ligar, 400);
+    if (window.__fixRec) return;
+    window.__fixRec = true;
+    var orig = window.processPaymentNotification;
+    window.processPaymentNotification = function(raw, src){
+      var t = String(raw || '');
+      if (/recebemos/i.test(t) && !/pix\s*recebido/i.test(t)) {
+        t = 'Pix recebido ' + t;
+      }
+      return orig(t, src);
+    };
+  }
+  ligar();
+})();
+</script>
+<script>
 setTimeout(function(){
   var raw='', src='';
   try{ var u=new URLSearchParams(location.search||''); raw=u.get('rawText')||u.get('notifText')||u.get('texto')||''; src=u.get('sourceApp')||u.get('origem')||''; }catch(e){}
