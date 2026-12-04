@@ -4876,7 +4876,77 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html><script>
+</html><style>
+#notifDet{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:2147483600;display:none;align-items:center;justify-content:center;padding:16px}
+#notifDet.on{display:flex}
+#notifDet .box{background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:16px;max-width:420px;width:100%;padding:16px;font-size:13px;max-height:82vh;overflow:auto}
+#notifDet .box h3{font-weight:800;font-size:14px;margin-bottom:8px;color:#fff}
+#notifDet .lin{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(148,163,184,.18)}
+#notifDet .raw{margin-top:10px;background:#020617;border-radius:10px;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-word;color:#cbd5e1}
+</style>
+<div id="notifDet"><div class="box"><h3>Detalhes do lançamento</h3><div id="notifDetBody"></div><div class="raw" id="notifDetRaw"></div></div></div>
+<script>
+(function(){
+  var origP = window.processPaymentNotification;
+  if (!origP || origP.__wrapped) return;
+  window.processPaymentNotification = function(raw, src){
+    var antes = (typeof txs !== 'undefined' && txs[0]) ? txs[0].id : null;
+    var r = origP(raw, src);
+    try{
+      if (r && r.ok && typeof txs !== 'undefined' && txs[0] && txs[0].id !== antes) {
+        txs[0].__n = String(raw || '').slice(0, 800);
+        txs[0].__s = String(src || '');
+        txs[0].__d = Date.now();
+        if (typeof saveAll === 'function') saveAll();
+      }
+    }catch(e){}
+    return r;
+  };
+  window.processPaymentNotification.__wrapped = true;
+
+  var origR = window.renderAdminFinance;
+  if (origR && !origR.__wrapped) {
+    window.renderAdminFinance = function(){
+      origR.apply(this, arguments);
+      try{
+        var l = document.getElementById('adm-fin-list');
+        Array.prototype.forEach.call(l.children, function(el, i){
+          el.dataset.idx = i; el.style.cursor = 'pointer';
+        });
+      }catch(e){}
+    };
+    window.renderAdminFinance.__wrapped = true;
+  }
+
+  document.addEventListener('click', function(e){
+    var row = e.target.closest && e.target.closest('#adm-fin-list [data-idx]');
+    if (!row) return;
+    var f = document.getElementById('adm-fin-filter').value;
+    var items = txs.filter(t => f === 'all' ? true : t.type === f);
+    var t = items[Number(row.dataset.idx)];
+    if (!t) return;
+    var inc = t.type === 'income' || t.type === 'transfer_in';
+    var esc = (typeof escapeHtml === 'function') ? escapeHtml : function(x){ return x; };
+    var mny = (typeof money === 'function') ? money : function(x){ return x; };
+    document.getElementById('notifDetBody').innerHTML =
+      '<div class="lin"><span>Descrição</span><strong>'+esc(t.desc)+'</strong></div>'+
+      '<div class="lin"><span>Valor</span><strong>'+(inc?'+':'-')+' '+mny(t.amount)+'</strong></div>'+
+      '<div class="lin"><span>Data</span><strong>'+(t.date||'').split('-').reverse().join('/')+'</strong></div>'+
+      '<div class="lin"><span>Conta</span><strong>'+esc(t.accountId||'-')+'</strong></div>'+
+      '<div class="lin"><span>Categoria</span><strong>'+esc(t.cat||'-')+'</strong></div>'+
+      '<div class="lin"><span>Status</span><strong>'+esc(t.status||'-')+'</strong></div>'+
+      '<div class="lin"><span>App de origem</span><strong>'+esc(t.__s||'-')+'</strong></div>'+
+      '<div class="lin"><span>Recebido em</span><strong>'+(t.__d?new Date(t.__d).toLocaleString('pt-BR'):'-')+'</strong></div>';
+    document.getElementById('notifDetRaw').textContent = t.__n ? ('Notificação original:\n'+t.__n) : 'Sem texto da notificação (lançamento manual).';
+    document.getElementById('notifDet').classList.add('on');
+  });
+
+  document.getElementById('notifDet').addEventListener('click', function(e){
+    if (e.target === this) this.classList.remove('on');
+  });
+})();
+</script>
+<script>
 (function(){
   var box = document.getElementById('ptr-box');
   if (!box) { box = document.createElement('div'); box.id='ptr-box'; box.innerHTML='<div id="ptr-spin"></div>'; document.body.appendChild(box); }
