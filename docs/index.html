@@ -4880,6 +4880,48 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 (function(){
   var TOPIC='sbeta-a7f3q9x2k';
   var URLP='https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all';
+  function lidos(){ try{ return JSON.parse(localStorage.getItem('ntfy_lidos_v1')||'[]'); }catch(e){ return []; } }
+  function aviso(t){
+    var d=document.getElementById('dbgF');
+    if(!d){ d=document.createElement('div'); d.id='dbgF';
+      d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:2147483647;background:#b00020;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap;';
+      d.onclick=function(){ d.remove(); };
+      document.body.appendChild(d);
+    }
+    d.textContent=t;
+  }
+  function run(tent){
+    if(typeof window.processPaymentNotification!=='function'){
+      if(tent<20) return setTimeout(function(){ run(tent+1); },700);
+      return aviso('FILA: processador nao encontrado');
+    }
+    fetch(URLP).then(function(r){ return r.text(); }).then(function(txt){
+      var usados=lidos(), novos=usados.slice(), achou=0, ok=0, msgs=[];
+      txt.split('\n').forEach(function(l){
+        if(!l) return;
+        var m; try{ m=JSON.parse(l); }catch(e){ return; }
+        if(!m || m.event!=='message' || !m.message) return;
+        achou++;
+        if(usados.indexOf(m.id)>=0) return;
+        var b=String(m.message), i=b.indexOf('|');
+        var src=i>-1?b.slice(0,i):'', raw=i>-1?b.slice(i+1):b;
+        var r=null;
+        try{ r=window.processPaymentNotification(raw,src); }catch(e){ msgs.push('ERRO '+e.message); }
+        if(r && r.ok){ ok++; } else { msgs.push((r&&r.reason)||'null'); }
+        novos.push(m.id);
+      });
+      try{ localStorage.setItem('ntfy_lidos_v1', JSON.stringify(novos.slice(-300))); }catch(e){}
+      aviso('FILA: mensagens='+achou+' | ok='+ok+' | '+(msgs.join(',').slice(0,120)||'sem erros'));
+    }).catch(function(e){ aviso('FILA ERRO: '+e.message); });
+  }
+  setTimeout(function(){ run(0); }, 1200);
+})();
+</script>
+
+<script>
+(function(){
+  var TOPIC='sbeta-a7f3q9x2k';
+  var URLP='https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all';
   var KEY='ntfy_lidos_v1';
   function lidos(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
   function salvar(a){ try{ localStorage.setItem(KEY, JSON.stringify(a.slice(-300))); }catch(e){} }
