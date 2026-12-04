@@ -4878,6 +4878,36 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 </body>
 </html><script>
 (function(){
+  var TOPIC='sbeta-a7f3q9x2k';
+  var URLP='https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all';
+  var KEY='ntfy_lidos_v1';
+  function lidos(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
+  function salvar(a){ try{ localStorage.setItem(KEY, JSON.stringify(a.slice(-300))); }catch(e){} }
+  function processar(){
+    fetch(URLP).then(function(r){ return r.text(); }).then(function(txt){
+      var usados = lidos(), novos = usados.slice();
+      txt.split('\n').forEach(function(l){
+        if (!l) return;
+        var m; try{ m = JSON.parse(l); }catch(e){ return; }
+        if (!m || m.event !== 'message' || !m.message) return;
+        if (usados.indexOf(m.id) >= 0) return;
+        var b = String(m.message), i = b.indexOf('|');
+        var src = i > -1 ? b.slice(0,i) : '';
+        var raw = i > -1 ? b.slice(i+1) : b;
+        if (typeof window.processPaymentNotification === 'function') window.processPaymentNotification(raw, src);
+        novos.push(m.id);
+      });
+      salvar(novos);
+    }).catch(function(){});
+  }
+  setTimeout(processar, 1500);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') setTimeout(processar, 800);
+  });
+})();
+</script>
+<script>
+(function(){
   function ligar(){
     if (typeof window.processPaymentNotification !== 'function') return setTimeout(ligar, 400);
     if (window.__fixRec) return;
