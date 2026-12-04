@@ -17,4 +17,18 @@
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
-</html>
+</html><script>
+setTimeout(function(){
+  var raw='', src='';
+  try{ var u=new URLSearchParams(location.search||''); raw=u.get('rawText')||u.get('notifText')||u.get('texto')||''; src=u.get('sourceApp')||u.get('origem')||''; }catch(e){}
+  var d=document.getElementById('dbg')||document.createElement('div');
+  d.id='dbg';
+  d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:2147483647;background:#b00020;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap;cursor:pointer;';
+  var t='ESPIA\nURL: '+(location.search||'(sem parametros)')+'\nrawText: '+(raw?('['+raw.slice(0,120)+']'):'VAZIO')+'\nsourceApp: '+(src||'VAZIO')+'\n';
+  try{var p=(typeof window.parsePaymentNotification==='function')?window.parsePaymentNotification(raw,src):null;t+='parse: '+(p?('valor='+p.amount+' | '+p.kind+' | '+p.accountId):'null');}catch(e){t+='parse erro: '+e.message;}
+  d.textContent=t;
+  d.onclick=function(){d.remove();};
+  document.body.appendChild(d);
+},1500);
+</script>
+
