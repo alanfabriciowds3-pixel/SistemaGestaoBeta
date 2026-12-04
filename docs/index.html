@@ -4878,6 +4878,36 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 </body>
 </html><script>
 (function(){
+  var MAPA = [
+    ['riachuelo','Riachuelo'],
+    ['midway','Riachuelo'],
+    ['pernambucana','Pernambucana'],
+    ['htn','HTN'],
+    ['neon','Neon']
+  ];
+  function ligar(){
+    if (typeof window.processPaymentNotification !== 'function') return setTimeout(ligar, 500);
+    if (window.__fixCartao) return;
+    window.__fixCartao = true;
+    var orig = window.processPaymentNotification;
+    window.processPaymentNotification = function(raw, src){
+      var t = String(raw || '');
+      var s = String(src || '').toLowerCase();
+      var ehCompra = /compra|parcela|fatura|autoriz/i.test(t);
+      for (var i = 0; i < MAPA.length; i++) {
+        if (s.indexOf(MAPA[i][0]) > -1) {
+          if (ehCompra && !/cart[ãa]o/i.test(t)) t = 'cartão ' + MAPA[i][1] + ' ' + t;
+          break;
+        }
+      }
+      return orig(t, src);
+    };
+  }
+  ligar();
+})();
+</script>
+<script>
+(function(){
   function prefixo(src){
     var s = String(src||'').toLowerCase();
     if (s.indexOf('caixa') > -1) return 'Pix Caixa ';
