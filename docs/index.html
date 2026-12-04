@@ -4876,7 +4876,43 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html><script>
+</html><style>
+#ptr-box{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:99998;transform:translateY(-56px)}
+#ptr-spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(99,102,241,.25);border-top-color:#6366f1;margin-bottom:8px}
+#ptr-box.on #ptr-spin{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+html,body{overscroll-behavior-y:contain}
+</style>
+<div id="ptr-box"><div id="ptr-spin"></div></div>
+<script>
+(function(){
+  var box=document.getElementById('ptr-box');
+  var startY=0, dragging=false, dist=0;
+  function setY(d){ dist=d; box.style.transition='none'; box.style.transform='translateY('+Math.max(d-56,-56)+'px)'; }
+  document.addEventListener('touchstart',function(e){
+    if(window.scrollY>2||e.touches.length!==1) return;
+    startY=e.touches[0].clientY; dragging=true; dist=0;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!dragging) return;
+    var d=e.touches[0].clientY-startY;
+    if(d<=0||window.scrollY>2){ dragging=false; return; }
+    setY(d*0.5);
+  },{passive:true});
+  document.addEventListener('touchend',function(){
+    if(!dragging) return; dragging=false;
+    if(dist>55){
+      box.classList.add('on');
+      box.style.transition='transform .2s'; box.style.transform='translateY(0)';
+      setTimeout(function(){ location.reload(); },450);
+    } else {
+      box.classList.remove('on');
+      box.style.transition='transform .3s ease'; box.style.transform='translateY(-56px)';
+    }
+  },{passive:true});
+})();
+</script>
+<script>
 (function(){
   var MAPA = [
     ['riachuelo','Riachuelo'],
