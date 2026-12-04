@@ -4876,7 +4876,243 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html><style>
+</html><script>
+/* ================= BETA V3 — 04/12 =================
+   (A) Detalhes do lançamento por CONTEÚDO (não por índice)
+   (B) Pull-to-refresh equilibrado (~95px de puxão)
+   Cole no FIM do index.html.
+   ==================================================== */
+(function(){
+  if (window.__betaV3) return; window.__betaV3 = true;
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    if (typeof escapeHtml === 'function') { try { return escapeHtml(s); } catch(e){} }
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function brl(v){
+    var n = Number(v) || 0, neg = n < 0; n = Math.abs(n);
+    var p = n.toFixed(2).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '- ' : '') + 'R$ ' + p.join(',');
+  }
+  function cents(txt){
+    var m = String(txt || '').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.');
+    var v = parseFloat(m); return isNaN(v) ? null : Math.round(v * 100);
+  }
+  function dataISO(txt){
+    var m = String(txt || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+  }
+  function dataBR(d){
+    if (!d) return '—';
+    var p = String(d).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d;
+  }
+  var CONTAS = { cash:'Dinheiro', caixa:'Caixa', nubank:'Nubank', c6:'C6',
+                 inter:'Inter', invest:'Investimentos', negocio:'Negócio' };
+
+  /* ---------- localizar o lançamento pelo conteúdo da linha ---------- */
+  function pegarLinha(target, list){
+    var el = target;
+    while (el && el !== list && el !== document.body){
+      if (el.tagName === 'DIV' &&
+          el.querySelectorAll('p').length === 2 &&
+          el.querySelectorAll('span').length >= 1) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function acharTx(row){
+    var ps = row.querySelectorAll('p');
+    var desc = ps[0] ? ps[0].textContent.trim() : '';
+    var meta = ps[1] ? ps[1].textContent.trim() : '';
+    var spans = row.querySelectorAll('span');
+    var sp = spans[spans.length - 1];
+    var v = sp ? cents(sp.textContent) : null;
+    var entrada = sp ? (sp.textContent.indexOf('+') >= 0) : false;
+    var d = dataISO(meta);
+
+    var list = [];
+    try { if (typeof txs !== 'undefined' && Array.isArray(txs)) list = txs; } catch(e){}
+    if (!list.length) return null;
+
+    function isInc(t){ return t.type === 'income' || t.type === 'transfer_in'; }
+
+    var cands = list.filter(function(t){
+      if (String(t.desc || '').trim() !== desc) return false;
+      if (d && String(t.date || '') !== d) return false;
+      if (v !== null && Math.round((Number(t.amount) || 0) * 100) !== v) return false;
+      return isInc(t) === entrada;
+    });
+    if (!cands.length){                    /* fallback: só descrição + valor */
+      cands = list.filter(function(t){
+        return String(t.desc || '').trim() === desc &&
+               (v === null || Math.round((Number(t.amount) || 0) * 100) === v);
+      });
+    }
+    if (!cands.length) return null;
+    for (var i = 0; i < cands.length; i++){
+      var t = cands[i];
+      if (t.__n || t.rawText || t.__raw || t.notifText) return t;
+    }
+    return cands[cands.length - 1];
+  }
+
+  /* ---------- modal ---------- */
+  function modal(){
+    var m = document.getElementById('dlgTxV3');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'dlgTxV3';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.75)';
+    m.innerHTML =
+      '<div style="width:100%;max-width:420px;max-height:88vh;overflow-y:auto;border-radius:18px;background:#0f172a;border:1px solid rgba(148,163,184,.22);box-shadow:0 24px 60px rgba(0,0,0,.5)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.18)">' +
+          '<b style="color:#f1f5f9;font-size:14px">Detalhes do lançamento</b>' +
+          '<button type="button" id="dlgTxV3x" style="background:none;border:0;color:#94a3b8;font-size:22px;line-height:1;cursor:pointer">×</button>' +
+        '</div>' +
+        '<div id="dlgTxV3b" style="padding:12px 16px 18px"></div>' +
+      '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function(e){ if (e.target === m) fechar(); });
+    m.querySelector('#dlgTxV3x').addEventListener('click', fechar);
+    return m;
+  }
+  function fechar(){ var m = document.getElementById('dlgTxV3'); if (m) m.style.display = 'none'; }
+
+  function linha(lbl, val, cor){
+    return '<div style="display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.13)">' +
+             '<span style="color:#94a3b8;font-size:12px;flex:0 0 auto">' + lbl + '</span>' +
+             '<b style="color:' + (cor || '#e2e8f0') + ';font-size:12px;text-align:right;word-break:break-word">' + val + '</b>' +
+           '</div>';
+  }
+
+  function abrir(t){
+    var m = modal(), b = m.querySelector('#dlgTxV3b');
+    var inc = (t.type === 'income' || t.type === 'transfer_in');
+    var raw = t.__n || t.rawText || t.__raw || t.notifText || '';
+    var app = t.__s || t.__src || t.sourceApp || t.app || '';
+    var rec = t.__d || t.receivedAt || t.createdAt || '';
+    var st = t.status === 'paid' ? 'Pago' : (t.status === 'pending' ? 'Pendente' : (t.status || '—'));
+
+    var html = '';
+    html += linha('Descrição', esc(t.desc || '—'));
+    html += linha('Valor', (inc ? '+' : '-') + ' ' + brl(t.amount),
+                  inc ? '#34d399' : '#fb7185');
+    html += linha('Data', dataBR(t.date));
+    html += linha('Conta', esc(CONTAS[t.accountId] || t.accountId || '—'));
+    html += linha('Categoria', esc(t.cat || '—'));
+    html += linha('Status', esc(st));
+    html += linha('App de origem', esc(app || '—'));
+    html += linha('Recebido em', esc(rec ? (String(rec).indexOf('-') > -1 || /\d{2}:\d{2}/.test(rec) ? dataBR(String(rec).slice(0,10)) + (/\d{2}:\d{2}/.test(rec) ? ' ' + String(rec).match(/\d{2}:\d{2}/)[0] : '') : String(rec)) : '—'), '#cbd5e1');
+
+    html += '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(148,163,184,.10);color:' + (raw ? '#cbd5e1' : '#94a3b8') + ';font-size:12px;line-height:1.45;white-space:pre-wrap">' +
+              (raw ? esc(raw) : 'Sem texto da notificação (lançamento manual).') +
+            '</div>';
+    b.innerHTML = html;
+    m.style.display = 'flex';
+  }
+
+  /* ---------- interceptação do toque (ganha de qualquer bloco antigo) ---------- */
+  window.addEventListener('click', function(e){
+    var list = document.getElementById('adm-fin-list');
+    if (!list || !list.contains(e.target)) return;
+    var row = pegarLinha(e.target, list);
+    if (!row) return;
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    e.preventDefault();
+    var t = acharTx(row);
+    if (t) abrir(t);
+  }, true);
+
+  /* ---------- PULL-TO-REFRESH equilibrado ---------- */
+  var DZ = 10, FATOR = 0.75, GATILHO = 62, MAXVIS = 58, TOPO = 56;
+  var y0 = null, atual = 0, puxando = false, cont = null, ind = null;
+
+  function acharScroll(el){
+    while (el && el !== document.body && el !== document.documentElement){
+      var s = getComputedStyle(el);
+      if (/(auto|scroll|overlay)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 4) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function indicador(){
+    if (ind) return ind;
+    ind = document.createElement('div');
+    ind.style.cssText = 'position:fixed;left:50%;top:6px;z-index:9500;padding:7px 14px;border-radius:999px;' +
+      'background:#1e293b;color:#e2e8f0;font:700 12px system-ui,sans-serif;border:1px solid rgba(148,163,184,.28);' +
+      'box-shadow:0 10px 26px rgba(0,0,0,.38);display:flex;align-items:center;gap:6px;pointer-events:none;' +
+      'opacity:0;transform:translate(-50%,-70px);transition:opacity .12s linear,transform .12s linear';
+    ind.innerHTML = '<span style="font-size:14px">↓</span><span>Puxe para atualizar</span>';
+    document.body.appendChild(ind);
+    return ind;
+  }
+  function pintar(d){
+    var el = indicador();
+    var pronto = d >= GATILHO;
+    el.style.opacity = String(Math.min(1, 0.25 + d / 70));
+    el.style.transform = 'translate(-50%,' + (Math.min(d, MAXVIS) - 58) + 'px)';
+    el.firstChild.textContent = pronto ? '↻' : '↓';
+    el.lastChild.textContent = pronto ? 'Solte para atualizar' : 'Puxe para atualizar';
+  }
+  function limpar(){
+    y0 = null; atual = 0; puxando = false; cont = null;
+    if (ind){ ind.style.opacity = '0'; ind.style.transform = 'translate(-50%,-70px)'; }
+  }
+
+  window.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) { y0 = null; return; }
+    cont = acharScroll(e.target);
+    var noTopo = cont ? cont.scrollTop <= 1 : (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+    if (!noTopo) { y0 = null; return; }
+    y0 = e.touches[0].clientY; atual = 0; puxando = false;
+  }, { capture:true, passive:true });
+
+  window.addEventListener('touchmove', function(e){
+    if (y0 === null) return;
+    var dy = e.touches[0].clientY - y0;
+    if (dy <= 0){
+      if (atual > 0){ atual = 0; puxando = false; if (ind){ ind.style.opacity='0'; ind.style.transform='translate(-50%,-70px)'; } }
+      return;
+    }
+    if (!puxando){
+      if (cont && cont.scrollTop > 1) { y0 = null; return; }
+      if (!cont && (window.scrollY || 0) > 1) { y0 = null; return; }
+      if (dy < 6) return;
+      puxando = true;
+    }
+    atual = Math.max(0, (dy - DZ) * FATOR);
+    pintar(atual);
+    e.stopPropagation();                      /* desliga blocos de PTR antigos */
+    if (e.cancelable) e.preventDefault();
+  }, { capture:true, passive:false });
+
+  window.addEventListener('touchend', function(e){
+    if (y0 === null) return;
+    if (atual >= GATILHO){
+      e.stopPropagation();
+      var el = indicador();
+      el.style.opacity = '1';
+      el.style.transform = 'translate(-50%,-2px)';
+      el.firstChild.textContent = '↻';
+      el.lastChild.textContent = 'Atualizando…';
+      setTimeout(function(){ location.reload(); }, 180);
+      return;
+    }
+    limpar();
+  }, { capture:true, passive:true });
+
+  window.addEventListener('touchcancel', limpar, { capture:true, passive:true });
+
+  console.log('[betaV3] ok');
+})();
+</script>
+
+<style>
 #notifDet{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:2147483600;display:none;align-items:center;justify-content:center;padding:16px}
 #notifDet.on{display:flex}
 #notifDet .box{background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:16px;max-width:420px;width:100%;padding:16px;font-size:13px;max-height:82vh;overflow:auto}
