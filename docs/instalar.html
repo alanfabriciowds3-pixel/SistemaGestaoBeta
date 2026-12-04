@@ -11,7 +11,10 @@
 </style>
 </head>
 <body>
-<iframe src="index.html"></iframe>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<iframe id="fr"></iframe>
+<script>
+  document.getElementById('fr').src = 'index.html' + (location.search || '');
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
 </body>
 </html>
