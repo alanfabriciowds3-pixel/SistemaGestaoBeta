@@ -4876,4 +4876,20 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html>
+</html><script>
+(function(){
+  function ligar(){
+    if (typeof window.processPaymentNotification !== 'function') return setTimeout(ligar, 400);
+    if (window.__fixRec) return;
+    window.__fixRec = true;
+    var orig = window.processPaymentNotification;
+    window.processPaymentNotification = function(raw, src){
+      var t = String(raw || '');
+      if (/recebemos/i.test(t) && !/pix\s*recebido/i.test(t)) { t = 'Pix recebido ' + t; }
+      return orig(t, src);
+    };
+  }
+  ligar();
+})();
+</script>
+
