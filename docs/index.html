@@ -4878,6 +4878,38 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 </body>
 </html><script>
 (function(){
+  function prefixo(src){
+    var s = String(src||'').toLowerCase();
+    if (s.indexOf('caixa') > -1) return 'Pix Caixa ';
+    if (s.indexOf('c6') > -1) return 'Pix C6 ';
+    if (s.indexOf('nubank') > -1) return 'Pix Nubank ';
+    if (s.indexOf('inter') > -1) return 'Pix Inter ';
+    if (s.indexOf('ita') > -1) return 'Pix Itau ';
+    if (s.indexOf('bradesco') > -1) return 'Pix Bradesco ';
+    if (s.indexOf('santander') > -1) return 'Pix Santander ';
+    return '';
+  }
+  function ligar(){
+    if (typeof window.processPaymentNotification !== 'function') return setTimeout(ligar, 500);
+    if (window.__fixBanco) return;
+    window.__fixBanco = true;
+    var orig = window.processPaymentNotification;
+    window.processPaymentNotification = function(raw, src){
+      var t = String(raw || '');
+      var nt = t.toLowerCase();
+      var entrada = /receb|creditad|dep[oó]sito|te enviou|enviou (um )?pix|transfer[êe]ncia recebida/.test(nt);
+      var saida   = /voc[êe] enviou|pix enviado|enviado com sucesso|pagamento de|compra no|compra na|d[eé]bito/.test(nt);
+      if (entrada && !saida && !/pix\s*recebido/.test(nt)) t = 'Pix recebido ' + t;
+      var p = prefixo(src);
+      if (p && !/pix\s*(caixa|c6|nubank|inter|itau|bradesco|santander)/i.test(t)) t = p + t;
+      return orig(t, src);
+    };
+  }
+  ligar();
+})();
+</script>
+<script>
+(function(){
   var TOPIC = 'sbeta-ok-4m7q2v9x';
   var BASE = 'https://ntfy.sh/' + TOPIC + '/json?poll=1';
   var KEY = 'fila_ok_v5';
