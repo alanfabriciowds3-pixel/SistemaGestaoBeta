@@ -4876,7 +4876,172 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
-</html> 
+</html> <script>
+/* ================= TETO v6 — 05/12 ================= */
+(function(){
+  if (window.__tetoV6) return; window.__tetoV6 = true;
+
+  var ALERTA_PADRAO = 2500, KEY='gestao_premium_teto', ALK='teto_alerta_v1';
+  var mesSel=null, verTeto=false, verLista=false;
+
+  function mesAtual(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+  function M(v){ var n=Number(v)||0,s=Math.abs(n).toFixed(2).split('.'); s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.'); return 'R$ '+s.join(','); }
+  function parseValor(s){ var v=String(s||'').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'); var n=parseFloat(v); return isNaN(n)?0:n; }
+  function rotuloMes(m){ var n=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']; var p=String(m).split('-'); return (n[parseInt(p[1],10)-1]||'')+' '+p[0]; }
+  function esc(s){ try{ if(typeof escapeHtml==='function') return escapeHtml(s); }catch(e){} return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  function T(){
+    var t=null;
+    try{ t=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]}); }catch(e){}
+    if(!t){ try{ t=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e2){} }
+    if(!t||typeof t!=='object') t={};
+    if(!Array.isArray(t.cycleExpenses)) t.cycleExpenses=[];
+    if(!(Number(t.limit)>0)) t.limit=3000;
+    if(!(Number(t.alertLimit)>0)) t.alertLimit=Math.min(ALERTA_PADRAO,Number(t.limit));
+    if(Number(t.alertLimit)>Number(t.limit)) t.alertLimit=Number(t.limit);
+    return t;
+  }
+  function salvarT(t){ try{ setLocal(STORAGE.teto,t); }catch(e){ localStorage.setItem(KEY,JSON.stringify(t)); } }
+  function consumido(t,mes){
+    try{ if(typeof getTetoConsumedAmount==='function') return getTetoConsumedAmount(t,mes)||0; }catch(e){}
+    return (t.cycleExpenses||[]).filter(function(e){return String(e.date||'').slice(0,7)===mes;}).reduce(function(a,e){return a+(Number(e.amount)||0);},0);
+  }
+
+  /* ---------- notificação ---------- */
+  function lerA(){ try{ return JSON.parse(localStorage.getItem(ALK)||'{}'); }catch(e){ return {}; } }
+  function jaAvisou(mes,pat){ var a=lerA(), m=a[mes]||{}; return !!m[pat]; }
+  function marcar(mes,pat){ var a=lerA(); a[mes]=a[mes]||{}; a[mes][pat]=1; localStorage.setItem(ALK,JSON.stringify(a)); }
+  function enviar(titulo, corpo){
+    try{
+      if(!('Notification' in window) || Notification.permission!=='granted') return;
+      if(!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.ready.then(function(reg){
+        reg.showNotification(titulo,{ body:corpo, icon:'icone.svg', badge:'icone.svg', tag:'teto-'+mesAtual(), data:{url:'./index.html'} });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function verificar(){
+    try{
+      if(!('Notification' in window) || Notification.permission!=='granted') return;
+      var t=T(), mes=mesAtual(), c=consumido(t,mes), lim=Number(t.limit)||3000, al=Number(t.alertLimit)||ALERTA_PADRAO;
+      if(c>=lim && !jaAvisou(mes,'teto')){ marcar(mes,'teto'); enviar('🔴 Teto de gasto atingido','Consumido '+M(c)+' de '+M(lim)+'.'); }
+      else if(c>=al && !jaAvisou(mes,'alerta')){ marcar(mes,'alerta'); enviar('⚠️ Alerta de teto','Já são '+M(c)+'. Faltam '+M(lim-c)+' para o teto.'); }
+    }catch(e){}
+  }
+  setTimeout(verificar, 5000);
+  setInterval(verificar, 180000);
+
+  /* ---------- modal ---------- */
+  ['tetoV5','tetoV5b'].forEach(function(id){ var el=document.getElementById(id); if(el&&el.parentNode) el.parentNode.removeChild(el); });
+
+  function modal(){
+    var m=document.getElementById('tetoV6');
+    if(m) return m;
+    m=document.createElement('div');
+    m.id='tetoV6';
+    m.className='hidden fixed inset-0 flex items-center justify-center p-3';
+    m.style.cssText='background:rgba(2,6,23,.78);z-index:72';
+    m.innerHTML='<div class="w-full max-w-md max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">'
+      +'<div class="px-4 pt-4 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-start justify-between gap-3 shrink-0">'
+      +'<div><p class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Controle de Teto</p>'
+      +'<h2 class="text-lg font-black text-slate-900 dark:text-white leading-tight">Teto de Gasto</h2></div>'
+      +'<button type="button" id="t6x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 font-bold shrink-0">✕</button>'
+      +'</div><div id="t6body" class="p-4 space-y-3 overflow-y-auto"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',function(e){ if(e.target===m) fechar(); });
+    m.querySelector('#t6x').addEventListener('click',fechar);
+    return m;
+  }
+  function fechar(){ var m=document.getElementById('tetoV6'); if(m) m.classList.add('hidden'); }
+
+  function render(){
+    var m=modal(), b=m.querySelector('#t6body');
+    var t=T(), mes=mesSel||mesAtual();
+    var lim=Number(t.limit)||3000, al=Number(t.alertLimit)||ALERTA_PADRAO; if(al>lim) al=lim;
+    var c=consumido(t,mes), pct=lim>0?(c/lim)*100:0;
+    var larg=Math.max(0,Math.min(100,pct)), marca=lim>0?Math.max(0,Math.min(100,(al/lim)*100)):0;
+    var st,cor;
+    if(c>=lim){ st='TETO ATINGIDO'; cor='#fb7185'; }
+    else if(c>=al){ st='EM OBSERVAÇÃO'; cor='#fbbf24'; }
+    else { st='DENTRO DO CONTROLE'; cor='#34d399'; }
+
+    var meses={}; (t.cycleExpenses||[]).forEach(function(e){var k=String(e.date||'').slice(0,7); if(k) meses[k]=1;});
+    meses[mesAtual()]=1; meses[mes]=1;
+    var op=Object.keys(meses).sort().reverse().map(function(k){ return '<option value="'+k+'"'+(k===mes?' selected':'')+'>'+rotuloMes(k)+'</option>'; }).join('');
+
+    var itens=(t.cycleExpenses||[]).filter(function(e){return String(e.date||'').slice(0,7)===mes;}).sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0);});
+    var lista=itens.length?itens.map(function(e){
+      var dt=String(e.date||'').split('-').reverse().join('/');
+      return '<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-700/60 last:border-0"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">'+esc(e.desc)+'</p><p class="text-[10px] text-slate-500">'+dt+' · '+(e.source==='card'?'Cartão':'Gasto')+'</p></div><span class="text-xs font-black text-rose-500 shrink-0">- '+M(e.amount)+'</span></div>';
+    }).join(''):'<p class="py-3 text-center text-xs text-slate-400">Nenhuma despesa neste mês.</p>';
+
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var blocoNotif = perm==='granted'
+      ? '<button type="button" id="t6teste" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 text-[11px] font-extrabold">Testar alerta agora</button>'
+      : (perm==='denied'
+        ? '<p class="text-[10px] text-rose-400 font-bold">Notificações bloqueadas no navegador. Libere nas configurações do site.</p>'
+        : '<button type="button" id="t6perm" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">Ativar alerta no celular</button>');
+
+    b.innerHTML=
+      '<select id="t6mes" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">'+op+'</select>'
+      +'<div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">'
+      +'<div class="flex items-center justify-between mb-1"><span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Consumido</span>'
+      +'<span class="text-[9px] font-black px-2 py-1 rounded-full" style="background:'+cor+'22;color:'+cor+'">'+st+'</span></div>'
+      +'<p class="text-2xl font-black text-slate-900 dark:text-white tabular-nums leading-none">'+M(c)+'</p>'
+      +'<p class="text-[11px] text-slate-500 mt-1">'+pct.toFixed(1)+'% do teto</p>'
+      +'<div class="relative mt-3"><div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div style="width:'+larg+'%;height:100%;background:'+cor+';border-radius:9999px;transition:width .25s"></div></div>'
+      +'<div style="position:absolute;left:'+marca+'%;top:-4px;width:2px;height:18px;background:#6366f1;border-radius:2px"></div></div>'
+      +'<div class="flex justify-between text-[10px] text-slate-500 mt-1.5"><span>Alerta '+M(al)+'</span><span>Teto '+M(lim)+'</span></div></div>'
+      +'<div class="flex justify-between text-[11px] px-1">'
+      +'<span class="font-bold '+(al-c<=0?'text-rose-400':'text-amber-500')+'">'+(al-c<=0?'Alerta passou '+M(c-al):'Faltam '+M(al-c)+' p/ alerta')+'</span>'
+      +'<span class="font-bold '+(lim-c<0?'text-rose-500':'text-emerald-500')+'">'+(lim-c<0?'Excedeu '+M(-(lim-c)):'Faltam '+M(lim-c)+' p/ teto')+'</span></div>'
+      +'<div class="rounded-2xl p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">'
+      +'<div class="flex items-center justify-between"><p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Alerta</p>'
+      +'<button type="button" id="t6vt" class="text-[10px] font-bold text-slate-400 underline">'+(verTeto?'ocultar teto':'alterar teto')+'</button></div>'
+      +'<label class="block"><span class="text-[10px] font-bold text-slate-500">Avisar quando passar de</span>'
+      +'<input id="t6al" inputmode="decimal" value="'+al.toFixed(2).replace('.',',')+'" class="mt-0.5 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-800 dark:text-slate-100"></label>'
+      +'<div class="'+(verTeto?'':'hidden')+'"><label class="block"><span class="text-[10px] font-bold text-slate-500">Teto mensal</span>'
+      +'<input id="t6lim" inputmode="decimal" value="'+lim.toFixed(2).replace('.',',')+'" class="mt-0.5 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-800 dark:text-slate-100"></label></div>'
+      +'<button type="button" id="t6salvar" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Salvar</button></div>'
+      +'<div class="rounded-2xl p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">'+blocoNotif+'</div>'
+      +'<button type="button" id="t6vl" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">'
+      +'<span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Gastos do mês ('+itens.length+')</span><span class="text-[10px] text-slate-400">'+(verLista?'▲':'▼')+'</span></button>'
+      +'<div class="'+(verLista?'':'hidden')+' rounded-xl px-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">'+lista+'</div>';
+
+    b.querySelector('#t6mes').addEventListener('change',function(e){ mesSel=e.target.value; render(); });
+    b.querySelector('#t6vt').addEventListener('click',function(){ verTeto=!verTeto; render(); });
+    b.querySelector('#t6vl').addEventListener('click',function(){ verLista=!verLista; render(); });
+    b.querySelector('#t6salvar').addEventListener('click',function(){
+      var nt=T(), na=parseValor(b.querySelector('#t6al').value);
+      if(na>0) nt.alertLimit=na;
+      if(verTeto){ var nl=parseValor(b.querySelector('#t6lim').value); if(nl>0) nt.limit=nl; }
+      if(Number(nt.alertLimit)>Number(nt.limit)) nt.alertLimit=Number(nt.limit);
+      salvarT(nt);
+      try{ updateTetoFab(); }catch(e){}
+      try{ showAppToast('Ajustes salvos.'); }catch(e){}
+      verificar(); render();
+    });
+
+    var p=b.querySelector('#t6perm');
+    if(p) p.addEventListener('click',function(){ Notification.requestPermission().then(function(){ render(); verificar(); }); });
+    var tt=b.querySelector('#t6teste');
+    if(tt) tt.addEventListener('click',function(){ enviar('⚠️ Teste de alerta','Se você está vendo isso, o alerta do teto está funcionando.'); });
+  }
+
+  window.qrAbrirModalTeto=function(){ mesSel=mesAtual(); verTeto=false; verLista=false; try{selectedTetoMonth=mesSel;}catch(e){} modal().classList.remove('hidden'); render(); };
+  window.qrAtualizarModalTeto=function(){ var m=document.getElementById('tetoV6'); if(m&&!m.classList.contains('hidden')) render(); };
+  window.qrFecharModalTeto=function(){ fechar(); };
+  window.qrFecharModalTetoBackdrop=function(){ fechar(); };
+
+  console.log('[tetoV6] ok');
+})();
+</script>
+
+<style>
+  /* bolinha de atualização na cor do app (indigo) */
+  #ptrBolaV4 svg{ stroke:#818cf8 !important; }
+  #ptrBolaV4{ border-color:rgba(99,102,241,.55) !important; }
+</style>
 <script>
 /* ================= BETA V3 — 04/12 =================
    (A) Detalhes do lançamento por CONTEÚDO (não por índice)
