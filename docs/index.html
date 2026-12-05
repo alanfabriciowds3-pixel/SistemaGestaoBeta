@@ -5246,7 +5246,22 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
   console.log('[v9] ok');
 })();
 </script>
-
+<style>#ptr-box{display:none !important}</style>
+<script>
+(function(){
+  function limpar(){
+    ['ptr-spin','ptrBolaV4','ptrBolaV7'].forEach(function(id){
+      var e=document.getElementById(id); if(e&&e.parentNode) e.parentNode.removeChild(e);
+    });
+    var ds=document.querySelectorAll('body > div');
+    for(var i=0;i<ds.length;i++){
+      var el=ds[i], t=el.textContent||'';
+      if(!el.id && t.length<60 && /Puxe para atualizar|Solte para atualizar|Atualizando/.test(t)) el.remove();
+    }
+  }
+  limpar(); setTimeout(limpar,1200); setTimeout(limpar,3000);
+  window.addEventListener('touchstart',limpar,{capture:true,passive:true});
+})();
 <script>
 /* ================= BETA V3 — 04/12 =================
    (A) Detalhes do lançamento por CONTEÚDO (não por índice)
