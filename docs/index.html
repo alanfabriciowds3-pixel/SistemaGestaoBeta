@@ -4877,28 +4877,6 @@ try{console.log('[v14] 28-INV5 ok');}catch(e){}
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
 </html> 
-</script>
-```
-
----
-
-## Teste rápido
-
-1. **ADMIN → Financeiro** → toque no **C6 0,10** → deve abrir na hora com Descrição/Valor/Data/Categoria (e Conta/App/Texto se achar o registro).
-2. Toque no **IA 28,55** → deve abrir o IA.
-3. Suba a lista até o topo e puxe → **bolinha redonda** aparece girando o arquinho e, passando de ~83px, dá o reload.
-
-Se ainda não abrir nada, o toque está sendo engolido por **outro** bloco anterior (não a V3). Nesse caso teste por 10 segundos: abra o app com `?` e me diga — mas com a leitura direta da linha isso não deve mais acontecer.
-
----
-
-## Sobre "apagar aquilo lá" (acúmulo)
-
-Você tem razão: hoje existem **6 blocos empilhados** no fim do arquivo, e cada correção nova vira mais um. A V4 neutraliza os anteriores em tempo de execução (remove a pílula velha da tela, fura o bloqueio de clique da V3), mas **o texto deles continua no arquivo**.
-
-A solução perfeita é eu te devolver o `index.html` **já limpo, com um único bloco final**. Para isso preciso do arquivo atual: ⚙ → **Salvar programa (.html)** e arrastar aqui. Eu removo os 6 blocos antigos, deixo só a V4 e te devolvo pronto para colar no repo `/docs`. Aí a contagem volta a zero e nunca mais acumula.
-
-Depois disso sobram só as notificações (o `Recebemos sua de`, o `C6 enviado no valor de para ALAN F...`) — que é o que você deixou para o final mesmo.
 <script>
 /* ================= BETA V3 — 04/12 =================
    (A) Detalhes do lançamento por CONTEÚDO (não por índice)
