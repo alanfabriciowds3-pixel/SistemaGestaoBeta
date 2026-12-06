@@ -7084,5 +7084,104 @@ try{console.log('[B3] ok');}catch(e){}
 })();
 </script>
 <!-- ===== B4 · dezembro zerado: 2 pedidos saem de dez + Fernando fora ===== -->
-<
+<!-- ===== B6 · RESET 01/12: Caixa 13.388,90 · outros bancos 0 · Fernando fora ===== -->
+<script>
+(function(){
+'use strict';
+var K='b6_reset_ok';
+if(localStorage.getItem(K)==='1') return;
+var AKEY='gestao_ancora_v2', D0='2026-12-01';
+
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function toast(m){try{showAppToast(m);}catch(e){try{console.log(m);}catch(_){}}}
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+
+var snap={
+  txs:JSON.stringify(txs), orders:JSON.stringify(orders),
+  bills:JSON.stringify(fixedBillsData||[]),
+  teto:localStorage.getItem(STORAGE.teto),
+  anc:localStorage.getItem(AKEY)
+};
+function desfazer(){
+  try{ txs.length=0; JSON.parse(snap.txs).forEach(function(t){txs.push(t);}); }catch(e){}
+  try{ orders.length=0; JSON.parse(snap.orders).forEach(function(o){orders.push(o);}); }catch(e){}
+  try{ fixedBillsData.length=0; JSON.parse(snap.bills).forEach(function(b){fixedBillsData.push(b);}); }catch(e){}
+  try{ if(snap.teto===null) localStorage.removeItem(STORAGE.teto); else localStorage.setItem(STORAGE.teto,snap.teto); }catch(e){}
+  try{ if(snap.anc===null) localStorage.removeItem(AKEY); else localStorage.setItem(AKEY,snap.anc); }catch(e){}
+  try{ saveAll(); }catch(e){}
+}
+
+try{
+  /* 1) txs: fora novembro; fora ruído dos outros bancos; mantém a aplicação da Fernanda */
+  var outras={c6:1,nubank:1,inter:1,cash:1};
+  var novas=[];
+  txs.forEach(function(t){
+    if(!t) return;
+    if(/^investimento/i.test(String(t.cat||'')) && t.type==='transfer_out'){ novas.push(t); return; }
+    if(String(t.date||'') < D0) return;
+    if(outras[t.accountId] && String(t.status||'')==='paid') return;
+    novas.push(t);
+  });
+
+  /* 2) Fernando: do extrato e da conta fixa (senão volta todo mês) */
+  novas=novas.filter(function(t){ return !/investimento\s+fernando/.test(nk(t.desc)); });
+  txs.length=0; novas.forEach(function(t){txs.push(t);});
+
+  if(Array.isArray(fixedBillsData)){
+    for(var i=fixedBillsData.length-1;i>=0;i--){
+      if(/investimento\s+fernando/.test(nk(fixedBillsData[i].name))) fixedBillsData.splice(i,1);
+    }
+  }
+
+  /* 3) pedidos de novembro fora */
+  orders.length=0;
+
+  /* 4) teto: só dezembro */
+  var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+  var ids={}; txs.forEach(function(t){ ids[String(t.id)]=1; });
+  tt.cycleExpenses=(tt.cycleExpenses||[]).filter(function(e){
+    if(!e) return false;
+    if(String(e.date||'') < D0) return false;
+    if(e.source==='card') return true;
+    return !!ids[String(e.id)];
+  });
+  setLocal(STORAGE.teto,tt);
+
+  /* 5) âncoras: Caixa 13.388,90 em 01/12; os outros zerados */
+  var anc={}; try{ anc=JSON.parse(localStorage.getItem(AKEY)||'{}'); }catch(e){}
+  anc.caixa={valor:13388.90,data:D0};
+  anc.c6={valor:0,data:D0};
+  anc.nubank={valor:0,data:D0};
+  anc.inter={valor:0,data:D0};
+  anc.cash={valor:0,data:D0};
+  localStorage.setItem(AKEY,JSON.stringify(anc));
+
+  /* 6) grava e confere */
+  saveAll();
+  var cx=0,c6=0,nu=0,it=0,di=0;
+  try{ cx=Number(getAccountBalance('caixa')); }catch(e){}
+  try{ c6=Number(getAccountBalance('c6')); }catch(e){}
+  try{ nu=Number(getAccountBalance('nubank')); }catch(e){}
+  try{ it=Number(getAccountBalance('inter')); }catch(e){}
+  try{ di=Number(getAccountBalance('cash')); }catch(e){}
+
+  var erro = Math.abs(cx-12982.93)>0.02 || Math.abs(c6)>0.02 || Math.abs(nu)>0.02 || Math.abs(it)>0.02 || Math.abs(di)>0.02;
+  if(erro){
+    desfazer();
+    toast('DESFEITO. Caixa '+M(cx)+' / C6 '+M(c6)+' / Nu '+M(nu)+' / Inter '+M(it)+' / Din '+M(di));
+    return;
+  }
+
+  localStorage.setItem(K,'1');
+  try{renderFinance();}catch(e){}
+  try{renderAdminFinance();}catch(e){}
+  try{updateTetoFab();}catch(e){}
+  toast('Reset ok · Caixa '+M(cx)+' · outros bancos R$ 0,00');
+}catch(err){
+  desfazer();
+  toast('Erro — nada foi alterado.');
+}
+})();
+</script>
+
 
