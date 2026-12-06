@@ -6316,4 +6316,205 @@ console.log('[A2v2] pronto');
 })();
 </script>
 <!-- ===== FIM A2v2 ===== -->
+<!-- ===== BLOCO A6 — NOMES + TETO + BOTÃO + HISTÓRICO POR MÊS ===== -->
+<script>
+(function(){
+'use strict';
+if (window.__BlocoA6) return; window.__BlocoA6 = true;
+
+function nk(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function esc(s){ return (typeof escapeHtml === 'function') ? escapeHtml(s) : String(s==null?'':s); }
+function m2(v){ return (typeof money === 'function') ? money(v) : ('R$ ' + (Number(v)||0).toFixed(2)); }
+function mesLabel(m){ try { return (typeof fmtMonthYearLabel === 'function') ? fmtMonthYearLabel(m) : m; } catch(e){ return m; } }
+function salvar(){ try { saveAll(); } catch(e){} }
+
+/* ============ 1. NOMES: só o cliente ============ */
+setTimeout(function(){
+  var mudou = false;
+  (txs||[]).forEach(function(t){
+    if (!t) return;
+    if (/^Pedido\s+\d+\s*-\s*/i.test(t.desc||'')) { t.desc = t.desc.replace(/^Pedido\s+\d+\s*-\s*/i,'').trim(); mudou = true; }
+    if (/^frente$/i.test((t.desc||'').trim())) { t.desc = 'Leandro'; if (nk(t.type) === 'income') t.cat = 'Vendas'; mudou = true; }
+    if (/ajuste de investimento fern/.test(nk(t.desc)) && nk(t.cat) !== 'ajuste') { t.cat = 'Ajuste'; mudou = true; }
+  });
+  if (mudou) salvar();
+}, 1500);
+
+/* ============ 2. TETO: futuro não conta ============ */
+var _cons = window.getTetoConsumedAmount;
+window.getTetoConsumedAmount = function(tetoObj, mesFiltro){
+  try {
+    var t = tetoObj || getLocal(STORAGE.teto, { limit:3000, cycleExpenses:[] });
+    var items = Array.isArray(t.cycleExpenses) ? t.cycleExpenses : [];
+    var mes = mesFiltro || (typeof selectedTetoMonth !== 'undefined' ? selectedTetoMonth : todayISO().slice(0,7));
+    var hoje = todayISO();
+    return items.filter(function(e){
+      return e && window.isTetoExpense(e.cat) && (e.date||'').startsWith(mes) && (e.date||'') <= hoje;
+    }).reduce(function(s,e){ return s + (Number(e.amount)||0); }, 0);
+  } catch(err){ return _cons ? _cons(tetoObj, mesFiltro) : 0; }
+};
+
+function previstoTotal(){
+  try {
+    var t = getLocal(STORAGE.teto, { limit:3000, cycleExpenses:[] });
+    var items = Array.isArray(t.cycleExpenses) ? t.cycleExpenses : [];
+    var mes = (typeof selectedTetoMonth !== 'undefined') ? selectedTetoMonth : todayISO().slice(0,7);
+    var hoje = todayISO();
+    return items.filter(function(e){
+      return e && (e.date||'').startsWith(mes) && (e.date||'') > hoje && window.isTetoExpense(e.cat);
+    }).reduce(function(s,e){ return s + (Number(e.amount)||0); }, 0);
+  } catch(e){ return 0; }
+}
+
+function marcarFuturos(){
+  var list = document.getElementById('qrTetoItensList');
+  if (!list) return;
+  var hoje = todayISO();
+  Array.prototype.slice.call(list.children).forEach(function(el){
+    if (!el || el.tagName !== 'DIV') return;
+    var m = (el.textContent||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m) return;
+    var iso = m[3] + '-' + m[2] + '-' + m[1];
+    if (iso > hoje) {
+      el.style.opacity = '0.5';
+      if (!el.querySelector('.tagPrev')) {
+        var s = document.createElement('span');
+        s.className = 'tagPrev';
+        s.textContent = 'previsto';
+        s.style.cssText = 'font-size:9px;font-weight:800;text-transform:uppercase;background:rgba(251,191,36,.25);color:#b45309;padding:2px 6px;border-radius:6px;margin-left:6px;white-space:nowrap';
+        el.appendChild(s);
+      }
+    } else {
+      el.style.opacity = '';
+      var old = el.querySelector('.tagPrev');
+      if (old) old.remove();
+    }
+  });
+}
+
+function avisoPrevisto(){
+  var box = document.getElementById('boxPrevisto');
+  var p = previstoTotal();
+  if (p <= 0) { if (box) box.remove(); return; }
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'boxPrevisto';
+    box.style.cssText = 'margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);font-size:11px;font-weight:700;color:#b45309';
+    var alvo = document.getElementById('qrTetoItensList');
+    if (alvo && alvo.parentNode) alvo.parentNode.insertBefore(box, alvo);
+  }
+  box.textContent = 'Previsto a pagar (não conta no teto): ' + m2(p);
+}
+
+var _teto = window.qrAtualizarModalTeto;
+window.qrAtualizarModalTeto = function(){
+  try { _teto.apply(this, arguments); } catch(e){}
+  marcarFuturos(); avisoPrevisto();
+  setTimeout(function(){ marcarFuturos(); avisoPrevisto(); }, 80);
+};
+
+/* ============ 3. BOTÕES PADRÃO (Fernanda igual aos outros) ============ */
+function padronizarBotoes(){
+  try {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('button'));
+    var modelo = btns.filter(function(b){ return (b.textContent||'').trim() === 'Baixar'; })[0];
+    if (!modelo) return;
+    btns.forEach(function(b){
+      if ((b.textContent||'').trim() === 'Recebi') {
+        b.className = modelo.className;
+        b.style.cssText = modelo.style.cssText;
+        b.style.minWidth = '64px';
+      }
+    });
+  } catch(e){}
+}
+setInterval(padronizarBotoes, 2000);
+
+/* ============ 4. FINANCEIRO: só o mês corrente ============ */
+var _rf = window.renderFinance;
+if (typeof _rf === 'function') {
+  window.renderFinance = function(){
+    var todos = txs;
+    try {
+      var mes = todayISO().slice(0,7);
+      txs = (todos||[]).filter(function(t){
+        if (!t) return false;
+        var m = (t.date||'').slice(0,7);
+        return !m || m === mes || t.status === 'pending';
+      });
+      return _rf.apply(this, arguments);
+    } finally { txs = todos; }
+  };
+}
+
+/* ============ 5. HISTÓRICO POR MÊS (Admin) ============ */
+function historicoHtml(){
+  var map = {};
+  (txs||[]).forEach(function(t){
+    if (!t) return;
+    var m = (t.date||'').slice(0,7); if (!m) return;
+    if (!map[m]) map[m] = { n:0, inc:0, exp:0, items:[] };
+    map[m].n++;
+    var v = Number(t.amount)||0;
+    if (t.type === 'income' || t.type === 'transfer_in') map[m].inc += v; else map[m].exp += v;
+    map[m].items.push(t);
+  });
+  var meses = Object.keys(map).sort().reverse();
+  if (!meses.length) return '<p style="font-size:11px;color:#94a3b8">Sem histórico.</p>';
+  return meses.map(function(m){
+    var d = map[m], fechado = false;
+    try { fechado = !!(closedMonthsMap && closedMonthsMap[m]); } catch(e){}
+    var itens = d.items.slice()
+      .sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); })
+      .slice(0,300)
+      .map(function(t){
+        var sinal = (t.type === 'income' || t.type === 'transfer_in') ? '+' : '−';
+        return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#64748b;padding:2px 0">'
+          + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (t.date||'').split('-').reverse().join('/') + ' · ' + esc(t.desc||'') + '</span>'
+          + '<span style="white-space:nowrap">' + sinal + ' ' + m2(t.amount) + '</span></div>';
+      }).join('');
+    return '<details style="border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:8px 10px;margin-bottom:6px">'
+      + '<summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700">'
+      + '<span>' + mesLabel(m) + (fechado ? ' · fechado' : '') + '</span>'
+      + '<span style="white-space:nowrap">' + d.n + ' lanç. · ' + m2(d.inc - d.exp) + '</span></summary>'
+      + '<div style="margin-top:6px">' + itens + '</div></details>';
+  }).join('');
+}
+
+var _raf = window.renderAdminFinance;
+if (typeof _raf === 'function') {
+  window.renderAdminFinance = function(){
+    try { _raf.apply(this, arguments); } catch(e){}
+    try {
+      var alvo = document.getElementById('adm-fin-list');
+      if (!alvo || document.getElementById('boxHist')) return;
+      var div = document.createElement('div');
+      div.id = 'boxHist';
+      div.style.cssText = 'margin:12px;padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.03)';
+      div.innerHTML = '<p style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-bottom:8px">Histórico por mês</p>' + historicoHtml();
+      alvo.insertAdjacentElement('beforebegin', div);
+    } catch(e){}
+  };
+}
+
+/* ============ 6. MÊS FECHADO NÃO ACEITA LANÇAMENTO ============ */
+var _sft = window.saveFinTx;
+if (typeof _sft === 'function') {
+  window.saveFinTx = function(e){
+    try {
+      var el = document.getElementById('fDate');
+      var m = (el && el.value) ? el.value.slice(0,7) : todayISO().slice(0,7);
+      if (typeof closedMonthsMap !== 'undefined' && closedMonthsMap && closedMonthsMap[m]) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (typeof showAppToast === 'function') showAppToast('Mês fechado — reabra para lançar.', 'error');
+        return;
+      }
+    } catch(err){}
+    return _sft.apply(this, arguments);
+  };
+}
+console.log('[A6] pronto');
+})();
+</script>
+<!-- ===== FIM BLOCO A6 ===== -->
 
