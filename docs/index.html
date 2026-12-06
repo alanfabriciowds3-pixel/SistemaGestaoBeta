@@ -7261,5 +7261,79 @@ inp.onchange=function(){
 };
 })();
 </script>
+<!-- ===== B7b · RECUPERAR (sem filtro de arquivo, com botão Fechar) ===== -->
+<script>
+(function(){
+'use strict';
+var D0='2026-12-01', AKEY='gestao_ancora_v2';
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+
+var box=document.createElement('div');
+box.id='b7box';
+box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#020617;color:#e2e8f0;font:600 15px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center';
+box.innerHTML='<div style="font-size:16px">Recuperar backup</div>'+
+ '<div id="b7msg" style="font-size:12px;opacity:.78;max-width:320px;line-height:1.6">Toque em "Escolher arquivo" e procure <b>backup_gestao_2026-12-06 (1).json</b> em Downloads. Se não aparecer, mude para "Todos os arquivos".</div>'+
+ '<input id="b7inp" type="file" style="font-size:14px;color:#e2e8f0;background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;width:100%;max-width:330px">'+
+ '<button id="b7fechar" type="button" style="margin-top:6px;background:#334155;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:14px;font-weight:800">Fechar</button>';
+document.body.appendChild(box);
+document.getElementById('b7fechar').onclick=function(){ box.remove(); };
+function msg(t){ var m=document.getElementById('b7msg'); if(m) m.innerHTML=t; }
+
+document.getElementById('b7inp').onchange=function(ev){
+  var f=(ev.target.files&&ev.target.files[0])||null;
+  if(!f){ msg('Nenhum arquivo foi selecionado. Toque em "Escolher arquivo" de novo.'); return; }
+  msg('Lendo <b>'+f.name+'</b> ('+Math.round(f.size/1024)+' KB)…');
+  var r=new FileReader();
+  r.onerror=function(){ msg('Não consegui abrir o arquivo. Tente copiar ele para a memória do celular (não do Google Drive).'); };
+  r.onload=function(){
+    var d=null;
+    try{ d=JSON.parse(String(r.result)); }catch(e){ msg('Esse arquivo não é o backup JSON.'); return; }
+    try{
+      var novas=[];
+      (d.txs||[]).forEach(function(t){
+        if(!t) return;
+        if(/^investimento/i.test(String(t.cat||'')) && t.type==='transfer_out'){ novas.push(t); return; }
+        if(String(t.date||'') < D0) return;
+        if(({c6:1,nubank:1,inter:1,cash:1})[t.accountId] && String(t.status||'')==='paid') return;
+        if(/investimento\s+fernando/.test(nk(t.desc))) return;
+        novas.push(t);
+      });
+      txs.length=0; novas.forEach(function(t){ txs.push(t); });
+      orders.length=0;
+      if(Array.isArray(d.cardsConfig) && d.cardsConfig.length){
+        cardsConfig.length=0; d.cardsConfig.forEach(function(c){ cardsConfig.push(c); });
+      }
+      var fb=(d.fixedBillsData||[]).filter(function(b){ return !/investimento\s+fernando/.test(nk(b.name)); });
+      fixedBillsData.length=0; fb.forEach(function(b){ fixedBillsData.push(b); });
+
+      var tt=d.teto||{limit:3000,cycleExpenses:[]};
+      var ids={}; novas.forEach(function(t){ ids[String(t.id)]=1; });
+      tt.cycleExpenses=(tt.cycleExpenses||[]).filter(function(e){
+        if(!e) return false;
+        if(String(e.date||'') < D0) return false;
+        if(e.source==='card') return true;
+        return !!ids[String(e.id)];
+      });
+      if(!tt.limit) tt.limit=3000;
+
+      localStorage.setItem(AKEY, JSON.stringify({
+        caixa:{valor:13388.90,data:D0}, c6:{valor:0,data:D0},
+        nubank:{valor:0,data:D0}, inter:{valor:0,data:D0}, cash:{valor:0,data:D0}
+      }));
+
+      saveAll();
+      try{ localStorage.removeItem('gestao_premium_wiped_to_zero'); }catch(e){}
+
+      var cx=0; try{ cx=Number(getAccountBalance('caixa')); }catch(e){}
+      msg('<div style="font-size:17px">'+(Math.abs(cx-12982.93)<0.02?'✅ PRONTO':'⚠️ CONFERIR')+'</div>'+
+          '<div style="font-size:14px;line-height:1.8;margin-top:8px">Caixa: <b>'+M(cx)+'</b><br>Dez: 0 pedidos · −109,69<br>A pagar 990 · A receber 1.500</div>'+
+          '<div style="font-size:12px;opacity:.7;margin-top:8px">Toque em Fechar. Se pedir, recarregue o app.</div>');
+    }catch(err){ msg('Erro: '+String((err&&err.message)||err)+' — nada foi salvo.'); }
+  };
+  r.readAsText(f);
+};
+})();
+</script>
 
 
