@@ -5878,4 +5878,87 @@ html,body{overscroll-behavior-y:contain}
   }
   ligar();
 })();
+</script><!-- ===== LEI DO SISTEMA · regras fixas gravadas (não altera cálculo) ===== -->
+<script>
+(function(){
+'use strict';
+var K='lei_sistema_v1';
+var LEI=[
+'§I. NATUREZA DO DINHEIRO',
+'1. Toda saída de caixa é gasto da empresa ou retirada do dono. Não existe saída neutra.',
+'2. Transferência entre contas não é receita nem despesa: é o mesmo dinheiro mudando de lugar.',
+'3. Ajuste corrige a posição da conta — não é receita, não é despesa, não entra em resultado.',
+'4. Investimento é aplicação de capital: sai como transferência, volta como devolução de capital, e só o que excede o capital é lucro.',
+'§II. COMPETÊNCIA',
+'5. Todo fato entra no mês da sua competência.',
+'6. A competência de um pedido é a data de saída — nunca a de finalização, entrega ou cadastro.',
+'7. Previsão é orçamento: não é conta, não é gasto, não é receita.',
+'8. Só o que está pago altera saldo; pendente aparece em aberto e não mexe em saldo.',
+'9. O que pertence a período encerrado não pode ser contado em outro.',
+'§III. SALDO',
+'10. Saldo é a posição inicial mais tudo o que se moveu depois dela.',
+'11. Nada anterior à posição inicial conta — ela é a única verdade daquele instante.',
+'12. O saldo do sistema tem que ser idêntico ao do banco. Diferença é erro, não arredondamento.',
+'§IV. RESULTADO DO NEGÓCIO',
+'13. Receita do negócio é a margem, não o valor bruto da venda.',
+'14. Custo é o que saiu de fato para realizar aquele pedido, frete incluído.',
+'15. Lucro do pedido = receita − custo da mercadoria − frete pago.',
+'16. Resultado = lucro dos pedidos − despesas de operação − retirada do dono.',
+'17. Frete só conta o pago, nunca o previsto.',
+'18. Frete acumula no mesmo pedido, trecho por trecho.',
+'19. Frete real acima do previsto: o excedente é custo real e reduz o lucro.',
+'§V. PESSOAL',
+'20. Consumo pessoal é medido por consumo, não pela conta que pagou.',
+'21. Consumo entra no limite quando acontece; consumo futuro não entra.',
+'22. Cartão: a compra é consumo no ato; a fatura é só pagamento e não é consumo de novo.',
+'23. Pagar fatura com dinheiro da empresa é retirada do dono.',
+'24. Consumo pago com dinheiro da empresa aparece nas duas leituras, mas cada leitura é independente e nunca se somam.',
+'§VI. CLASSIFICAÇÃO',
+'25. Todo lançamento tem natureza, categoria e conta.',
+'26. Categoria neutra não entra em resultado nem em consumo.',
+'27. Lançamento sem categoria fica pendente de classificação e não entra em nenhum total.',
+'28. Uma categoria não pode significar duas coisas.',
+'§VII. INTEGRIDADE',
+'29. Um fato gera um lançamento. O mesmo fato não pode gerar dois.',
+'30. Correção se faz no dado, e o dado tem que ficar gravado.',
+'31. Toda alteração tem que ser reversível.',
+'32. O que aparece na tela é o que está calculado — nada de valor fixo.',
+'33. Se a conta não fecha, para e acha a causa antes de seguir.',
+'34. Duas telas não podem calcular a mesma coisa de formas diferentes.'
+];
+
+try{
+  localStorage.setItem(K, JSON.stringify({ versao:1, gravadaEm:new Date().toISOString(), leis:LEI }));
+}catch(e){}
+
+function abrir(){
+  var m=document.getElementById('leiModal');
+  if(!m){
+    m=document.createElement('div'); m.id='leiModal';
+    m.style.cssText='position:fixed;inset:0;z-index:2147483001;background:rgba(2,6,23,.93);display:flex;align-items:center;justify-content:center;padding:14px';
+    var box=document.createElement('div');
+    box.style.cssText='background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:520px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;font:500 13px system-ui';
+    box.innerHTML='<div style="padding:14px 16px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;flex:none"><b style="font-size:14px">Lei do Sistema</b><button type="button" id="leiX" style="background:none;border:0;color:#94a3b8;font-size:24px;line-height:1">×</button></div><div id="leiBody" style="padding:14px 16px;overflow-y:auto;line-height:1.55"></div>';
+    m.appendChild(box); document.body.appendChild(m);
+    m.querySelector('#leiX').onclick=function(){ m.remove(); };
+    m.onclick=function(e){ if(e.target===m) m.remove(); };
+  }
+  var body=document.getElementById('leiBody');
+  if(body && !body.dataset.ok){
+    body.innerHTML=LEI.map(function(s){
+      if(s.charAt(0)==='§') return '<p style="margin:16px 0 6px;font-size:11px;letter-spacing:.06em;color:#818cf8;font-weight:800">'+s.slice(1)+'</p>';
+      return '<p style="margin:0 0 7px;color:#cbd5e1">'+s+'</p>';
+    }).join('');
+    body.dataset.ok='1';
+  }
+}
+
+var b=document.createElement('button');
+b.type='button'; b.id='leiBtn'; b.textContent='§';
+b.title='Lei do Sistema';
+b.style.cssText='position:fixed;right:18px;bottom:92px;width:38px;height:38px;border-radius:9999px;border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#e2e8f0;font:800 16px system-ui;z-index:44;opacity:.7';
+b.onclick=abrir;
+document.body.appendChild(b);
+})();
 </script>
+
