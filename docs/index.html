@@ -6073,5 +6073,33 @@ console.log('[A1] taxonomia ativa');
 })();
 </script>
 <!-- ===== FIM BLOCO A1 ===== -->
-
+<!-- ===== CORREÇÃO A1.1 — devolve o Investimento ===== -->
+<script>
+(function(){
+if (window.__fixInv) return; window.__fixInv = true;
+function nk(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function addOpt(){
+  var s = document.getElementById('fCat'); if (!s) return;
+  var tp = document.getElementById('fType'); if (!tp || tp.value !== 'expense') return;
+  if (!s.querySelector('option[value="Investimento"]')) {
+    var og = document.createElement('optgroup'); og.label = 'Investimento';
+    og.innerHTML = '<option value="Investimento">Investimento (aporte)</option>';
+    s.appendChild(og);
+  }
+}
+setTimeout(function(){
+  var mudou = false;
+  try {
+    (txs||[]).forEach(function(t){
+      if (t && nk(t.cat) === 'aporte' && /transfer_out/.test(t.type||'')) { t.cat = 'Investimento'; mudou = true; }
+    });
+    if (mudou) saveAll();
+  } catch(e){}
+  var _ac = window.atualizarCategorias;
+  window.atualizarCategorias = function(){ try{ _ac(); }catch(e){} try{ addOpt(); }catch(e){} };
+  setTimeout(addOpt, 300);
+}, 2500);
+})();
+</script>
+<!-- ===== FIM A1.1 ===== -->
 
