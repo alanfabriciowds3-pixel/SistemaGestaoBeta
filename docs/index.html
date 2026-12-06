@@ -6213,4 +6213,107 @@ console.log('[A2] pronto');
 })();
 </script>
 <!-- ===== FIM BLOCO A2 ===== -->
+<!-- ===== BLOCO A2v2 — ARRUMAR DEZEMBRO (corrigido) ===== -->
+<script>
+(function(){
+'use strict';
+if (window.__BlocoA2v2) return; window.__BlocoA2v2 = true;
+
+function nk(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function eh(x,y){ return Math.abs((Number(x)||0) - (Number(y)||0)) < 0.01; }
+
+function coletar(){
+  var apagar = [], mover = [], reclass = [], teto = [], falso = null;
+  (txs||[]).forEach(function(t){
+    if (!t) return;
+    var d = nk(t.desc), v = Number(t.amount)||0, dt = t.date||'';
+    if (/investimento fern/.test(d) && eh(v,1500) && dt >= '2026-12-01') apagar.push(t);
+    if (/falou referente a henrique/.test(d) && eh(v,600)) apagar.push(t);
+    if (d === 'eliana' && eh(v,300) && dt >= '2026-12-01') mover.push(t);
+    if (/frete restante - pedido 04/.test(d) && eh(v,350)) mover.push(t);
+    if (/caixa enviado com sucesso/.test(d) && t.accountId === 'caixa' && (eh(v,30.69)||eh(v,41)||eh(v,38))) reclass.push({tx:t, cat:'Pró-labore'});
+    if (/^c6 enviado/.test(d) && eh(v,0.05)) reclass.push({tx:t, cat:'Transferência'});
+  });
+  (cardsConfig||[]).forEach(function(c){
+    (c.history||[]).forEach(function(h){
+      if (h && /seus favorit/i.test(h.note||'') && Number(h.amount) > 100) falso = { card:c, item:h };
+    });
+  });
+  reclass.forEach(function(r){ if (r.cat === 'Pró-labore') teto.push(r.tx); });
+  return { apagar:apagar, mover:mover, reclass:reclass, teto:teto, falso:falso };
+}
+
+function resumo(p){
+  var l = [];
+  l.push('• Apagar ' + p.apagar.length + ' lançamento(s) — 2 da Fernanda + Henrique');
+  l.push('• Mover ' + p.mover.length + ' para 30/11 — Eliana e Frete 04');
+  l.push('• Reclassificar ' + p.reclass.length + ' Pix — 3 Pró-labore + 1 Transferência');
+  l.push('• Teto: + R$ ' + p.teto.reduce(function(s,t){ return s+(Number(t.amount)||0); },0).toFixed(2).replace('.',',') + ' de consumo');
+  if (p.falso) l.push('• Apagar R$ ' + Number(p.falso.item.amount).toFixed(2).replace('.',',') + ' falso do Riachuelo — do cartão E do teto');
+  return l.join('\n');
+}
+
+window.arrumarDezembro = function(){
+  var p = coletar();
+  if (!p.apagar.length && !p.mover.length && !p.reclass.length && !p.falso) {
+    if (typeof showAppToast === 'function') showAppToast('Dezembro já está arrumado.');
+    return;
+  }
+  var msg = resumo(p) + '\n\nAplicar agora?';
+  var go = function(ok){ if (!ok) return; aplicar(p); };
+  try { if (typeof askAppConfirm === 'function') { askAppConfirm('Arrumar dezembro', msg).then(go); return; } } catch(e){}
+  if (window.confirm(msg)) aplicar(p);
+};
+
+function aplicar(p){
+  var idsDel = {};
+  p.apagar.forEach(function(t){ idsDel[String(t.id)] = 1; });
+  if (p.falso) idsDel[String(p.falso.item.id)] = 1;
+
+  txs = (txs||[]).filter(function(t){ return !idsDel[String(t.id)]; });
+  p.mover.forEach(function(t){ t.date = '2026-11-30'; });
+  p.reclass.forEach(function(r){ r.tx.cat = r.cat; });
+
+  if (p.falso) {
+    try {
+      var c = p.falso.card, h = p.falso.item;
+      c.currentBill = Number(Math.max(0, (Number(c.currentBill)||0) - (Number(h.amount)||0)).toFixed(2));
+      c.history = (c.history||[]).filter(function(x){ return x !== h; });
+    } catch(e){}
+  }
+
+  try {
+    var tt = getLocal(STORAGE.teto, { limit:3000, cycleExpenses:[] });
+    if (!Array.isArray(tt.cycleExpenses)) tt.cycleExpenses = [];
+    tt.cycleExpenses = tt.cycleExpenses.filter(function(e){
+      if (!e) return false;
+      if (idsDel[String(e.id)]) return false;
+      if (/seus favorit/i.test(e.desc||'')) return false;
+      return true;
+    });
+    p.teto.forEach(function(t){
+      if (tt.cycleExpenses.some(function(e){ return e && String(e.id) === String(t.id); })) return;
+      tt.cycleExpenses.push({ id:t.id, desc:t.desc, amount:Number(t.amount)||0, date:t.date, source:'tx', cat:'Gastos do dia' });
+    });
+    setLocal(STORAGE.teto, tt);
+    try { if (typeof updateTetoFab === 'function') updateTetoFab(); } catch(e){}
+  } catch(e){}
+
+  try { saveAll(); } catch(e){}
+  try { if (typeof renderFinance === 'function') renderFinance(); } catch(e){}
+  try { if (typeof renderAdminFinance === 'function') renderAdminFinance(); } catch(e){}
+  if (typeof showAppToast === 'function') showAppToast('Dezembro arrumado!');
+}
+
+/* religa o botão que já está na tela (do A2 antigo) */
+function bind(){
+  var b = document.querySelector('#boxArrumarDez button');
+  if (b && b.onclick !== window.arrumarDezembro) b.onclick = window.arrumarDezembro;
+}
+setInterval(bind, 2500);
+setTimeout(bind, 800);
+console.log('[A2v2] pronto');
+})();
+</script>
+<!-- ===== FIM A2v2 ===== -->
 
