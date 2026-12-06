@@ -5878,5 +5878,106 @@ html,body{overscroll-behavior-y:contain}
   }
   ligar();
 })();
+</script><!-- ===== COMPLEMENTAR 1 · leis 17 e 19: frete é só o pago ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__C1) return; window.__C1=1;
+function frPago(o){
+  if(o && Array.isArray(o.freightPayments) && o.freightPayments.length)
+    return o.freightPayments.reduce(function(s,p){ return s+(Number(p&&p.amount)||0); },0);
+  return Number(o && o.freightPaid)||0;
+}
+window.calcValores=function(o){
+  var inv=(Number(o.valorUSD)||0)*(Number(o.cotacao)||0);
+  var mv=inv*((Number(o.margem)||0)/100);
+  var custoM=o.pagoMerc?inv:0;
+  var custoF=frPago(o);
+  var fat=mv+custoM;
+  return {inv:inv,margemVal:mv,lucroLiq:fat-custoM-custoF,faturamento:fat,
+          meuCustoMerc:custoM,meuCustoFrete:custoF,fretePrevisto:Number(o.frete)||0};
+};
+})();
 </script>
+
+<!-- ===== COMPLEMENTAR 2 · leis 21 e 26: teto é consumo real ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__C2) return; window.__C2=1;
+var _teto=window.getTetoConsumedAmount;
+if(typeof _teto!=='function') return;
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+var _ite=window.isTetoExpense;
+if(typeof _ite==='function' && !_ite.__c2){
+  window.isTetoExpense=function(c){
+    var x=nk(c);
+    if(x==='fatura' || x==='a classificar') return false;
+    return _ite(c);
+  };
+  window.isTetoExpense.__c2=1;
+}
+window.getTetoConsumedAmount=function(obj, mes){
+  try{
+    var t=obj||getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+    var hoje=todayISO();
+    var copia={ limit:t.limit, cycleExpenses:(t.cycleExpenses||[]).filter(function(e){
+      if(!e) return false;
+      if(String(e.date||'')>hoje) return false;
+      if(typeof window.isTetoExpense==='function' && !window.isTetoExpense(e.cat)) return false;
+      return true;
+    })};
+    return _teto(copia, mes);
+  }catch(err){ return _teto.apply(this, arguments); }
+};
+})();
+</script>
+
+<!-- ===== COMPLEMENTAR 3 · leis 22 e 23: fatura não é consumo; da empresa é retirada ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__C3) return; window.__C3=1;
+var _cpc=window.confirmPayCard;
+if(typeof _cpc!=='function') return;
+window.confirmPayCard=function(e){
+  var antes=txs.length;
+  var r=_cpc.apply(this,arguments);
+  try{
+    if(txs.length>antes){
+      var t=txs[0];
+      if(t && /fatura\s*ca/i.test(String(t.desc||''))){
+        t.cat = (String(t.accountId)==='caixa') ? 'Pró-labore' : 'Fatura';
+        saveAll();
+        try{renderFinance();}catch(e){}
+      }
+    }
+  }catch(err){}
+  return r;
+};
+})();
+</script>
+
+<!-- ===== COMPLEMENTAR 4 · lei 29: um fato, um lançamento ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__C4) return; window.__C4=1;
+var _save=window.saveAll;
+if(typeof _save!=='function') return;
+window.saveAll=function(){
+  try{
+    var vistos={}, n=0;
+    for(var i=txs.length-1;i>=0;i--){
+      var t=txs[i]; if(!t||!t.refId) continue;
+      var k=[t.refId,String(t.date||''),Number(t.amount||0).toFixed(2),String(t.type||''),String(t.accountId||'')].join('|');
+      if(vistos[k]){ txs.splice(i,1); n++; } else vistos[k]=1;
+    }
+    if(n>0) try{console.log('[C4] duplicados removidos:',n);}catch(e){}
+  }catch(e){}
+  return _save.apply(this,arguments);
+};
+})();
+</script>
+
 
