@@ -6976,4 +6976,175 @@ console.log('[B] frete real + 4 blocos');
 })();
 </script>
 <!-- ===== FIM BLOCO B ===== -->
+Vou olhar o código real do bloco do botão "Recebi" e da lista de contas a receber antes de reescrever.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Vou confirmar se o filtro de notificações promocionais realmente está no arquivo que você tem.
+
+
+
+
+
+
+
+
+
+Analisei o arquivo e achei a causa de cada coisa. Antes do bloco, o diagnóstico curto:
+
+**1. Botão "Recebi" (piscando/despadronizado)** — o "Recebi" é montado com estilo inline `font-size:11px; padding:7px 10px`, e o "Baixar" usa a classe do sistema (`10px`, `px-2.5 py-1.5`, `rounded-lg`). São dois padrões diferentes por construção. E o piscar não é do botão: veio de animação aplicada num bloco anterior (o B2 v1). Por CSS eu forço os dois a ficarem idênticos e mato a animação.
+
+**2. Recebido continua na tela** — falha minha, confirmada no código: `listaPending()` filtra **só** `ehAplic` (toda aplicação), e nunca olha `investStatus`. Depois de recebido ele só troca o botão pelo texto "Recebido" — a linha **nunca sai**. É isso que você está vendo.
+
+**3. Tela volta pro início do nada** — achei **três** rotinas de "puxar para atualizar" empilhadas (linhas ~5490, ~5890 e ~5920 do seu arquivo), e todas fazem `location.reload()`. Um arrasto de dedo pra baixo no topo = reload = app reabre na aba inicial. Não é bug aleatório: é puxão acidental.
+
+**4. "Fecho o app e ele continua de onde parou"** — isso é o PWA: fechar pelo botão de recentes só minimiza, o processo continua vivo no Android. O "comportamento estranho" ao voltar vem de **4 a 5 leitores do ntfy empilhados** que rodam a cada abertura e reprocessam a fila. Dá pra limpar depois.
+
+Como não dá pra impedir o `location.reload()` (o navegador não deixa bloquear), a solução certa é: **se recarregar, ele recarrega e volta exatamente na mesma aba e com o mesmo painel aberto**. Você nem percebe.
+
+---
+
+Cole este bloco **no fim do arquivo**, depois do último `</script>`. Ele **substitui** o B2 — apague o B2 antigo (aquele que te dava trabalho).
+
+```html
+<!-- ===== B3 · 06/12/2026 · Recebi padronizado + recebido some + memória de tela ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__b3) return; window.__b3=1;
+
+/* 1) Recebi = Baixar (um padrão só), sem piscar */
+var css=document.createElement('style');
+css.textContent=
+ 'button[data-invrec],button[data-rec]{animation:none!important;transition:none!important;'+
+ 'font-size:10px!important;font-weight:700!important;line-height:1.15!important;'+
+ 'padding:6px 10px!important;border-radius:8px!important;min-height:0!important;height:auto!important;'+
+ 'background:#059669!important;color:#fff!important;border:0!important;box-shadow:none!important;'+
+ 'transform:none!important;opacity:1!important;}'+
+ 'button[data-invdel]{animation:none!important;font-size:10px!important;font-weight:700!important;'+
+ 'padding:6px 8px!important;border-radius:8px!important;background:#334155!important;'+
+ 'color:#e2e8f0!important;border:0!important;box-shadow:none!important;}'+
+ '#pending-list [class*="animate-"]{animation:none!important;}'+
+ '[id^="ptr"]{display:none!important;}';
+document.head.appendChild(css);
+
+/* 2) Receber uma vez só (não duplica resgate/rendimento) */
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function achar(id){for(var i=0;i<txs.length;i++){if(String(txs[i].id)===String(id))return txs[i];}return null;}
+
+window.receber=function(id){
+  var t=achar(id); if(!t) return;
+  var ap=Number(t.amount)||0, pv=Number(t.retornoPrevisto)||ap; if(pv<ap) pv=ap;
+  var rend=Number((pv-ap).toFixed(2));
+  var conta=t.contaRetorno||t.toAccountId||t.accountId||'caixa';
+  var temRes=false, temRend=false;
+  for(var i=0;i<txs.length;i++){
+    var x=txs[i];
+    if(String(x.refId)===String(t.id)){
+      if(/resgate/i.test(x.cat||'')) temRes=true;
+      if(/rendimento/i.test(x.cat||'')) temRend=true;
+    }
+  }
+  if(!temRes) txs.unshift({id:genId(),refId:t.id,desc:'Resgate: '+t.desc,amount:ap,type:'transfer_in',cat:'Resgate de Investimento',date:hoje(),createdAt:new Date().toISOString(),accountId:conta,toAccountId:conta,status:'paid'});
+  if(!temRend && rend>0) txs.unshift({id:genId(),refId:t.id,desc:'Rendimento: '+t.desc,amount:rend,type:'income',cat:'Rendimento de Investimento',escopo:(t.escopo||'negocio'),date:hoje(),createdAt:new Date().toISOString(),accountId:conta,status:'paid'});
+  t.investStatus='recebido';
+  t.dataRecebimento=new Date().toISOString();
+  t.rendimentoRecebido=rend;
+  saveAll();
+  try{renderFinance();}catch(e){}
+  try{renderAdminFinance();}catch(e){}
+  try{showAppToast('Recebido: '+M(ap)+(rend>0?' + rendimento '+M(rend):''));}catch(e){}
+  setTimeout(limpar,60);
+};
+
+/* 3) linha já recebida sai da lista na hora */
+function limpar(){
+  var pl=document.getElementById('pending-list'); if(!pl) return;
+  var sp=pl.getElementsByTagName('span'), alvo=[];
+  for(var i=0;i<sp.length;i++){
+    var s=sp[i];
+    if(String(s.textContent||'').trim().toLowerCase()!=='recebido') continue;
+    var acao=s.parentNode, row=acao?acao.parentNode:null;
+    if(!row) continue;
+    var txt=row.textContent||'';
+    if(!/aplicado/i.test(txt) || !/previsto/i.test(txt)) continue;
+    alvo.push(row);
+  }
+  for(var k=0;k<alvo.length;k++){ var r=alvo[k]; if(r.parentNode) r.parentNode.removeChild(r); }
+  var kids=pl.children;
+  for(var j=0;j<kids.length;j++){
+    var b=kids[j], t2=b.textContent||'';
+    if(/investimentos/i.test(t2) && !/aplicado/i.test(t2)) b.style.display='none';
+  }
+}
+
+/* 4) se recarregar, volta na mesma aba e com o painel aberto */
+try{
+  var sw=window.switchTab;
+  if(typeof sw==='function' && !sw.__b3){
+    window.switchTab=function(t){try{sessionStorage.setItem('b3_tab',t);}catch(e){}return sw.apply(this,arguments);};
+    window.switchTab.__b3=1;
+  }
+}catch(e){}
+try{
+  var op=window.openPendingModal;
+  if(typeof op==='function' && !op.__b3){
+    window.openPendingModal=function(){try{sessionStorage.setItem('b3_pend','1');}catch(e){}return op.apply(this,arguments);};
+    window.openPendingModal.__b3=1;
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(t && t.closest && t.closest('#pendingModal [onclick*="pendingModal"]')){ try{sessionStorage.removeItem('b3_pend');}catch(e){} }
+},true);
+
+function voltarOndeEstava(){
+  try{
+    var tab=sessionStorage.getItem('b3_tab');
+    if(tab && typeof window.switchTab==='function') window.switchTab(tab);
+    if(sessionStorage.getItem('b3_pend')==='1' && typeof window.openPendingModal==='function') window.openPendingModal();
+  }catch(e){}
+}
+setTimeout(voltarOndeEstava,900);
+setTimeout(voltarOndeEstava,2200);
+
+setInterval(function(){ try{limpar();}catch(e){} },1000);
+setTimeout(function(){ try{limpar();}catch(e){} },1500);
+try{console.log('[B3] ok');}catch(e){}
+})();
+</script>
+```
+
+**Teste, nessa ordem:**
+1. Abra **Finanças → Contas a Pagar/Receber**. A linha da Fernanda "Recebido" deve **sumir sozinha** em ~1 segundo (o bloco varre a cada segundo).
+2. Crie uma aplicação de teste de R$ 10 e clique **Recebi**: o botão agora tem que estar do mesmo tamanho do "Baixar", sem piscar; ao confirmar, a linha some na hora e aparecem "Resgate: teste" e "Rendimento: teste" no extrato.
+3. Puxe a tela pra baixo no topo: **não aparece mais a bolinha**. Se o app recarregar por qualquer motivo, ele volta na mesma aba e com o painel aberto.
+
+---
+
+**Sobre as notificações promocionais:** sim, o filtro existe e está ativo — é o `preparar()` do bloco A1 v10 (por volta da linha 5972), com duas travas: exige **"R$ + número"** no texto, e bloqueia por regex `PROMO` (oferta, desconto, cupom, parcele, simule, aproveite, limite disponível, pré-aprovado, fatura…) — mas só quando **não** há verbo de transação (`compra`, `pix`, `pagamento`, `aprovad`, `autorizad`).
+
+O furo: promoção que venha escrita como *"Compra aprovada com desconto…"* ou *"Limite aprovado"* passa, porque "aprovad/compra" estão na lista de verbos reais. Se você quiser, eu mando em seguida um reforço de 6 linhas que fecha esse furo — mas só depois de você validar este bloco, pra não empilhar mais coisa.
