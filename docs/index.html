@@ -7083,3 +7083,61 @@ setTimeout(function(){ try{limpar();}catch(e){} },1500);
 try{console.log('[B3] ok');}catch(e){}
 })();
 </script>
+<!-- ===== B4 · dezembro zerado: 2 pedidos saem de dez + Fernando fora ===== -->
+<script>
+(function(){
+'use strict';
+var K='b4_dez_limpo';
+if(localStorage.getItem(K)) return;
+
+var antesO=JSON.parse(JSON.stringify(orders||[]));
+var antesT=JSON.parse(JSON.stringify(txs));
+var log=[];
+function voltar(){
+  try{ orders.length=0; antesO.forEach(function(o){orders.push(o);}); }catch(e){}
+  try{ txs.length=0; antesT.forEach(function(t){txs.push(t);}); }catch(e){}
+  try{ saveAll(); }catch(e){}
+}
+try{
+  var n=0;
+  (orders||[]).forEach(function(o){
+    if(!o) return;
+    var c=String(o.cliente||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    if(c==='alan'||c==='leo'){
+      if(String(o.saida||'').slice(0,7)==='2026-12'){ o.saida='2026-11-30T12:00'; n++; }
+    }
+  });
+  if(n) log.push('pedidos para nov: '+n);
+
+  var d=0;
+  for(var i=txs.length-1;i>=0;i--){
+    var t=txs[i];
+    if(/investimento\s+fernando/i.test(String(t.desc||'')) && String(t.status||'')!=='paid'){
+      txs.splice(i,1); d++;
+    }
+  }
+  if(d) log.push('Fernando fora: '+d);
+
+  var dez=0;
+  (orders||[]).forEach(function(o){
+    if(String(o.saida||'').slice(0,7)==='2026-12'){
+      var inv=(Number(o.valorUSD)||0)*(Number(o.cotacao)||0);
+      dez += inv*((Number(o.margem)||0)/100);
+    }
+  });
+  if(Math.abs(dez)>0.005){
+    voltar();
+    try{showAppToast('Nada alterado: ainda tem pedido em dez ('+dez.toFixed(2)+')');}catch(e){}
+    return;
+  }
+  saveAll();
+  localStorage.setItem(K,'1');
+  try{renderFinance();}catch(e){}
+  try{renderAdminFinance();}catch(e){}
+  try{showAppToast('Dezembro zerado. '+(log.join(' · ')||'nada a fazer'));}catch(e){}
+}catch(err){
+  voltar();
+  try{showAppToast('Erro — nada foi alterado.');}catch(e){}
+}
+})();
+</script>
