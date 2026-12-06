@@ -7335,5 +7335,100 @@ document.getElementById('b7inp').onchange=function(ev){
 };
 })();
 </script>
+<!-- ===== B8 · ZERO EM 01/12 + dezembro relançado (sem arquivo) ===== -->
+<script>
+(function(){
+'use strict';
+var D0='2026-12-01', AKEY='gestao_ancora_v2';
+function M(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);}
+function tx(o){ if(!o.createdAt) o.createdAt=o.date+'T12:00:00.000Z'; return o; }
+
+var L=[
+ tx({id:'_z01',desc:'Almoço',amount:36,type:'expense',cat:'Gastos do dia',date:'2026-12-01',accountId:'caixa'}),
+ tx({id:'_z02',desc:'Almoço Karina',amount:37,type:'expense',cat:'Gastos do dia',date:'2026-12-01',accountId:'caixa'}),
+ tx({id:'_z03',desc:'Bobagem na rua sorvete',amount:7.5,type:'expense',cat:'Gastos do dia',date:'2026-12-01',accountId:'caixa'}),
+ tx({id:'_z04',desc:'Recarga de celular Marcelo',amount:20,type:'expense',cat:'Gastos do dia',date:'2026-12-01',accountId:'caixa'}),
+ tx({id:'_z05',desc:'99',amount:5.7,type:'expense',cat:'Transporte',date:'2026-12-02',accountId:'caixa'}),
+ tx({id:'_z06',desc:'Bobagem da rua',amount:16,type:'expense',cat:'Gastos do dia',date:'2026-12-02',accountId:'caixa'}),
+ tx({id:'_z07',desc:'Compra aplicativo Google',amount:9.9,type:'expense',cat:'Lazer',date:'2026-12-03',accountId:'caixa'}),
+ tx({id:'_z08',desc:'Almoço',amount:38,type:'expense',cat:'Gastos do dia',date:'2026-12-03',accountId:'caixa'}),
+ tx({id:'_z09',desc:'Farmácia',amount:7.5,type:'expense',cat:'Gastos do dia',date:'2026-12-03',accountId:'caixa'}),
+ tx({id:'_z10',desc:'Pipoca cinema',amount:41,type:'expense',cat:'Lazer',date:'2026-12-03',accountId:'caixa'}),
+ tx({id:'_z11',desc:'IA',amount:30.09,type:'expense',cat:'Despesas Fixas',date:'2026-12-03',accountId:'caixa'}),
+ tx({id:'_z12',desc:'PagSeguro',amount:38,type:'expense',cat:'Pró-labore',date:'2026-12-04',accountId:'caixa'}),
+ tx({id:'_z13',desc:'IA',amount:28.55,type:'expense',cat:'Despesas Fixas',date:'2026-12-04',accountId:'caixa'}),
+ tx({id:'_z14',desc:'Farmácia',amount:12.49,type:'expense',cat:'Gastos do dia',date:'2026-12-04',accountId:'caixa'}),
+ tx({id:'_z15',desc:'PagSeguro',amount:41,type:'expense',cat:'Pró-labore',date:'2026-12-05',accountId:'caixa'}),
+ tx({id:'_z16',desc:'Ajuste de saldo',amount:0.05,type:'expense',cat:'Ajuste',date:'2026-12-05',accountId:'caixa'}),
+ tx({id:'_z17',desc:'Farmácia',amount:6.5,type:'expense',cat:'Gastos do dia',date:'2026-12-05',accountId:'caixa'}),
+ tx({id:'_z18',desc:'EBANX',amount:30.69,type:'expense',cat:'Pró-labore',date:'2026-12-06',accountId:'caixa'})
+];
+
+var F=tx({id:'_zfer',desc:'Fernanda',amount:1200,type:'transfer_out',cat:'Investimento',date:'2026-11-30',
+  accountId:'caixa',fromAccountId:'caixa',contaRetorno:'caixa',escopo:'negocio',
+  retornoPrevisto:1500,investStatus:'aberto',dataAplicacao:'2026-11-30T12:00:00.000Z',status:'paid'});
+
+var P=[
+ tx({id:'_zp1',desc:'Aluguel',amount:800,type:'expense',cat:'Despesas Fixas',date:'2026-12-31',accountId:'c6',status:'pending'}),
+ tx({id:'_zp2',desc:'Claro telecom móvel',amount:35,type:'expense',cat:'Despesas Fixas',date:'2026-12-20',accountId:'nubank',status:'pending'}),
+ tx({id:'_zp3',desc:'Vivo telecon casa',amount:100,type:'expense',cat:'Despesas Fixas',date:'2026-12-26',accountId:'nubank',status:'pending'}),
+ tx({id:'_zp4',desc:'Vivo telecom móvel',amount:55,type:'expense',cat:'Despesas Fixas',date:'2026-12-26',accountId:'nubank',status:'pending'})
+];
+
+try{
+  /* 1) extrato do zero */
+  txs.length=0;
+  L.forEach(function(t){txs.push(t);});
+  txs.push(F);
+  P.forEach(function(t){txs.push(t);});
+
+  /* 2) sem pedidos, sem conta fixa fantasma */
+  orders.length=0;
+  if(Array.isArray(fixedBillsData)) fixedBillsData.length=0;
+
+  /* 3) cartões: números reais */
+  var C=[['card_riachuelo','Riachuelo',2020,1478.99],['card_neon','Neon',2137,206.01],
+         ['card_htn','HTN',850,43.69],['card_pernambucana','Pernambucana',108,0]];
+  C.forEach(function(a){
+    var achou=null;
+    (cardsConfig||[]).forEach(function(c){ if(c && String(c.id)===a[0]) achou=c; });
+    if(achou){ achou.name=a[1]; achou.limit=a[2]; achou.currentBill=a[3]; if(!achou.history) achou.history=[]; }
+    else { cardsConfig.push({id:a[0],name:a[1],limit:a[2],currentBill:a[3],dueDay:10,history:[]}); }
+  });
+
+  /* 4) teto: só o consumo de dezembro */
+  var tt={limit:3000,alertLimit:1800,cycleExpenses:[]};
+  L.forEach(function(t){
+    if(t.type==='expense' && !/pro-labore|ajuste/i.test(t.cat.normalize('NFD').replace(/[\u0300-\u036f]/g,''))){
+      tt.cycleExpenses.push({id:t.id,desc:t.desc,amount:t.amount,date:t.date,source:'tx'});
+    }
+  });
+  setLocal(STORAGE.teto,tt);
+
+  /* 5) âncoras */
+  localStorage.setItem(AKEY,JSON.stringify({
+    caixa:{valor:13388.90,data:D0}, c6:{valor:0,data:D0},
+    nubank:{valor:0,data:D0}, inter:{valor:0,data:D0}, cash:{valor:0,data:D0}
+  }));
+
+  /* 6) grava e confere */
+  saveAll();
+  try{ localStorage.removeItem('gestao_premium_wiped_to_zero'); }catch(e){}
+
+  var cx=0; try{ cx=Number(getAccountBalance('caixa')); }catch(e){}
+  if(Math.abs(cx-12982.93)>0.02){
+    try{showAppToast('Conferir: Caixa '+M(cx));}catch(e){}
+  }else{
+    try{showAppToast('OK · Caixa '+M(cx));}catch(e){}
+  }
+  try{renderFinance();}catch(e){}
+  try{renderAdminFinance();}catch(e){}
+  try{updateTetoFab();}catch(e){}
+  setTimeout(function(){ try{location.reload();}catch(e){} },1200);
+}catch(err){
+  try{showAppToast('Erro — '+((err&&err.message)||err));}catch(e){}
+}
+})();
+</script>
 
 
