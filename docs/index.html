@@ -6976,59 +6976,6 @@ console.log('[B] frete real + 4 blocos');
 })();
 </script>
 <!-- ===== FIM BLOCO B ===== -->
-Vou olhar o código real do bloco do botão "Recebi" e da lista de contas a receber antes de reescrever.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Vou confirmar se o filtro de notificações promocionais realmente está no arquivo que você tem.
-
-
-
-
-
-
-
-
-
-Analisei o arquivo e achei a causa de cada coisa. Antes do bloco, o diagnóstico curto:
-
-**1. Botão "Recebi" (piscando/despadronizado)** — o "Recebi" é montado com estilo inline `font-size:11px; padding:7px 10px`, e o "Baixar" usa a classe do sistema (`10px`, `px-2.5 py-1.5`, `rounded-lg`). São dois padrões diferentes por construção. E o piscar não é do botão: veio de animação aplicada num bloco anterior (o B2 v1). Por CSS eu forço os dois a ficarem idênticos e mato a animação.
-
-**2. Recebido continua na tela** — falha minha, confirmada no código: `listaPending()` filtra **só** `ehAplic` (toda aplicação), e nunca olha `investStatus`. Depois de recebido ele só troca o botão pelo texto "Recebido" — a linha **nunca sai**. É isso que você está vendo.
-
-**3. Tela volta pro início do nada** — achei **três** rotinas de "puxar para atualizar" empilhadas (linhas ~5490, ~5890 e ~5920 do seu arquivo), e todas fazem `location.reload()`. Um arrasto de dedo pra baixo no topo = reload = app reabre na aba inicial. Não é bug aleatório: é puxão acidental.
-
-**4. "Fecho o app e ele continua de onde parou"** — isso é o PWA: fechar pelo botão de recentes só minimiza, o processo continua vivo no Android. O "comportamento estranho" ao voltar vem de **4 a 5 leitores do ntfy empilhados** que rodam a cada abertura e reprocessam a fila. Dá pra limpar depois.
-
-Como não dá pra impedir o `location.reload()` (o navegador não deixa bloquear), a solução certa é: **se recarregar, ele recarrega e volta exatamente na mesma aba e com o mesmo painel aberto**. Você nem percebe.
-
----
-
-Cole este bloco **no fim do arquivo**, depois do último `</script>`. Ele **substitui** o B2 — apague o B2 antigo (aquele que te dava trabalho).
-
-```html
 <!-- ===== B3 · 06/12/2026 · Recebi padronizado + recebido some + memória de tela ===== -->
 <script>
 (function(){
@@ -7136,15 +7083,3 @@ setTimeout(function(){ try{limpar();}catch(e){} },1500);
 try{console.log('[B3] ok');}catch(e){}
 })();
 </script>
-```
-
-**Teste, nessa ordem:**
-1. Abra **Finanças → Contas a Pagar/Receber**. A linha da Fernanda "Recebido" deve **sumir sozinha** em ~1 segundo (o bloco varre a cada segundo).
-2. Crie uma aplicação de teste de R$ 10 e clique **Recebi**: o botão agora tem que estar do mesmo tamanho do "Baixar", sem piscar; ao confirmar, a linha some na hora e aparecem "Resgate: teste" e "Rendimento: teste" no extrato.
-3. Puxe a tela pra baixo no topo: **não aparece mais a bolinha**. Se o app recarregar por qualquer motivo, ele volta na mesma aba e com o painel aberto.
-
----
-
-**Sobre as notificações promocionais:** sim, o filtro existe e está ativo — é o `preparar()` do bloco A1 v10 (por volta da linha 5972), com duas travas: exige **"R$ + número"** no texto, e bloqueia por regex `PROMO` (oferta, desconto, cupom, parcele, simule, aproveite, limite disponível, pré-aprovado, fatura…) — mas só quando **não** há verbo de transação (`compra`, `pix`, `pagamento`, `aprovad`, `autorizad`).
-
-O furo: promoção que venha escrita como *"Compra aprovada com desconto…"* ou *"Limite aprovado"* passa, porque "aprovad/compra" estão na lista de verbos reais. Se você quiser, eu mando em seguida um reforço de 6 linhas que fecha esse furo — mas só depois de você validar este bloco, pra não empilhar mais coisa.
