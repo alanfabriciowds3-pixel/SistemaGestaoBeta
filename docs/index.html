@@ -5878,5 +5878,200 @@ html,body{overscroll-behavior-y:contain}
   }
   ligar();
 })();
+</script><!-- ===== BLOCO A1 — TAXONOMIA + V10 + A CLASSIFICAR ===== -->
+<script>
+(function(){
+'use strict';
+if (window.__BlocoA1) return; window.__BlocoA1 = true;
+
+/* ---------- 1. TAXONOMIA NOVA ---------- */
+window.CATS_RECEITA    = ['Vendas','Serviços','Outras Receitas'];
+window.CATS_NEGOCIO    = ['Fornecedores','Logística','Operação','Impostos','Marketing'];
+window.CATS_PESSOAL    = ['Gastos do dia','Mercado','Despesas Fixas','Transporte','Lazer'];
+window.CATS_NEUTRAS    = ['Transferência','Ajuste','Pró-labore','Aporte','Resgate'];
+var CAT_CLASSIFICAR    = 'A Classificar';
+
+var _acPrev = window.atualizarCategorias;
+window.atualizarCategorias = function(){
+  try { _acPrev(); } catch(e){}
+  var s = document.getElementById('fCat'); if (!s) return;
+  var tp = (document.getElementById('fType')||{}).value;
+  if (tp === 'income') {
+    s.innerHTML = window.CATS_RECEITA.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
+    return;
+  }
+  var g = function(lbl, arr){ return '<optgroup label="'+lbl+'">' + arr.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('') + '</optgroup>'; };
+  s.innerHTML = g('Negócio', window.CATS_NEGOCIO) + g('Pessoal', window.CATS_PESSOAL) + g('Internas', window.CATS_NEUTRAS) + g('A classificar', [CAT_CLASSIFICAR]);
+};
+
+/* ---------- 2. O QUE NÃO ENTRA NO TETO ---------- */
+var _isTeto = window.isTetoExpense;
+window.isTetoExpense = function(c){
+  var x = String(c||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  if (!x) return false;
+  if (x === 'a classificar') return false;
+  if (/^(pro-labore|prolabore|aporte|resgate|transferencia|ajuste|investimento)/.test(x)) return false;
+  return _isTeto(c);
+};
+window.isOperationalCategory = function(c){ return window.isTetoExpense(c); };
+
+/* ---------- 3. MIGRAÇÃO DE NOMES (SÓ DE 01/12/2026 EM DIANTE) ---------- */
+var CORTE = '2026-12-01';
+var MAPA = {
+  'despesas operacionais':'Operação', 'software/ferramentas':'Operação', 'folha de pagamento':'Operação',
+  'equipamentos':'Fornecedores',
+  'aluguel':'Despesas Fixas', 'casa':'Despesas Fixas', 'saude':'Despesas Fixas', 'educacao':'Despesas Fixas', 'assinaturas':'Despesas Fixas',
+  'gasto':'Gastos do dia', 'vestuario':'Gastos do dia', 'outros':'Gastos do dia', 'cartao de credito':'Gastos do dia',
+  'receitas operacionais':'Vendas', 'receitas avulsas':'Outras Receitas',
+  'investimento':'Aporte'
+};
+function nk(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function migrarCategorias(){
+  var mudou = false;
+  try {
+    (txs||[]).forEach(function(t){
+      if (!t || (t.date||'') < CORTE) return;
+      var novo = MAPA[nk(t.cat)];
+      if (novo && novo !== t.cat) { t.cat = novo; mudou = true; }
+    });
+    var tt = getLocal(STORAGE.teto, { limit:3000, cycleExpenses:[] });
+    (tt.cycleExpenses||[]).forEach(function(e){
+      if (!e || (e.date||'') < CORTE) return;
+      var novo = MAPA[nk(e.cat)];
+      if (novo && novo !== e.cat) { e.cat = novo; mudou = true; }
+    });
+    if (mudou) { setLocal(STORAGE.teto, tt); saveAll(); }
+  } catch(e){}
+  return mudou;
+}
+setTimeout(migrarCategorias, 1500);
+window.migrarCategorias = migrarCategorias;
+
+/* ---------- 4. CONTADOR "A CLASSIFICAR" ---------- */
+var chip = null;
+function contarClassificar(){
+  try { return (txs||[]).filter(function(t){ return t && nk(t.cat) === 'a classificar'; }).length; } catch(e){ return 0; }
+}
+function atualizarChip(){
+  var n = contarClassificar();
+  if (!chip) {
+    chip = document.createElement('div');
+    chip.id = 'chipClassificar';
+    chip.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:40;background:#b45309;color:#fff;font:700 11px system-ui;padding:6px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;display:none';
+    chip.onclick = function(){ try { switchTab('finance'); } catch(e){} };
+    document.body.appendChild(chip);
+  }
+  if (n > 0) { chip.textContent = '⚠ ' + n + ' a classificar'; chip.style.display = 'block'; }
+  else { chip.style.display = 'none'; }
+}
+setInterval(atualizarChip, 4000);
+setTimeout(atualizarChip, 2000);
+
+/* ---------- 5. V10 (descrição limpa + filtro) ---------- */
+function NF(s){ return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+var IGNORAR = /(nao foi aprovad|nao aprovad|nao autorizad|recusad|negad[oa]|saldo insuficiente|sem limite|bloquead|expirad|cartao inativ|atualize seu pagamento)/;
+var PROMO   = /(oferta|desconto|cupom|promoc|parcele|simule|aproveite|limite disponivel|pre-aprovad|fatura fechada|resumo da fatura|sua fatura|fatura atual)/;
+var FORTE   = /(compra|pix|pagamento|transacao|transferencia|saque|deposito|enviou|recebeu|aprovad|autorizad)/;
+function preparar(raw, src){
+  var t = String(raw||'').trim(), s = String(src||'').trim();
+  if (!t) return null;
+  if (!/R\$\s*\d/.test(t)) return null;
+  var n = NF(t);
+  if (IGNORAR.test(n)) return { ignorar:'recusada' };
+  if (PROMO.test(n) && !FORTE.test(n)) return { ignorar:'promocao' };
+  t = t.replace(/(R\$\s*\d+)\.(\d{2})(?!\d)/g, '$1,$2');
+  if (/midway/.test(NF(s)) && !/riachuelo/.test(NF(t))) t += ' Riachuelo';
+  n = NF(t);
+  if (/cartao|\bcard\b/.test(n) && /aprovad|autorizad|transacao/.test(n) && !/credito|debito/.test(n)) t += ' (crédito)';
+  return { texto:t, origem:s };
+}
+var CIDADES = /(\s+(br|brasil|sao|paulo|rio|janeiro|sp|rj|mg|pr|sc|rs|ba|pe|ce|df|go|mt|ms|es|am|pa|ma|pb|rn|al|se|ro|ac|ap|rr|to))$/i;
+function limpaLocal(x){
+  var t = String(x||'').replace(/\s+/g,' ').trim(), a;
+  do { a = t; t = t.replace(CIDADES,'').replace(/[.,;:]+$/,'').trim(); } while (t !== a);
+  return t;
+}
+function descCartao(raw){
+  var t = String(raw||'').replace(/\s+/g,' ').trim();
+  var m = t.match(/\bem\s+(.+)$/i);
+  var loja = m ? m[1] : t;
+  loja = loja.split(/\baprovad|no valor de|final\s*\d+/i)[0];
+  loja = limpaLocal(loja);
+  if (loja.length > 34) loja = loja.slice(0,34).replace(/\s+\S*$/,'').trim();
+  return loja || 'Compra';
+}
+function valorDe(t){
+  var m = String(t).match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2}|\d+)/);
+  if (!m) return 0;
+  var s = m[1];
+  if (s.indexOf(',') > -1) s = s.replace(/\./g,'').replace(',','.');
+  else if (/^\d{1,3}\.\d{3}$/.test(s)) s = s.replace('.','');
+  return parseFloat(s) || 0;
+}
+function pos(prep, r, antesId){
+  if (!r || !r.ok) return;
+  if (r.mode === 'card_purchase' && Array.isArray(cardsConfig)) {
+    var v = valorDe(prep.texto), achou = null;
+    cardsConfig.some(function(c){
+      var h = (c && c.history) ? c.history[0] : null;
+      if (!h) return false;
+      var ts = h.createdAt ? new Date(h.createdAt).getTime() : 0;
+      if (ts && Math.abs(Date.now()-ts) < 20000 && Math.abs((Number(h.amount)||0)-v) < 0.005) { achou = {c:c,h:h}; return true; }
+      return false;
+    });
+    if (achou) {
+      var d = descCartao(prep.texto);
+      if (d && achou.h.note !== d) {
+        achou.h.note = d;
+        try {
+          var tt = getLocal(STORAGE.teto, { limit:3000, cycleExpenses:[] });
+          (tt.cycleExpenses||[]).forEach(function(e){ if (e && String(e.id) === String(achou.h.id)) e.desc = achou.c.name + ': ' + d; });
+          setLocal(STORAGE.teto, tt);
+        } catch(e){}
+        try { saveAll(); } catch(e){}
+        try { if (typeof renderFinance === 'function') renderFinance(); } catch(e){}
+      }
+    }
+    return;
+  }
+  if ((r.mode === 'expense' || r.mode === 'income') && typeof txs !== 'undefined' && txs[0] && txs[0].id !== antesId) {
+    var t = txs[0], n = NF(prep.texto);
+    if (/\bpix\b/.test(n) || /pix/i.test(String(t.desc||''))) {
+      var nome = '';
+      try { var a = (ACCOUNTS||[]).filter(function(x){ return x.id === t.accountId; })[0]; nome = a ? a.name : ''; } catch(e){}
+      t.desc = (r.mode === 'income' ? 'Pix recebido' : 'Pix enviado') + (nome ? ' · ' + nome : '');
+      try { saveAll(); } catch(e){}
+      try { if (typeof renderFinance === 'function') renderFinance(); } catch(e){}
+    }
+  }
+}
+function instalar(){
+  if (window.__v10_ok) return true;
+  var orig = window.__v10_orig || window.processPaymentNotification;
+  if (typeof orig !== 'function') return false;
+  window.__v10_orig = orig;
+  window.processPaymentNotification = function(rawText, sourceApp){
+    var prep;
+    try { prep = preparar(rawText, sourceApp); } catch(e){ prep = { texto:String(rawText||''), origem:String(sourceApp||'') }; }
+    if (!prep) return { ok:false, reason:'v10_sem_valor' };
+    if (prep.ignorar) {
+      try { if (typeof showAppToast === 'function') showAppToast('Ignorado: ' + prep.ignorar, 'error'); } catch(e){}
+      return { ok:false, reason:'v10_' + prep.ignorar };
+    }
+    var antes = (typeof txs !== 'undefined' && txs[0]) ? txs[0].id : null;
+    var r = orig.call(window, prep.texto, prep.origem);
+    try { pos(prep, r, antes); } catch(e){}
+    return r;
+  };
+  window.__v10_ok = true;
+  console.log('[A1] v10 ativo');
+  return true;
+}
+if (!instalar()) { document.addEventListener('DOMContentLoaded', instalar); window.addEventListener('load', instalar); }
+
+console.log('[A1] taxonomia ativa');
+})();
 </script>
+<!-- ===== FIM BLOCO A1 ===== -->
+
 
