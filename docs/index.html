@@ -6834,3 +6834,15 @@ console.log('[A8.1] novembro fora de dezembro');
 })();
 </script>
 <!-- ===== FIM A8.1 ===== -->
+<!-- ===== A9 — remove "Arrumar dezembro" ===== -->
+<script>
+(function(){
+var _r = window.renderAdminFinance;
+window.renderAdminFinance = function(){
+  try { _r.apply(this, arguments); } catch(e){}
+  var b = document.getElementById('boxArrumarDez'); if (b) b.remove();
+};
+setInterval(function(){ var b = document.getElementById('boxArrumarDez'); if (b) b.remove(); }, 3000);
+})();
+</script>
+<!-- ===== FIM A9 ===== -->
