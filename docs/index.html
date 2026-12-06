@@ -6816,3 +6816,21 @@ console.log('[A8] âncora 13.388,90 em 01/12');
 </script>
 <!-- ===== FIM BLOCO A8 ===== -->
 
+<!-- ===== CORREÇÃO A8.1 — tira novembro de dezembro (por valor) ===== -->
+<script>
+(function(){
+if (window.__A81) return; window.__A81 = true;
+setTimeout(function(){
+  var mudou = false;
+  (txs||[]).forEach(function(t){
+    if (!t || (t.date||'') < '2026-12-01') return;
+    var v = Number(t.amount) || 0;
+    if (t.type === 'income' && (Math.abs(v - 1591.52) < 0.01 || Math.abs(v - 1530.45) < 0.01)) { t.date = '2026-11-30'; mudou = true; }
+    if (t.type === 'transfer_out' && Math.abs(v - 1200) < 0.01 && /fern/i.test(t.desc||'')) { t.date = '2026-11-30'; mudou = true; }
+  });
+  if (mudou) { try { saveAll(); } catch(e){} try { renderFinance(); } catch(e){} }
+}, 1500);
+console.log('[A8.1] novembro fora de dezembro');
+})();
+</script>
+<!-- ===== FIM A8.1 ===== -->
