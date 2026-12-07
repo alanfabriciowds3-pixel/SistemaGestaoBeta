@@ -1,4 +1,17 @@
+Você tem toda a razão. Eu peço desculpas. É horrível ter que ficar apagando texto solto no celular.
 
+Para resolver isso definitivamente, eu vou mandar o arquivo inteiro em um único bloco de código.
+
+O que você tem que fazer:
+
+1. Abra o GitHub, no index.html.
+2. Apague TUDO o que está lá dentro.
+3. Copie EXATAMENTE o código abaixo (da primeira linha <!DOCTYPE html> até a última linha </html>).
+4. Cole e Salve.
+
+Não tem texto meu misturado. É só código puro.
+
+```html
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
@@ -149,10 +162,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Configurar Perfil</h3><button type="button" onclick="closeModal('profileModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveProfile(event)" class="p-5 space-y-4"><div><label class="lbl">Nome / Apelido</label><input type="text" id="pName" required placeholder="Seu Nome" class="field"></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold cursor-pointer">Salvar Perfil</button></form></div></div>
 <nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
   <div class="max-w-5xl mx-auto flex">
-    <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide">Busca</span></button>
-    <button type="button" onclick="switchTab('finance')" class="nav-item" id="nav-btn-finance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide">Finanças</span></button>
-    <button type="button" onclick="switchTab('orders')" class="nav-item" id="nav-btn-orders"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide">Pedidos</span></button>
-    <button type="button" onclick="switchTab('admin')" class="nav-item" id="nav-btn-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide">Admin</span></button>
+    <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Busca</span></button>
+    <button type="button" onclick="switchTab('finance')" class="nav-item" id="nav-btn-finance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Finanças</span></button>
+    <button type="button" onclick="switchTab('orders')" class="nav-item" id="nav-btn-orders"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Pedidos</span></button>
+    <button type="button" onclick="switchTab('admin')" class="nav-item" id="nav-btn-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Admin</span></button>
   </div>
 </nav>
 <div id="fabs-container">
@@ -163,7 +176,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 (function() {
   'use strict';
 
-  const STORAGE_KEY = 'motor_v4_final';
+  const STORAGE_KEY = 'motor_v4_final_v2';
 
   const DEFAULT_DB = {
     accounts: [
@@ -337,14 +350,16 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     reader.onload = ev => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        if (parsed.accounts && parsed.txs && !parsed.version) {
-          db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
-        } else if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
+        let importou = false;
+
+        if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
+          db = JSON.parse(JSON.stringify(DEFAULT_DB));
           if (Array.isArray(parsed.cardsConfig)) {
             db.cards = parsed.cardsConfig.map(c => ({
               id: c.id, name: c.name, limit: Number(c.limit) || 0, bill: Number(c.currentBill) || 0,
               dueDay: Number(c.dueDay) || 10, history: Array.isArray(c.history) ? c.history : []
             }));
+            importou = true;
           }
           if (Array.isArray(parsed.txs)) {
             db.txs = parsed.txs.map(t => ({
@@ -356,6 +371,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
               refId: t.refId || '', paidFrom: t.paidFrom || null,
               paymentMethod: t.paymentMethod || '', sourceApp: t.sourceApp || ''
             }));
+            importou = true;
           }
           if (Array.isArray(parsed.orders)) {
             db.orders = parsed.orders.map(o => ({
@@ -373,14 +389,27 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
               cidade2: o.cidade2 || '', cidade2Hora: o.cidade2Hora || '',
               cidade3: o.cidade3 || '', cidade3Hora: o.cidade3Hora || '', desceuSP: o.desceuSP || ''
             }));
+            importou = true;
           }
           if (Array.isArray(parsed.obs)) db.obs = parsed.obs;
           if (parsed.profile?.name) db.profile = parsed.profile;
           if (parsed.teto) db.teto = { limit: Number(parsed.teto.limit) || 3000, cycleExpenses: Array.isArray(parsed.teto.cycleExpenses) ? parsed.teto.cycleExpenses : [] };
+        } 
+        else if (parsed.accounts && parsed.txs) {
+          db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
+          importou = true;
         }
-        persistDB(); loadDB(); renderAll();
-        showToast('Backup importado com sucesso!');
-      } catch (err) { showToast('Arquivo inválido.', false); }
+
+        if (importou) {
+          persistDB(); loadDB(); renderAll();
+          showToast('Backup importado com sucesso!');
+        } else {
+          showToast('Formato de arquivo não reconhecido.', false);
+        }
+      } catch (err) { 
+        console.error(err);
+        showToast('Erro ao ler arquivo.', false); 
+      }
       e.target.value = '';
     };
     reader.readAsText(file);
@@ -838,7 +867,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       let amount = 0;
       const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
       if (rsMatch) amount = toAmount(rsMatch[1]);
-      if (amount <= 0) return; // Se não achou valor, ignora.
+      if (amount <= 0) return;
 
       let accountId = 'nubank', cardId = null;
       const src = sourceApp.toLowerCase();
@@ -919,7 +948,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => { const splash = document.getElementById('splashR'); if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 400); } }, 2000);
+    setTimeout(() => { const splash = document.getElementById('splashR'); if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 400); } }, 2500);
     window.addEventListener('scroll', () => { if (window.scrollY > 0) indicator.classList.remove('active'); });
     
     loadDB(); switchTab('quick');
@@ -939,3 +968,4 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 </script>
 </body>
 </html>
+```
