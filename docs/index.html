@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
@@ -157,8 +158,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <div id="fabs-container">
   <button type="button" id="qrPctFab" onclick="openTetoModal()" class="qr-pct-fab no-print num-align">0%</button>
   <button type="button" id="btn-open-finance" onclick="switchTab('finance')" class="qr-nav-fab no-print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></button>
-</div>
-<script>
+</div><script>
 (function() {
   'use strict';
 
@@ -331,15 +331,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
   window.importJSON = e => {
     closeMenu();
-    const file = e.target.files[0]; if (!file) return;
+    const file = e.target.files[0]; 
+    if (!file) return;
+    
+    alert('Arquivo selecionado: ' + file.name + '\nTamanho: ' + file.size + ' bytes');
+
     const reader = new FileReader();
     reader.onload = ev => {
       try {
-        const parsed = JSON.parse(ev.target.result);
+        const content = ev.target.result;
+        alert('Início do arquivo:\n' + content.substring(0, 100));
+        
+        const parsed = JSON.parse(content);
         let importou = false;
 
         if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
           db = JSON.parse(JSON.stringify(DEFAULT_DB));
+          
           if (Array.isArray(parsed.cardsConfig)) {
             db.cards = parsed.cardsConfig.map(c => ({
               id: c.id, name: c.name, limit: Number(c.limit) || 0, bill: Number(c.currentBill) || 0,
@@ -390,11 +398,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           persistDB(); loadDB(); renderAll();
           showToast('Backup importado com sucesso!');
         } else {
-          showToast('Formato de arquivo não reconhecido.', false);
+          alert('Arquivo não reconhecido.\nChaves encontradas no arquivo:\n' + Object.keys(parsed).join(', '));
         }
       } catch (err) { 
-        console.error(err);
-        showToast('Erro ao ler arquivo.', false); 
+        alert('Erro ao ler JSON: ' + err.message);
       }
       e.target.value = '';
     };
@@ -954,4 +961,3 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 </script>
 </body>
 </html>
-```
