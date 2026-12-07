@@ -328,6 +328,22 @@ body.no-bottom-nav { padding-bottom: 112px !important; }
   });
 })();
 </script>
+<script>
+(function(){
+'use strict';
+if(window.__AP1) return; window.__AP1=1;
+function esconder(){
+  var l=document.getElementById('adm-fin-list');
+  if(l){ for(var i=0;i<l.children.length;i++){ if((l.children[i].textContent||'').indexOf('Conta Negócio')>=0) l.children[i].style.display='none'; } }
+  var b=document.getElementById('w7-negocio'); if(b) b.style.display='none';
+  var pl=document.getElementById('pending-list');
+  if(pl){ for(var j=0;j<pl.children.length;j++){ var c=pl.children[j];
+    if(/INVESTIMENTOS/i.test(c.textContent||'') || c.id==='w11-inv') c.style.display='none'; } }
+}
+try{ new MutationObserver(esconder).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+setTimeout(esconder,300); setInterval(esconder,3000);
+})();
+</script>
 
 <!-- Toast de notificação -->
 <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md no-print animate-in">
