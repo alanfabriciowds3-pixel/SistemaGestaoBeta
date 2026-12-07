@@ -6,8 +6,6 @@
 <title>Sistema de Gestão Definitivo</title>
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Cpath d='M50 22 L78 36 L78 64 L50 78 L22 64 L22 36 Z' fill='white'/%3E%3Cpath d='M50 22 L78 36 L50 50 L22 36 Z' fill='%23a5b4fc'/%3E%3Cpath d='M50 50 L50 78 L22 64 L22 36 Z' fill='%23c7d2fe'/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } } } } };
@@ -28,7 +26,6 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
 .dark .field:focus { border-color: #818cf8; background: #0f172a; color: #fff; }
 .lbl { font-size: .6875rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .dark .lbl { color: #94a3b8; }
-.btn-now { font-size: 10px; text-transform: uppercase; font-weight: 800; color: #4338ca; background: #e0e7ff; padding: 4px 9px; border-radius: 7px; cursor: pointer; border: none; transition: background-color .2s; }
 .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 8px 4px; color: #64748b; transition: all .25s; cursor: pointer; border: none; background: transparent; }
 .dark .nav-item { color: #94a3b8; }
 .nav-item.active { color: #4f46e5; transform: translateY(-2px); }
@@ -37,22 +34,17 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
 .scroll-x::-webkit-scrollbar { display: none; }
 .fin-card-uniform { width: 200px; min-width: 200px; max-width: 200px; height: 122px; flex: 0 0 200px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; overflow: hidden; }
 .card-num-boost { font-size: clamp(1.05rem, 1.85vw, 1.25rem) !important; line-height: 1.15 !important; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.money-wrap { position: relative; display: flex; align-items: center; width: 100%; }
-.money-prefix { position: absolute; left: .875rem; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2; }
 .hidden { display: none !important; }
-@media print { body { background: #fff !important; padding-bottom: 0; color: #000 !important; } .no-print { display: none !important; } }
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
 
-<!-- HEADER -->
+<!-- CABEÇALHO -->
 <header class="glass sticky top-0 z-30 shadow-xs no-print">
   <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
       <div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
-        <span id="header-tab-icon-slot" class="flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
-        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
       </div>
       <div class="min-w-0 flex-1 pr-1">
         <h1 id="header-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Busca Rápida</h1>
@@ -66,11 +58,12 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
         </button>
         <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print">
           <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p><p class="text-xs font-bold text-slate-900 dark:text-white">Meu Perfil</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p>
+            <p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white">Meu Perfil</p>
           </div>
           <div class="py-1">
             <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">🌗 Alternar Tema</button>
-            <button type="button" onclick="exportJSON()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">📤 Exportar Backup</button>
+            <button type="button" onclick="exportJSON()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">📤 Exportar Backup Novo</button>
             <label class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 cursor-pointer block">📥 Importar Backup<input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
           </div>
         </div>
@@ -79,19 +72,18 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
   </div>
 </header>
 
-<!-- MAIN -->
+<!-- ÁREA PRINCIPAL -->
 <main class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex-1 w-full space-y-5 no-print">
 
-  <!-- VIEW: BUSCA RÁPIDA -->
+  <!-- VIEW: BUSCA -->
   <div id="view-quick" class="max-w-[360px] mx-auto space-y-2.5 pb-24">
-    <section class="qr-card bg-white/90 dark:bg-slate-800/90 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+    <section class="bg-white/90 dark:bg-slate-800/90 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
       <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">BUSCA RÁPIDA</span>
       </div>
       <div class="flex items-center gap-2">
         <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();processarBusca();}" class="field h-10 text-xs sm:text-sm font-semibold w-full" />
       </div>
-      <div id="qrSearchMatches" class="hidden mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 space-y-1 text-xs"></div>
     </section>
   </div>
 
@@ -99,7 +91,7 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
   <div id="view-orders" class="hidden space-y-5 animate-in">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 num-align">
       <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between">
-        <button type="button" onclick="openModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-2.5 py-1 rounded-xl text-[11px] font-bold shadow-md shadow-brand-500/25 w-max">+ Pedido</button>
+        <button type="button" onclick="openModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-2.5 py-1 rounded-xl text-[11px] font-bold shadow-md w-max">+ Pedido</button>
         <h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3>
       </div>
       <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between">
@@ -124,7 +116,7 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
   <div id="view-finance" class="hidden space-y-5 animate-in">
     <div class="grid grid-cols-2 gap-3">
       <button type="button" onclick="openFinModal()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold px-3 py-3.5 rounded-xl shadow-md shadow-brand-500/20 flex items-center justify-center gap-1.5 text-xs sm:text-sm">+ Novo Lançamento</button>
-      <button type="button" onclick="alert('Em breve')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm">Contas a Pagar</button>
+      <button type="button" onclick="alert('Módulo de Contas a Pagar em breve')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm">Contas a Pagar</button>
     </div>
     <div>
       <div class="flex justify-between items-center mb-2 px-1"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Minhas Contas</h2></div>
@@ -162,14 +154,14 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
       </div>
     </div>
     <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4 shadow-xs flex justify-between items-center gap-3">
-      <div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Backup de Segurança</h3><p class="text-[11px] text-slate-500 mt-0.5">Exporte seus dados</p></div>
+      <div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Backup de Segurança</h3><p class="text-[11px] text-slate-500 mt-0.5">Exporte seus dados para não perder nada.</p></div>
       <button type="button" onclick="exportJSON()" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-bold">Baixar</button>
     </div>
   </div>
 
 </main>
 
-<!-- BOTTOM NAV -->
+<!-- BARRA DE NAVEGAÇÃO INFERIOR -->
 <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex z-40 pb-safe no-print">
   <button class="nav-item active" onclick="switchTab('quick', this)"><span class="text-xl mb-1">⚡</span><span>Busca</span></button>
   <button class="nav-item" onclick="switchTab('orders', this)"><span class="text-xl mb-1">📦</span><span>Pedidos</span></button>
@@ -177,7 +169,7 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
   <button class="nav-item" onclick="switchTab('admin', this)"><span class="text-xl mb-1">📊</span><span>Admin</span></button>
 </nav>
 
-<!-- MODAIS (Formulário de Pedido) -->
+<!-- MODAL PEDIDO -->
 <div id="modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-3 no-print">
   <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-700">
     <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800 shrink-0">
@@ -229,197 +221,288 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
   </div>
 </div>
 
+<!-- =========================================================
+     O MOTOR BLINDADO (NÃO MEXA AQUI DENTRO)
+     ========================================================= -->
 <script>
-// ESTADO GLOBAL
-let db = {
-  accounts: [
-    { id:'caixa', name:'Caixa Econômica', opening:13388.90, color:'blue' },
-    { id:'nubank', name:'Nubank', opening:0, color:'purple' },
-    { id:'c6', name:'C6 Bank', opening:0, color:'green' }
-  ],
-  cards: [
-    { id:'neon', name:'Neon', limit:2137.00, bill:206.01, color:'teal' },
-    { id:'riachuelo', name:'Riachuelo', limit:2020.00, bill:1678.98, color:'blue' }
-  ],
-  txs: [],
-  orders: []
-};
+(function() {
+  'use strict';
 
-// PERSISTÊNCIA
-function saveDB() { localStorage.setItem('gestao_v4', JSON.stringify(db)); renderAll(); }
-function loadDB() {
-  const saved = localStorage.getItem('gestao_v4');
-  if(saved) { try { db = JSON.parse(saved); } catch(e){} }
-}
-
-// BACKUP
-function exportJSON() {
-  const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-  const a = document.createElement('a');
-  a.href = data; a.download = "backup_gestao.json"; a.click();
-}
-function importJSON(e) {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try { db = JSON.parse(ev.target.result); saveDB(); alert('Restaurado!'); } catch(err) { alert('Erro'); }
+  // 1. ESTADO INICIAL
+  const DEFAULT_DB = {
+    accounts: [
+      { id:'caixa', name:'Caixa Econômica', opening:13388.90, color:'blue' },
+      { id:'nubank', name:'Nubank', opening:0, color:'purple' },
+      { id:'c6', name:'C6 Bank', opening:0, color:'green' }
+    ],
+    cards: [
+      { id:'neon', name:'Neon', limit:2137.00, bill:206.01, color:'teal' },
+      { id:'riachuelo', name:'Riachuelo', limit:2020.00, bill:1678.98, color:'blue' }
+    ],
+    txs: [],
+    orders: [],
+    profile: { name: 'Meu Perfil' }
   };
-  reader.readAsText(file);
-}
 
-// UTILS
-const money = n => 'R$ ' + Number(n).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const calcBal = id => {
-  const acc = db.accounts.find(a => a.id === id);
-  let bal = acc ? acc.opening : 0;
-  db.txs.forEach(t => {
-    if(t.accountId === id) {
-      if(t.type === 'income') bal += t.amount;
-      if(t.type === 'expense') bal -= t.amount;
+  let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+
+  // 2. FUNÇÕES MATEMÁTICAS BLINDADAS
+  function toAmount(v) {
+    if (typeof v === 'number') return Math.round(v * 100) / 100;
+    let s = String(v || '').replace(/[R$\s]/g, '');
+    if (!s) return 0;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    let num = parseFloat(s);
+    return isNaN(num) ? 0 : Math.round(num * 100) / 100;
+  }
+
+  function money(n) {
+    return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function calcBal(accountId) {
+    const acc = db.accounts.find(a => a.id === accountId);
+    if (!acc) return 0;
+    let bal = acc.opening || 0;
+    db.txs.forEach(t => {
+      if (t.accountId === accountId) {
+        if (t.type === 'income') bal += t.amount;
+        if (t.type === 'expense') bal -= t.amount;
+      }
+    });
+    return Math.round(bal * 100) / 100;
+  }
+
+  // 3. PERSISTÊNCIA E BACKUP COM COMPATIBILIDADE AO SISTEMA ANTIGO
+  function saveDB() {
+    try {
+      localStorage.setItem('motor_v4_blindado', JSON.stringify(db));
+      renderAll();
+    } catch (e) {
+      alert('Erro ao salvar: Armazenamento cheio.');
+    }
+  }
+
+  function loadDB() {
+    try {
+      const saved = localStorage.getItem('motor_v4_blindado');
+      if (saved) {
+        db = JSON.parse(saved);
+      }
+    } catch (e) {
+      console.warn('Falha ao carregar, iniciando base limpa.');
+    }
+  }
+
+  window.exportJSON = function() {
+    const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+    const a = document.createElement('a');
+    a.href = data;
+    a.download = "backup_gestao_" + new Date().toISOString().split('T')[0] + ".json";
+    a.click();
+  };
+
+  window.importJSON = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        
+        // SISTEMA NOVO (Verifica se já está no formato novo)
+        if (parsed.accounts && parsed.txs) {
+          db = parsed;
+          saveDB();
+          alert('Backup Novo restaurado com sucesso!');
+        } 
+        // SISTEMA ANTIGO (Verifica se é o backup antigo que você mandou)
+        else if (parsed.version === "2.0" || parsed.teto) {
+          
+          // 1. Converte os cartões
+          if (parsed.cardsConfig) {
+            db.cards = parsed.cardsConfig.map(c => ({
+              id: c.id,
+              name: c.name,
+              limit: c.limit,
+              bill: c.currentBill || 0,
+              color: 'blue'
+            }));
+          }
+
+          // 2. Converte todas aquelas despesas (cycleExpenses) para o Extrato
+          if (parsed.teto && parsed.teto.cycleExpenses) {
+            db.txs = parsed.teto.cycleExpenses.map(tx => ({
+              id: tx.id || Date.now().toString(),
+              type: 'expense',
+              desc: tx.desc,
+              amount: tx.amount,
+              date: tx.date,
+              accountId: tx.cardId ? tx.cardId : 'caixa', // Se foi no cartão, joga pro cartão, senão joga na Caixa
+              cat: tx.cat || 'Importados'
+            }));
+          }
+
+          // 3. Traz o Perfil
+          if (parsed.profile && parsed.profile.name) {
+            db.profile = parsed.profile;
+          }
+
+          saveDB();
+          alert(`Backup Antigo Importado!\nForam resgatados:\n- ${db.txs.length} lançamentos\n- ${db.cards.length} cartões\n- Perfil: ${db.profile.name}`);
+        } 
+        else {
+          alert('Arquivo JSON não reconhecido.');
+        }
+      } catch (err) { 
+        alert('Erro ao ler o arquivo. O arquivo pode estar corrompido.'); 
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // 4. INTERFACE E RENDERIZAÇÃO
+  window.switchTab = function(tab, btn) {
+    document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+    document.getElementById('view-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    
+    const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
+    document.getElementById('header-title').textContent = titles[tab];
+  };
+
+  window.toggleMenu = function(e) {
+    if(e) e.stopPropagation();
+    document.getElementById('menu').classList.toggle('hidden');
+  };
+
+  window.toggleDarkMode = function() {
+    document.documentElement.classList.toggle('dark');
+    document.getElementById('menu').classList.add('hidden');
+  };
+
+  document.addEventListener('click', e => {
+    if(!e.target.closest('#menu') && !e.target.closest('button[onclick*="toggleMenu"]')) {
+      document.getElementById('menu').classList.add('hidden');
     }
   });
-  return bal;
-};
-const toAmount = v => {
-  let s = String(v).replace(/[R$\s]/g,'');
-  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
-  return Math.round(parseFloat(s)||0 * 100) / 100;
-};
 
-// NAVEGAÇÃO
-function switchTab(tab, btn) {
-  document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
-  document.getElementById('view-' + tab).classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  
-  const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
-  document.getElementById('header-title').textContent = titles[tab];
-}
+  window.processarBusca = function() {
+    const val = document.getElementById('qrBuscaInput').value.toLowerCase();
+    if(val.includes('op') || val.includes('pedido')) switchTab('orders', document.querySelectorAll('.nav-item')[1]);
+    else if(val.includes('gasto') || val.includes('fin') || val.includes('lançar')) { switchTab('finance', document.querySelectorAll('.nav-item')[2]); setTimeout(() => document.getElementById('finModal').classList.remove('hidden'), 300); }
+    else if(val.includes('adm') || val.includes('lucro')) switchTab('admin', document.querySelectorAll('.nav-item')[3]);
+    else alert('Digite "pedido", "gasto" ou "admin".');
+    document.getElementById('qrBuscaInput').value = '';
+  };
 
-function toggleMenu(e) {
-  e.stopPropagation();
-  document.getElementById('menu').classList.toggle('hidden');
-}
-function toggleDarkMode() {
-  document.documentElement.classList.toggle('dark');
-  document.getElementById('menu').classList.add('hidden');
-}
+  function renderAll() {
+    // Nome no Menu
+    if (db.profile && db.profile.name) {
+      document.getElementById('menu-user-name').textContent = db.profile.name;
+    }
 
-// RENDERIZAÇÃO
-function renderAll() {
-  // Contas
-  const accsHTML = db.accounts.map(a => `
-    <div class="fin-card-uniform bg-gradient-to-br ${a.color === 'blue' ? 'from-blue-600 to-blue-400' : a.color === 'purple' ? 'from-purple-600 to-purple-400' : 'from-emerald-600 to-emerald-400'} rounded-2xl p-4 text-white shadow-md">
-      <div><p class="text-xs font-semibold opacity-80">${a.name}</p><h3 class="text-lg font-black mt-2">${money(calcBal(a.id))}</h3></div>
-    </div>
-  `).join('');
-  document.getElementById('accounts-container').innerHTML = accsHTML;
-
-  // Cartões
-  const cardsHTML = db.cards.map(c => `
-    <div class="fin-card-uniform bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl p-4 text-white shadow-md">
-      <div class="flex justify-between items-center"><p class="text-xs font-bold">${c.name}</p></div>
-      <div><p class="text-[10px] opacity-60">Fatura</p><h3 class="text-base font-black">${money(c.bill)}</h3></div>
-    </div>
-  `).join('');
-  document.getElementById('cards-container').innerHTML = cardsHTML;
-
-  // Extrato
-  const txsHTML = db.txs.map(t => `
-    <div class="p-3 flex justify-between items-center">
-      <div><p class="text-xs font-bold text-slate-800 dark:text-white">${t.desc}</p><p class="text-[10px] text-slate-500">${t.date} · ${t.accountId}</p></div>
-      <span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'} ${money(t.amount)}</span>
-    </div>
-  `).join('');
-  document.getElementById('fin-list').innerHTML = txsHTML || '<p class="p-4 text-xs text-center text-slate-500">Sem lançamentos</p>';
-
-  // Pedidos
-  let fat = 0, lucro = 0, inv = 0;
-  const ordersHTML = db.orders.map(o => {
-    fat += o.fat; lucro += o.lucro; inv += o.inv;
-    return `
-      <div class="p-4 flex justify-between items-center border-b border-slate-100 dark:border-slate-700">
-        <div><p class="text-xs font-bold text-slate-800 dark:text-white">${o.cliente}</p><p class="text-[10px] text-slate-500">${o.date}</p></div>
-        <div class="text-right"><p class="text-xs font-black text-emerald-500">${money(o.lucro)}</p></div>
+    // Contas
+    document.getElementById('accounts-container').innerHTML = db.accounts.map(a => `
+      <div class="fin-card-uniform bg-gradient-to-br ${a.color === 'blue' ? 'from-blue-600 to-blue-400' : a.color === 'purple' ? 'from-purple-600 to-purple-400' : 'from-emerald-600 to-emerald-400'} rounded-2xl p-4 text-white shadow-md">
+        <div><p class="text-xs font-semibold opacity-80">${a.name}</p><h3 class="text-lg font-black mt-2">${money(calcBal(a.id))}</h3></div>
       </div>
-    `;
-  }).join('');
-  document.getElementById('ord-list').innerHTML = ordersHTML || '<p class="p-4 text-xs text-center text-slate-500">Nenhum pedido</p>';
-  
-  document.getElementById('ord-count').textContent = db.orders.length;
-  document.getElementById('ord-inv').textContent = money(inv);
-  document.getElementById('ord-fat').textContent = money(fat);
-  document.getElementById('ord-profit').textContent = money(lucro);
-  document.getElementById('adm-total-profit').textContent = money(lucro);
-  document.getElementById('adm-total-fat').textContent = money(fat);
-  document.getElementById('fin-patrimonio').textContent = money(db.accounts.reduce((s,a) => s + calcBal(a.id), 0));
+    `).join('');
 
-  // Popular Selects
-  const opts = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-  document.getElementById('fAccount').innerHTML = opts;
-}
+    // Cartões
+    document.getElementById('cards-container').innerHTML = db.cards.map(c => `
+      <div class="fin-card-uniform bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl p-4 text-white shadow-md">
+        <div class="flex justify-between items-center"><p class="text-xs font-bold">${c.name}</p></div>
+        <div><p class="text-[10px] opacity-60">Fatura</p><h3 class="text-base font-black">${money(c.bill)}</h3></div>
+      </div>
+    `).join('');
 
-// AÇÕES
-function openModal() { document.getElementById('modal').classList.remove('hidden'); }
-function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+    // Extrato
+    const txsHTML = db.txs.map(t => `
+      <div class="p-3 flex justify-between items-center border-b border-slate-100 dark:border-slate-700/50">
+        <div><p class="text-xs font-bold text-slate-800 dark:text-white">${t.desc}</p><p class="text-[10px] text-slate-500">${t.date} · ${t.accountId}</p></div>
+        <span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'} ${money(t.amount)}</span>
+      </div>
+    `).join('');
+    document.getElementById('fin-list').innerHTML = txsHTML || '<p class="p-4 text-xs text-center text-slate-500">Sem lançamentos</p>';
 
-function saveOrder(e) {
-  e.preventDefault();
-  const usd = toAmount(document.getElementById('oUSD').value);
-  const cot = toAmount(document.getElementById('oCot').value);
-  const marg = toAmount(document.getElementById('oMargem').value);
-  const frete = toAmount(document.getElementById('oFrete').value);
-  const cost = usd * cot;
-  const margemRS = cost * (marg / 100);
-  
-  db.orders.unshift({
-    id: Date.now(), cliente: document.getElementById('oCliente').value,
-    inv: cost, fat: cost + margemRS, lucro: margemRS - frete,
-    date: new Date().toLocaleDateString('pt-BR')
-  });
-  saveDB(); closeModal();
-  document.getElementById('oUSD').value = ''; document.getElementById('oCliente').value = '';
-}
+    // Pedidos
+    let fat = 0, lucro = 0, inv = 0;
+    const ordersHTML = db.orders.map(o => {
+      fat += o.fat; lucro += o.lucro; inv += o.inv;
+      return `
+        <div class="p-4 flex justify-between items-center border-b border-slate-100 dark:border-slate-700">
+          <div><p class="text-xs font-bold text-slate-800 dark:text-white">${o.cliente}</p><p class="text-[10px] text-slate-500">${o.date}</p></div>
+          <div class="text-right"><p class="text-xs font-black text-emerald-500">${money(o.lucro)}</p></div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('ord-list').innerHTML = ordersHTML || '<p class="p-4 text-xs text-center text-slate-500">Nenhum pedido</p>';
+    
+    document.getElementById('ord-count').textContent = db.orders.length;
+    document.getElementById('ord-inv').textContent = money(inv);
+    document.getElementById('ord-fat').textContent = money(fat);
+    document.getElementById('ord-profit').textContent = money(lucro);
+    document.getElementById('adm-total-profit').textContent = money(lucro);
+    document.getElementById('adm-total-fat').textContent = money(fat);
+    document.getElementById('fin-patrimonio').textContent = money(db.accounts.reduce((s,a) => s + calcBal(a.id), 0));
 
-function openFinModal() { document.getElementById('finModal').classList.remove('hidden'); document.getElementById('fDate').value = new Date().toISOString().split('T')[0]; }
-function setFinType(t) {
-  document.getElementById('fType').value = t;
-  document.getElementById('btn-income').className = t === 'income' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/15 text-emerald-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
-  document.getElementById('btn-expense').className = t === 'expense' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
-}
-function saveFinTx(e) {
-  e.preventDefault();
-  db.txs.unshift({
-    id: Date.now(), type: document.getElementById('fType').value,
-    desc: document.getElementById('fDesc').value, amount: toAmount(document.getElementById('fAmount').value),
-    date: document.getElementById('fDate').value, accountId: document.getElementById('fAccount').value
-  });
-  saveDB();
-  document.getElementById('finModal').classList.add('hidden');
-  document.getElementById('fAmount').value = ''; document.getElementById('fDesc').value = '';
-}
-
-function processarBusca() {
-  const val = document.getElementById('qrBuscaInput').value.toLowerCase();
-  if(val.includes('op') || val.includes('pedido')) switchTab('orders', document.querySelectorAll('.nav-item')[1]);
-  else if(val.includes('gasto') || val.includes('fin') || val.includes('lançar')) { switchTab('finance', document.querySelectorAll('.nav-item')[2]); setTimeout(openFinModal, 300); }
-  else if(val.includes('adm') || val.includes('lucro')) switchTab('admin', document.querySelectorAll('.nav-item')[3]);
-  else alert('Digite "pedido", "gasto" ou "admin".');
-  document.getElementById('qrBuscaInput').value = '';
-}
-
-// FECHAR MENU AO CLICAR FORA
-document.addEventListener('click', e => {
-  if(!e.target.closest('#menu') && !e.target.closest('button[onclick*="toggleMenu"]')) {
-    document.getElementById('menu').classList.add('hidden');
+    // Selects
+    document.getElementById('fAccount').innerHTML = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   }
-});
 
-// INICIALIZAÇÃO
-loadDB();
-renderAll();
+  // 5. AÇÕES DO FORMULÁRIO
+  window.openModal = function() { document.getElementById('modal').classList.remove('hidden'); };
+  window.closeModal = function() { document.getElementById('modal').classList.add('hidden'); };
+
+  window.saveOrder = function(e) {
+    e.preventDefault();
+    const usd = toAmount(document.getElementById('oUSD').value);
+    const cot = toAmount(document.getElementById('oCot').value);
+    const marg = toAmount(document.getElementById('oMargem').value);
+    const frete = toAmount(document.getElementById('oFrete').value);
+    const cost = usd * cot;
+    const margemRS = cost * (marg / 100);
+    
+    db.orders.unshift({
+      id: Date.now(), cliente: document.getElementById('oCliente').value || 'Cliente',
+      inv: cost, fat: cost + margemRS, lucro: margemRS - frete,
+      date: new Date().toLocaleDateString('pt-BR')
+    });
+    saveDB();
+    closeModal();
+    document.getElementById('oUSD').value = ''; document.getElementById('oCliente').value = '';
+  };
+
+  window.openFinModal = function() { 
+    document.getElementById('finModal').classList.remove('hidden'); 
+    document.getElementById('fDate').value = new Date().toISOString().split('T')[0]; 
+  };
+
+  window.setFinType = function(t) {
+    document.getElementById('fType').value = t;
+    document.getElementById('btn-income').className = t === 'income' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/15 text-emerald-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
+    document.getElementById('btn-expense').className = t === 'expense' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
+  };
+
+  window.saveFinTx = function(e) {
+    e.preventDefault();
+    db.txs.unshift({
+      id: Date.now(), type: document.getElementById('fType').value,
+      desc: document.getElementById('fDesc').value, amount: toAmount(document.getElementById('fAmount').value),
+      date: document.getElementById('fDate').value, accountId: document.getElementById('fAccount').value
+    });
+    saveDB();
+    document.getElementById('finModal').classList.add('hidden');
+    document.getElementById('fAmount').value = ''; document.getElementById('fDesc').value = '';
+  };
+
+  // 6. START
+  loadDB();
+  renderAll();
+
+})();
 </script>
 </body>
 </html>
