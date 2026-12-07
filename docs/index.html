@@ -6400,6 +6400,19 @@ setTimeout(migrar,2500);
 window.addEventListener('load',function(){ setTimeout(migrar,1500); });
 })();
 </script>
+<!-- ===== MODO CRU · sem animação, sem brilho, sem sombra ===== -->
+<style>
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-xs {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+</style>
 
 
 
