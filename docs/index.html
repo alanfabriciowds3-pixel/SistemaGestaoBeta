@@ -6323,6 +6323,53 @@ if(typeof _open==='function' && !_open.__ex1){
 }
 })();
 </script>
+<!-- ===== MIGRAÇÃO · nomes velhos → 18 categorias da lei (roda uma vez) ===== -->
+<script>
+(function(){
+'use strict';
+var K='tax_mig1';
+if(localStorage.getItem(K)==='1') return;
+
+var MAPA={
+ 'gasto':'Gastos do dia', 'aluguel':'Despesas Fixas', 'casa':'Despesas Fixas',
+ 'saude':'Despesas Fixas', 'educacao':'Despesas Fixas', 'assinaturas':'Despesas Fixas',
+ 'cartao de credito':'Gastos do dia', 'vestuario':'Gastos do dia', 'outros':'Gastos do dia',
+ 'despesas operacionais':'Operação', 'software/ferramentas':'Operação',
+ 'folha de pagamento':'Operação', 'equipamentos':'Fornecedores',
+ 'receitas operacionais':'Vendas', 'receitas avulsas':'Outras Receitas',
+ 'prolabore':'Pró-labore', 'pro labore':'Pró-labore'
+};
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+
+function migrar(){
+  var n=0;
+  try{
+    (txs||[]).forEach(function(t){
+      if(!t) return;
+      var novo=MAPA[nk(t.cat)];
+      if(novo && novo!==t.cat){ t.cat=novo; n++; }
+    });
+    var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+    (tt.cycleExpenses||[]).forEach(function(e){
+      if(!e) return;
+      var novo=MAPA[nk(e.cat)];
+      if(novo && novo!==e.cat){ e.cat=novo; n++; }
+    });
+    if(n>0){
+      setLocal(STORAGE.teto,tt);
+      saveAll();
+      try{renderFinance();}catch(e){}
+      try{showAppToast(n+' lançamentos renomeados');}catch(e){}
+      localStorage.setItem(K,'1');
+    }else{
+      localStorage.setItem(K,'1');
+    }
+  }catch(err){}
+}
+setTimeout(migrar,2500);
+window.addEventListener('load',function(){ setTimeout(migrar,1500); });
+})();
+</script>
 
 
 
