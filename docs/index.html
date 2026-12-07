@@ -6261,6 +6261,68 @@ setInterval(function(){
   try{ receberCaixa(); }catch(e){}
 },700);
 })();
+</script><!-- ===== EXTRATO RECOLHIDO · vitrine de 5, abre ao tocar, vale para toda conta ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__EX1) return; window.__EX1=1;
+
+function montar(){
+  var tot=document.getElementById('accountStatementTotals');
+  var tIn = (tot && tot.children[0]) ? tot.children[0].textContent.replace('Entradas:','').trim() : '';
+  var tOut= (tot && tot.children[1]) ? tot.children[1].textContent.replace('Saídas:','').trim() : '';
+
+  [
+    { id:'accountStatementInList',  nome:'ENTRADAS', total:tIn,  cor:'#34d399' },
+    { id:'accountStatementOutList', nome:'SAÍDAS',   total:tOut, cor:'#fb7185' }
+  ].forEach(function(cfg){
+    var list=document.getElementById(cfg.id);
+    if(!list || !list.parentNode) return;
+
+    /* vitrine: só os 5 mais recentes (a lista já vem do mais novo para o mais antigo) */
+    var kids=[].slice.call(list.children);
+    for(var i=5;i<kids.length;i++){ try{ kids[i].remove(); }catch(e){} }
+
+    var cab=document.getElementById(cfg.id+'__cab');
+    if(!cab){
+      cab=document.createElement('button');
+      cab.type='button';
+      cab.id=cfg.id+'__cab';
+      cab.style.cssText='width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;'+
+        'background:none;border:0;padding:4px 0;cursor:pointer;text-align:left';
+      cab.innerHTML='<span style="font-size:10px;font-weight:800;letter-spacing:.06em;color:'+cfg.cor+'">'+cfg.nome+'</span>'+
+        '<span style="font-size:11px;font-weight:800;color:'+cfg.cor+'"><span class="b7t"></span> &nbsp;<em style="font-style:normal">▸</em></span>';
+      list.parentNode.insertBefore(cab,list);
+      var tit=list.parentNode.querySelector('p');
+      if(tit) tit.style.display='none';
+      cab.onclick=function(){
+        var aberto = list.style.display !== 'none';
+        list.style.display = aberto ? 'none' : 'block';
+        var seta=cab.querySelector('em');
+        if(seta) seta.textContent = aberto ? '▸' : '▾';
+      };
+    }
+
+    var alvo=cab.querySelector('.b7t');
+    if(alvo) alvo.textContent = cfg.total || '';
+
+    /* toda vez que o extrato abre, começa recolhido */
+    list.style.display='none';
+    var seta2=cab.querySelector('em'); if(seta2) seta2.textContent='▸';
+  });
+}
+
+var _open=window.openAccountStatementModal;
+if(typeof _open==='function' && !_open.__ex1){
+  window.openAccountStatementModal=function(){
+    var r=_open.apply(this,arguments);
+    try{ montar(); }catch(e){}
+    return r;
+  };
+  window.openAccountStatementModal.__ex1=1;
+}
+})();
 </script>
+
 
 
