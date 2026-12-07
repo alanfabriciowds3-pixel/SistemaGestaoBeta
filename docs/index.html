@@ -2,59 +2,204 @@
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistema de Gestão Definitivo</title>
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Cpath d='M50 22 L78 36 L78 64 L50 78 L22 64 L22 36 Z' fill='white'/%3E%3Cpath d='M50 22 L78 36 L50 50 L22 36 Z' fill='%23a5b4fc'/%3E%3Cpath d='M50 50 L50 78 L22 64 L22 36 Z' fill='%23c7d2fe'/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
   darkMode: 'class',
-  theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } } } }
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'sans-serif'] },
+      colors: {
+        brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' }
+      }
+    }
+  }
 };
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* ================= O SEU CSS ORIGINAL INJETADO ================= */
 :root { --font-scale: 16px; }
+html.font-small { --font-scale: 14px; }
+html.font-medium { --font-scale: 16px; }
+html.font-large { --font-scale: 18px; }
 html { font-size: var(--font-scale); }
-body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; padding-bottom: 112px; transition: background-color .4s ease; background: radial-gradient(circle at top right, #f8fafc, #e2e8f0); background-attachment: fixed; overflow-x: hidden; word-break: break-word; }
+body {
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: 112px;
+  transition: background-color .4s ease, padding-bottom .3s ease;
+  background: radial-gradient(circle at top right, #f8fafc, #e2e8f0);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  word-break: break-word;
+}
 .dark body { background: radial-gradient(circle at top right, #0f172a, #020617); }
-.glass { background: rgba(255, 255, 255, .86); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(15, 23, 42, .08); }
-.dark .glass { background: rgba(15, 23, 42, .78); border-bottom: 1px solid rgba(255, 255, 255, .08); }
-.fume-menu { background: rgba(248, 250, 252, .86); backdrop-filter: blur(16px); border: 1px solid rgba(15, 23, 42, .14); box-shadow: 0 18px 40px rgba(15, 23, 42, .16); }
-.dark .fume-menu { background: rgba(30, 41, 59, .78); backdrop-filter: blur(16px); border: 1px solid rgba(148, 163, 184, .24); box-shadow: 0 20px 44px rgba(2, 6, 23, .45); }
-.field { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: .75rem; padding: 0 1rem; font-size: .875rem; outline: none; height: 48px; transition: all .2s; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .02); color: #0f172a; font-variant-numeric: tabular-nums; }
-.dark .field { background: #1e293b; border-color: #334155; color: #f8fafc; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .2); }
-.field:focus { border-color: #4f46e5; box-shadow: 0 0 0 4px rgba(79, 70, 229, .18); background: #fff; color: #0f172a; }
+.glass {
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(15, 23, 42, .08);
+}
+.dark .glass {
+  background: rgba(15, 23, 42, .78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.fume-menu {
+  background: rgba(248, 250, 252, .86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 23, 42, .14);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, .16);
+}
+.dark .fume-menu {
+  background: rgba(30, 41, 59, .78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, .24);
+  box-shadow: 0 20px 44px rgba(2, 6, 23, .45);
+}
+.field {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: .75rem;
+  padding: 0 1rem;
+  font-size: .875rem;
+  outline: none;
+  height: 48px;
+  transition: all .2s;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .02);
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+.dark .field {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .2);
+}
+.field:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, .18);
+  background: #fff;
+  color: #0f172a;
+}
 .dark .field:focus { border-color: #818cf8; background: #0f172a; color: #fff; }
-.lbl { font-size: .6875rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.field:disabled { opacity: .65; cursor: not-allowed; background: #e2e8f0; }
+.dark .field:disabled { background: #0f172a; }
+.lbl {
+  font-size: .6875rem;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
 .dark .lbl { color: #94a3b8; }
-.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 8px 4px; color: #64748b; transition: all .25s; cursor: pointer; border: none; background: transparent; }
+.btn-now {
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: #4338ca;
+  background: #e0e7ff;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  border: none;
+  transition: background-color .2s;
+}
+.btn-now:hover { background: #c7d2fe; }
+.dark .btn-now { background: #312e81; color: #c7d2fe; }
+.dark .btn-now:hover { background: #3730a3; }
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 8px 4px;
+  color: #64748b;
+  transition: all .25s cubic-bezier(.4, 0, .2, 1);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
 .dark .nav-item { color: #94a3b8; }
 .nav-item.active { color: #4f46e5; transform: translateY(-2px); }
 .dark .nav-item.active { color: #818cf8; }
-.scroll-x { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 8px; scrollbar-width: none; }
+.nav-item.active svg { stroke-width: 2.5; filter: drop-shadow(0 4px 6px rgba(99, 102, 241, .4)); }
+.scroll-x {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
 .scroll-x::-webkit-scrollbar { display: none; }
-.fin-card-uniform { width: 200px; min-width: 200px; height: 122px; flex: 0 0 200px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; overflow: hidden; }
-.card-num-boost { font-size: clamp(1.05rem, 1.85vw, 1.25rem) !important; line-height: 1.15 !important; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-card-uniform {
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+  height: 122px;
+  min-height: 122px;
+  max-height: 122px;
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.card-num-boost {
+  font-size: clamp(1.05rem, 1.85vw, 1.25rem) !important;
+  line-height: 1.15 !important;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeSlideUp .25s cubic-bezier(.16, 1, .3, 1) forwards; }
+.money-prefix { position: absolute; left: .875rem; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2; }
 .hidden { display: none !important; }
+
+/* BOTÕES FLUTUANTES */
 .qr-pct-fab { position: fixed; left: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 9999px; border: none; background: #10b981; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 12px 28px rgba(16, 185, 129, .35); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; }
 .qr-nav-fab { position: fixed; right: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 9999px; background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, .25); box-shadow: 0 12px 28px rgba(15, 23, 42, .45); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; }
 html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rgba(15, 23, 42, .14); }
-.qr-card { background: rgba(255, 255, 255, .94); border: 1px solid rgba(15, 23, 42, .1); border-radius: 20px; padding: 12px; box-shadow: 0 18px 40px rgba(15, 23, 42, .08); }
-.dark .qr-card { background: rgba(30, 41, 59, .88); border-color: rgba(148, 163, 184, .18); box-shadow: 0 20px 50px rgba(2, 6, 23, .4); }
-.money-prefix { position: absolute; left: .875rem; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 2; }
+
+/* NAVEGAÇÃO INFERIOR (Escondida na capa) */
+#bottom-nav { display: none; }
+#bottom-nav.show { display: flex; }
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
 
-<!-- CABEÇALHO ORIGINAL -->
+<!-- CABEÇALHO -->
 <header class="glass sticky top-0 z-30 shadow-xs no-print">
   <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
       <div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
         <span id="header-tab-icon-slot" class="flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
         </span>
       </div>
       <div class="min-w-0 flex-1 pr-1">
@@ -67,9 +212,10 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
         <button type="button" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 cursor-pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
         </button>
-        <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print">
-          <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40 flex items-center justify-between gap-2">
-            <div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p><p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Carregando...</p></div>
+        <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print animate-in">
+          <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p>
+            <p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Carregando...</p>
           </div>
           <div class="py-1">
             <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">🌗 Alternar Tema</button>
@@ -84,9 +230,9 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
 
 <main class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex-1 w-full space-y-5 no-print">
 
-  <!-- VIEW: BUSCA RÁPIDA (CAPA PRINCIPAL) -->
+  <!-- VIEW: BUSCA (CAPA) -->
   <div id="view-quick" class="max-w-[360px] mx-auto space-y-2.5 animate-in pb-24">
-    <section id="qrSearchCard" class="qr-card">
+    <section class="qr-card bg-white/90 dark:bg-slate-800/90 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm">
       <div class="flex items-center justify-between gap-2 mb-1.5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">BUSCA RÁPIDA / LANÇAMENTO</span>
       </div>
@@ -95,8 +241,6 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
           <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto, fixa, obs..." class="field h-10 text-xs sm:text-sm pr-9 font-semibold" />
         </div>
       </div>
-      
-      <!-- Preview de Observação -->
       <div class="mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 text-xs text-slate-500 truncate">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
@@ -109,7 +253,6 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
       </div>
     </section>
 
-    <!-- Agenda de Vencimentos -->
     <div class="flex justify-center pt-1">
       <button class="fume-menu px-3.5 py-1.5 rounded-full text-[11px] font-bold text-slate-800 dark:text-slate-200 hover:border-brand-500 transition flex items-center gap-1.5">
         <span class="bg-rose-500 text-white text-[9px] px-1.5 py-0.5 rounded">JUL 17</span> Agenda de Vencimentos
@@ -134,12 +277,6 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
         <p class="text-[10px] font-bold uppercase text-emerald-700 truncate">Lucro Líq.</p><h3 id="ord-profit" class="card-num-boost font-black text-emerald-700 truncate">R$ 0</h3>
       </div>
     </div>
-    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
-      <div class="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50">
-        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Histórico de Pedidos</h2>
-      </div>
-      <div id="ord-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 num-align"></div>
-    </div>
   </div>
 
   <!-- VIEW: FINANÇAS -->
@@ -156,16 +293,6 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
       <div class="flex justify-between items-center mb-2 px-1"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cartões de Crédito</h2></div>
       <div class="scroll-x num-align" id="cards-container"></div>
     </div>
-    <div class="grid grid-cols-2 gap-3 num-align">
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs">
-        <p class="text-[10px] font-bold uppercase text-slate-500 truncate">Patrimônio ℹ️</p>
-        <h3 id="fin-patrimonio" class="card-num-boost font-black text-slate-900 dark:text-white truncate mt-1">R$ 0,00</h3>
-      </div>
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs">
-        <p class="text-[10px] font-bold uppercase text-amber-600 truncate">A Receber ℹ️</p>
-        <h3 id="fin-pending-lucro" class="card-num-boost font-black text-amber-600 truncate mt-1">R$ 0,00</h3>
-      </div>
-    </div>
     <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
       <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-white/50 dark:bg-slate-800/50">
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">EXTRATO</h2>
@@ -176,22 +303,45 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
 
   <!-- VIEW: ADMIN -->
   <div id="view-admin" class="hidden space-y-5 animate-in">
-    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-lg border border-slate-700">
-      <div class="flex justify-between items-center gap-2 mb-3.5"><h2 class="text-xs sm:text-sm font-bold truncate">Resumo Geral do Negócio</h2></div>
+    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-4 text-white shadow-lg border border-slate-700">
       <div class="grid grid-cols-2 gap-3 num-align">
-        <div><p class="text-slate-400 text-[10px] uppercase font-bold truncate">Lucro Líquido</p><p id="adm-total-profit" class="card-num-boost font-black mt-1 text-emerald-400 truncate">R$ 0,00</p></div>
-        <div><p class="text-slate-400 text-[10px] uppercase font-bold truncate">Faturamento</p><p id="adm-total-fat" class="card-num-boost font-black mt-1 text-white truncate">R$ 0,00</p></div>
+        <div><p class="text-slate-400 text-[10px] uppercase font-bold">Lucro Líquido</p><p id="adm-total-profit" class="card-num-boost font-black mt-1 text-emerald-400">R$ 0,00</p></div>
+        <div><p class="text-slate-400 text-[10px] uppercase font-bold">Faturamento</p><p id="adm-total-fat" class="card-num-boost font-black mt-1 text-white">R$ 0,00</p></div>
       </div>
     </div>
   </div>
 
 </main>
 
-<!-- BOTÕES FLUTUANTES (A ALMA DO APP) -->
-<button type="button" id="qrPctFab" onclick="alert('Teto de Gastos')" class="qr-pct-fab">0%</button>
-<button type="button" onclick="switchTab('finance')" class="qr-nav-fab">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
-</button>
+<!-- BOTÕES FLUTUANTES (SÓ NA CAPA) -->
+<div id="fabs-container">
+  <button type="button" id="qrPctFab" onclick="alert('Teto de Gastos')" class="qr-pct-fab no-print num-align">0%</button>
+  <button type="button" id="btn-open-finance" onclick="switchTab('finance')" class="qr-nav-fab no-print">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+  </button>
+</div>
+
+<!-- NAVEGAÇÃO INFERIOR (SÓ NAS OUTRAS TELAS) -->
+<nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
+  <div class="max-w-5xl mx-auto flex">
+    <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
+      <span class="text-[10px] mt-1 font-bold">BUSCA</span>
+    </button>
+    <button type="button" onclick="switchTab('finance')" class="nav-item" id="nav-btn-finance">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      <span class="text-[10px] mt-1 font-bold">FINANÇAS</span>
+    </button>
+    <button type="button" onclick="switchTab('orders')" class="nav-item" id="nav-btn-orders">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+      <span class="text-[10px] mt-1 font-bold">PEDIDOS</span>
+    </button>
+    <button type="button" onclick="switchTab('admin')" class="nav-item" id="nav-btn-admin">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span class="text-[10px] mt-1 font-bold">ADMIN</span>
+    </button>
+  </div>
+</nav>
 
 <!-- MODAL DE LANÇAMENTO -->
 <div id="finModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -201,18 +351,20 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
       <button onclick="document.getElementById('finModal').classList.add('hidden')" class="font-bold text-xl">×</button>
     </div>
     <form onsubmit="saveFinTx(event)" class="p-5 space-y-4">
-      <div><label class="text-[10px] font-bold uppercase text-slate-500">Descrição</label><input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field"></div>
+      <div><label class="lbl">Descrição</label><input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field"></div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="text-[10px] font-bold uppercase text-slate-500">Valor (R$)</label><input type="text" id="fAmount" required placeholder="0,00" class="field font-bold"></div>
-        <div><label class="text-[10px] font-bold uppercase text-slate-500">Data</label><input type="date" id="fDate" required class="field text-xs"></div>
+        <div><label class="lbl">Valor (R$)</label><input type="text" id="fAmount" required placeholder="0,00" class="field font-bold"></div>
+        <div><label class="lbl">Data</label><input type="date" id="fDate" required class="field text-xs"></div>
       </div>
-      <div><label class="text-[10px] font-bold uppercase text-slate-500">Conta</label><select id="fAccount" class="field font-semibold"></select></div>
+      <div><label class="lbl">Conta</label><select id="fAccount" class="field font-semibold"></select></div>
       <button type="submit" class="w-full py-3 bg-brand-600 text-white rounded-xl font-bold shadow-md">Salvar</button>
     </form>
   </div>
 </div>
 
-<!-- O MOTOR BLINDADO (ENGENHARIA REVERSA INCLUÍDA) -->
+<!-- =========================================================
+     O MOTOR BLINDADO (ENGENHARIA REVERSA INCLUÍDA)
+     ========================================================= -->
 <script>
 (function() {
   'use strict';
@@ -307,7 +459,7 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
         
         saveDB();
         alert('Backup Importado com Sucesso!');
-        location.reload(); // Recarrega para atualizar todos os gráficos e botões
+        location.reload();
 
       } catch (err) { 
         alert('Erro ao ler o arquivo.'); 
@@ -316,15 +468,31 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
     reader.readAsText(file);
   };
 
-  window.switchTab = function(tab, btn) {
+  window.switchTab = function(tab) {
     document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
     document.getElementById('view-' + tab).classList.remove('hidden');
     
     const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
     const subs = { quick: 'Busca · Operação · Cliente', orders: 'Gestão de vendas', finance: 'Contas · Cartões · Extrato', admin: 'Relatórios e Desempenho' };
-    
     document.getElementById('header-title').textContent = titles[tab];
     document.getElementById('header-subtitle').textContent = subs[tab];
+
+    const fabs = document.getElementById('fabs-container');
+    const nav = document.getElementById('bottom-nav');
+    const navBtns = document.querySelectorAll('.nav-item');
+
+    if (tab === 'quick') {
+      fabs.classList.remove('hidden');
+      nav.classList.remove('show');
+    } else {
+      fabs.classList.add('hidden');
+      nav.classList.add('show');
+      
+      navBtns.forEach(btn => btn.classList.remove('active'));
+      if(document.getElementById('nav-btn-'+tab)) {
+        document.getElementById('nav-btn-'+tab).classList.add('active');
+      }
+    }
   };
 
   window.toggleMenu = function(e) {
@@ -366,7 +534,6 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
     `).join('');
     document.getElementById('fin-list').innerHTML = txsHTML || '<p class="p-4 text-xs text-center text-slate-500">Sem lançamentos</p>';
 
-    // Atualiza o Botão Flutuante (Porcentagem do Teto)
     const tetoLimit = db.teto ? db.teto.limit : 3000;
     const totalGastos = db.txs.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
     let pct = Math.round((totalGastos / tetoLimit) * 100);
