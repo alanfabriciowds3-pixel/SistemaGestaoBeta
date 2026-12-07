@@ -157,7 +157,109 @@ html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; border-color: rg
     </section>
   </div>
 </main>
+<!-- VIEW: PEDIDOS -->
+<div id="view-orders" class="hidden space-y-5 animate-in">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 num-align">
+    <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between">
+      <button type="button" onclick="openOrderModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-2.5 py-1 rounded-xl text-[11px] font-bold shadow-md w-max cursor-pointer">+ Pedido</button>
+      <h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3>
+    </div>
+    <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between">
+      <p class="text-[10px] font-bold uppercase text-slate-500 truncate">Investimento</p>
+      <h3 id="ord-inv" class="card-num-boost font-black text-slate-800 dark:text-slate-200 truncate">R$ 0,00</h3>
+    </div>
+    <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between">
+      <p class="text-[10px] font-bold uppercase text-brand-600 truncate">Faturamento</p>
+      <h3 id="ord-fat" class="card-num-boost font-black text-brand-600 truncate">R$ 0,00</h3>
+    </div>
+    <div class="bg-gradient-to-br from-white/95 to-emerald-50/90 dark:from-slate-800/95 dark:to-emerald-900/30 p-3.5 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-xs min-w-0 h-24 flex flex-col justify-between">
+      <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Lucro Líq.</p>
+      <h3 id="ord-profit" class="card-num-boost font-black text-emerald-700 dark:text-emerald-400 truncate">R$ 0,00</h3>
+    </div>
+  </div>
+  <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+    <div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 bg-white/50 dark:bg-slate-800/50">
+      <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white shrink-0">Histórico de Pedidos</h2>
+      <input type="text" id="ord-search" oninput="renderOrders()" placeholder="Buscar pedido ou cliente..." class="max-w-[200px] h-9 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 text-[11px] outline-none">
+    </div>
+    <div id="ord-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 num-align"></div>
+  </div>
+</div>
 
+<!-- VIEW: FINANÇAS -->
+<div id="view-finance" class="hidden space-y-5 animate-in">
+  <div class="grid grid-cols-2 gap-3">
+    <button type="button" onclick="openFinModal()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl shadow-md shadow-brand-500/20 flex justify-center items-center text-xs sm:text-sm cursor-pointer">+ Novo Lançamento</button>
+    <button type="button" onclick="openPendingModal()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-md shadow-amber-500/20 flex justify-center items-center text-xs sm:text-sm cursor-pointer">Contas a Pagar</button>
+  </div>
+
+  <div>
+    <div class="flex justify-between items-center mb-2 px-1">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Minhas Contas</h2>
+      <button type="button" onclick="openTransferModal()" class="text-[11px] font-bold text-brand-700 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-300 px-2.5 py-1.5 rounded-lg cursor-pointer">↔️ Transferir</button>
+    </div>
+    <div class="scroll-x num-align" id="accounts-container"></div>
+  </div>
+
+  <div>
+    <div class="flex justify-between items-center mb-2 px-1">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cartões de Crédito</h2>
+      <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400">Toque para pagar/ajustar</span>
+    </div>
+    <div class="scroll-x num-align" id="cards-container"></div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 num-align">
+    <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-indigo-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-1">
+        <p class="text-[10px] font-bold uppercase text-slate-500 truncate">Patrimônio</p>
+        <button type="button" id="btn-patrimonio-eye" onclick="togglePatrimonioEye()" class="text-xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/80 cursor-pointer">👁️</button>
+      </div>
+      <h3 id="fin-patrimonio" class="card-num-boost font-black text-slate-900 dark:text-white truncate mt-1">R$ 0,00</h3>
+    </div>
+    <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-amber-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+      <p class="text-[10px] font-bold uppercase text-amber-600 truncate">A Receber</p>
+      <h3 id="fin-receber" class="card-num-boost font-black text-amber-600 truncate mt-1">R$ 0,00</h3>
+    </div>
+  </div>
+
+  <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-white/50 dark:bg-slate-800/50">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Extrato e Lançamentos</h2>
+      <select id="fin-filter" onchange="renderFinance()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+        <option value="all">Tudo</option>
+        <option value="income">Receitas</option>
+        <option value="expense">Despesas</option>
+      </select>
+    </div>
+    <div id="fin-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-[500px] overflow-y-auto num-align"></div>
+  </div>
+</div>
+
+<!-- VIEW: ADMIN -->
+<div id="view-admin" class="hidden space-y-5 animate-in">
+  <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-lg relative overflow-hidden border border-slate-700">
+    <div class="absolute -right-6 -top-6 opacity-10 text-9xl pointer-events-none">📊</div>
+    <h2 class="text-xs sm:text-sm font-bold mb-3.5 relative z-10">Resumo Geral do Negócio</h2>
+    <div class="grid grid-cols-2 gap-3 relative z-10 num-align">
+      <div><p class="text-slate-400 text-[10px] uppercase font-bold">Lucro Líquido Real</p><p id="adm-total-profit" class="card-num-boost font-black mt-1 text-emerald-400">R$ 0,00</p></div>
+      <div><p class="text-slate-400 text-[10px] uppercase font-bold">Faturamento Total</p><p id="adm-total-fat" class="card-num-boost font-black mt-1 text-white">R$ 0,00</p></div>
+    </div>
+  </div>
+  <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden num-align">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">🏆 Ranking de Clientes</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-slate-600 dark:text-slate-400">
+        <thead class="bg-slate-50 dark:bg-slate-900/50 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-200 dark:border-slate-700">
+          <tr><th class="px-4 py-3">Cliente</th><th class="px-4 py-3 text-center">Pedidos</th><th class="px-4 py-3 text-right">Lucro Total</th></tr>
+        </thead>
+        <tbody id="adm-client-table" class="divide-y divide-slate-100 dark:divide-slate-700/50"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 <div id="finModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Novo Lançamento</h3><button type="button" onclick="closeModal('finModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveFinTx(event)" class="p-5 space-y-3.5 num-align"><input type="hidden" id="fType" value="expense"><div class="grid grid-cols-2 gap-2"><button type="button" id="btn-type-income" onclick="setFinType('income')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-500 cursor-pointer">+ Receita</button><button type="button" id="btn-type-expense" onclick="setFinType('expense')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 cursor-pointer">- Despesa</button></div><div><label class="lbl">Descrição</label><input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field"></div><div class="grid grid-cols-2 gap-3"><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-brand-600">R$</span><input type="text" id="fAmount" inputmode="decimal" required placeholder="0,00" class="field pl-10 font-bold"></div></div><div><label class="lbl">Data</label><input type="date" id="fDate" required class="field text-xs"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="lbl">Conta</label><select id="fAccount" class="field text-xs font-semibold"></select></div><div><label class="lbl">Situação</label><select id="fStatus" class="field text-xs font-semibold"><option value="paid">Pago / Recebido</option><option value="pending">Pendente</option></select></div></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar Lançamento</button></form></div></div>
 
 <div id="transferModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Transferir entre Contas</h3><button type="button" onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveTransfer(event)" class="p-5 space-y-4 num-align"><div><label class="lbl">Origem</label><select id="tFrom" class="field font-semibold"></select></div><div><label class="lbl">Destino</label><select id="tTo" class="field font-semibold"></select></div><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-brand-600">R$</span><input type="text" id="tAmount" inputmode="decimal" required placeholder="0,00" class="field pl-10 font-bold"></div></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Confirmar Transferência</button></form></div></div>
