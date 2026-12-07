@@ -5,259 +5,182 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Sistema de Gestão Definitivo</title>
 <meta name="theme-color" content="#4f46e5">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      fontFamily: { sans: ['Inter', 'sans-serif'] },
-      colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } }
-    }
-  }
-};
+tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 500: '#6366f1', 600: '#4f46e5', 900: '#312e81' } } } } };
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* SEU CSS ORIGINAL AQUI */
-:root { --font-scale: 16px; }
-html { font-size: var(--font-scale); }
-body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; padding-bottom: 112px; transition: background-color .4s ease; background: radial-gradient(circle at top right, #f8fafc, #e2e8f0); background-attachment: fixed; overflow-x: hidden; word-break: break-word; }
+/* O CSS essencial para o layout não quebrar */
+body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; background: radial-gradient(circle at top right, #f8fafc, #e2e8f0); background-attachment: fixed; }
 .dark body { background: radial-gradient(circle at top right, #0f172a, #020617); }
 .glass { background: rgba(255, 255, 255, .86); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(15, 23, 42, .08); }
 .dark .glass { background: rgba(15, 23, 42, .78); border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .fume-menu { background: rgba(248, 250, 252, .86); backdrop-filter: blur(16px); border: 1px solid rgba(15, 23, 42, .14); box-shadow: 0 18px 40px rgba(15, 23, 42, .16); }
 .dark .fume-menu { background: rgba(30, 41, 59, .78); backdrop-filter: blur(16px); border: 1px solid rgba(148, 163, 184, .24); box-shadow: 0 20px 44px rgba(2, 6, 23, .45); }
-.field { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: .75rem; padding: 0 1rem; font-size: .875rem; outline: none; height: 48px; transition: all .2s; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .02); color: #0f172a; font-variant-numeric: tabular-nums; }
-.dark .field { background: #1e293b; border-color: #334155; color: #f8fafc; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, .2); }
-.field:focus { border-color: #4f46e5; box-shadow: 0 0 0 4px rgba(79, 70, 229, .18); background: #fff; color: #0f172a; }
-.dark .field:focus { border-color: #818cf8; background: #0f172a; color: #fff; }
-.lbl { font-size: .6875rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.dark .lbl { color: #94a3b8; }
-.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 8px 4px; color: #64748b; transition: all .25s; cursor: pointer; border: none; background: transparent; }
-.dark .nav-item { color: #94a3b8; }
-.nav-item.active { color: #4f46e5; transform: translateY(-2px); }
-.dark .nav-item.active { color: #818cf8; }
-.scroll-x { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 8px; scrollbar-width: none; }
-.scroll-x::-webkit-scrollbar { display: none; }
-.fin-card-uniform { width: 200px; min-width: 200px; height: 122px; flex: 0 0 200px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; overflow: hidden; }
-.card-num-boost { font-size: clamp(1.05rem, 1.85vw, 1.25rem) !important; line-height: 1.15 !important; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: .75rem; padding: 0 1rem; font-size: .875rem; outline: none; height: 48px; color: #0f172a; transition: all .2s; }
+.dark .field { background: #1e293b; border-color: #334155; color: #f8fafc; }
+.qr-card { background: rgba(255, 255, 255, .94); border: 1px solid rgba(15, 23, 42, .1); border-radius: 20px; padding: 12px; box-shadow: 0 18px 40px rgba(15, 23, 42, .08); }
+.dark .qr-card { background: rgba(30, 41, 59, .88); border-color: rgba(148, 163, 184, .18); box-shadow: 0 20px 50px rgba(2, 6, 23, .4); }
+.qr-pct-fab { position: fixed; left: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 9999px; background: #10b981; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 12px 28px rgba(16, 185, 129, .35); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; border: none; }
+.qr-nav-fab { position: fixed; right: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 9999px; background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, .25); box-shadow: 0 12px 28px rgba(15, 23, 42, .45); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; }
+.dark .qr-nav-fab { background: #1e293b; }
+html:not(.dark) .qr-nav-fab { background: #fff; color: #1e293b; }
 .hidden { display: none !important; }
-/* Seus FABs */
-.qr-pct-fab { position: fixed; left: 18px; bottom: 85px; /* Subi um pouco para não encavalar na nav */ width: 56px; height: 56px; border-radius: 9999px; border: none; background: #10b981; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 12px 28px rgba(16, 185, 129, .35); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; }
-.qr-nav-fab { position: fixed; right: 18px; bottom: 85px; /* Subi um pouco */ width: 56px; height: 56px; border-radius: 9999px; background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, .25); box-shadow: 0 12px 28px rgba(15, 23, 42, .45); cursor: pointer; z-index: 45; display: inline-flex; align-items: center; justify-content: center; }
 </style>
 </head>
-<body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
+<body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col pb-24">
 
 <!-- CABEÇALHO -->
 <header class="glass sticky top-0 z-30 shadow-xs no-print">
-  <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+  <div class="max-w-5xl mx-auto px-3 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
       <div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
       </div>
-      <div class="min-w-0 flex-1 pr-1">
-        <h1 id="header-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Painel Financeiro</h1>
-        <p id="header-subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Contas · Cartões · Extrato</p>
+      <div class="min-w-0 flex-1">
+        <h1 id="header-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Busca Rápida</h1>
+        <p id="header-subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Busca · Operação · Cliente · Cartão</p>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <div class="relative">
-        <button type="button" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 relative cursor-pointer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-        </button>
-        <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print animate-in">
-          <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p>
-            <p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white">Carregando...</p>
-          </div>
-          <div class="py-1">
-            <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">🌗 Alternar Tema</button>
-            <button type="button" onclick="exportJSON()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50">📤 Exportar Backup</button>
-            <label class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 cursor-pointer block">📥 Importar Backup<input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
-          </div>
+    <div class="relative shrink-0">
+      <button type="button" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+      <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50">
+        <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Perfil Ativo</p>
+          <p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Carregando...</p>
+        </div>
+        <div class="py-1">
+          <button onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold hover:bg-white/60 dark:hover:bg-slate-700/50">🌗 Alternar Tema</button>
+          <button onclick="exportJSON()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold hover:bg-white/60 dark:hover:bg-slate-700/50">📤 Exportar Backup</button>
+          <label class="w-full text-left px-3.5 py-2 text-[13px] font-semibold hover:bg-white/60 dark:hover:bg-slate-700/50 cursor-pointer block">
+            📥 Importar Backup<input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+          </label>
         </div>
       </div>
     </div>
   </div>
 </header>
 
-<main class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex-1 w-full space-y-5 no-print">
+<!-- TELA PRINCIPAL (CAPA DE BUSCA) -->
+<main class="max-w-[360px] mx-auto w-full px-3 py-4 space-y-4 flex-1">
 
-  <!-- VIEW: BUSCA -->
-  <div id="view-quick" class="hidden max-w-[360px] mx-auto space-y-2.5 animate-in pb-24">
-    <section class="bg-white/90 dark:bg-slate-800/90 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">BUSCA RÁPIDA</span>
+  <!-- Card de Busca -->
+  <section class="qr-card">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">BUSCA RÁPIDA / LANÇAMENTO</span>
+    </div>
+    <div class="relative flex items-center">
+      <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto, fixa, obs..." class="field h-10 text-sm font-semibold pr-9" />
+    </div>
+    
+    <!-- Preview de Observação -->
+    <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 text-xs text-slate-500 truncate">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        <span id="qrObsPreviewText" class="truncate">Nenhuma anotação recente</span>
       </div>
-      <div class="flex items-center gap-2">
-        <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto..." class="field h-10 text-xs sm:text-sm font-semibold w-full" />
-      </div>
-    </section>
-  </div>
-
-  <!-- VIEW: PEDIDOS -->
-  <div id="view-orders" class="hidden space-y-5 animate-in">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 num-align">
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs min-w-0 h-24 flex flex-col justify-between">
-        <button type="button" onclick="alert('Módulo de Pedidos em breve na nova interface')" class="bg-brand-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-bold shadow-md w-max">+ Pedido</button>
-        <h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3>
-      </div>
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs min-w-0 h-24 flex flex-col justify-between">
-        <p class="text-[10px] font-bold uppercase text-slate-500 truncate">Investimento</p><h3 id="ord-inv" class="card-num-boost font-black text-slate-800 dark:text-slate-200 truncate">R$ 0</h3>
-      </div>
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs min-w-0 h-24 flex flex-col justify-between">
-        <p class="text-[10px] font-bold uppercase text-brand-600 truncate">Faturamento</p><h3 id="ord-fat" class="card-num-boost font-black text-brand-600 truncate">R$ 0</h3>
-      </div>
-      <div class="bg-emerald-50/90 dark:bg-emerald-900/20 p-3.5 rounded-2xl border border-emerald-200/70 shadow-xs min-w-0 h-24 flex flex-col justify-between">
-        <p class="text-[10px] font-bold uppercase text-emerald-700 truncate">Lucro Líq.</p><h3 id="ord-profit" class="card-num-boost font-black text-emerald-700 truncate">R$ 0</h3>
+      <div class="flex gap-1 shrink-0">
+        <button class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold">✓</button>
+        <button class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-500 flex items-center justify-center font-bold">🗑</button>
       </div>
     </div>
-    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
-      <div class="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50">
-        <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Histórico de Pedidos</h2>
-      </div>
-      <div id="ord-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 num-align"></div>
-    </div>
+  </section>
+
+  <!-- Botão Agenda de Vencimentos -->
+  <div class="flex justify-center pt-1">
+    <button class="fume-menu px-3.5 py-1.5 rounded-full text-[11px] font-bold text-slate-800 dark:text-slate-200 hover:border-brand-500 transition flex items-center gap-1.5">
+      <span class="bg-rose-500 text-white text-[9px] px-1.5 py-0.5 rounded">JUL 17</span> Agenda de Vencimentos
+    </button>
   </div>
 
-  <!-- VIEW: FINANÇAS (INICIAL) -->
-  <div id="view-finance" class="space-y-5 animate-in">
+  <!-- VIEW: FINANÇAS (Fica escondida, o botão do menu flutuante abre ela) -->
+  <div id="view-finance" class="hidden space-y-4">
     <div class="grid grid-cols-2 gap-3">
-      <button type="button" onclick="openFinModal()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold px-3 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">+ Novo Lançamento</button>
-      <button type="button" onclick="alert('Contas a Pagar')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer">Contas a Pagar</button>
+      <button onclick="openFinModal()" class="w-full bg-brand-600 text-white font-bold py-3.5 rounded-xl shadow-md text-xs">+ Novo Lançamento</button>
+      <button class="w-full bg-amber-500 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-md text-xs">Contas a Pagar</button>
     </div>
+    <!-- Contas -->
     <div>
-      <div class="flex justify-between items-center mb-2 px-1"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Minhas Contas</h2></div>
-      <div class="scroll-x num-align" id="accounts-container"></div>
+      <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2 px-1">Minhas Contas</h2>
+      <div class="flex overflow-x-auto gap-3 pb-2 scrollbar-none" id="accounts-container"></div>
     </div>
+    <!-- Cartões -->
     <div>
-      <div class="flex justify-between items-center mb-2 px-1"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cartões de Crédito</h2></div>
-      <div class="scroll-x num-align" id="cards-container"></div>
+      <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2 px-1">Cartões de Crédito</h2>
+      <div class="flex overflow-x-auto gap-3 pb-2 scrollbar-none" id="cards-container"></div>
     </div>
-    <div class="grid grid-cols-2 gap-3 num-align">
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs">
-        <p class="text-[10px] font-bold uppercase text-slate-500 truncate">Patrimônio ℹ️</p>
-        <h3 id="fin-patrimonio" class="card-num-boost font-black text-slate-900 dark:text-white truncate mt-1">R$ 0,00</h3>
+    <!-- Extrato -->
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 overflow-hidden">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-700">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider">Extrato</h2>
       </div>
-      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 shadow-xs">
-        <p class="text-[10px] font-bold uppercase text-amber-600 truncate">A Receber ℹ️</p>
-        <h3 id="fin-pending-lucro" class="card-num-boost font-black text-amber-600 truncate mt-1">R$ 0,00</h3>
-      </div>
-    </div>
-    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
-      <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-white/50 dark:bg-slate-800/50">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">EXTRATO</h2>
-      </div>
-      <div id="fin-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-[500px] overflow-y-auto num-align"></div>
-    </div>
-  </div>
-
-  <!-- VIEW: ADMIN -->
-  <div id="view-admin" class="hidden space-y-5 animate-in">
-    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-lg relative overflow-hidden border border-slate-700">
-      <div class="flex justify-between items-center gap-2 mb-3.5 relative z-10"><h2 class="text-xs sm:text-sm font-bold truncate">Resumo Geral do Negócio</h2></div>
-      <div class="grid grid-cols-2 gap-3 relative z-10 num-align">
-        <div class="min-w-0"><p class="text-slate-400 text-[10px] uppercase font-bold truncate">Lucro Líquido Real</p><p id="adm-total-profit" class="card-num-boost font-black mt-1 text-emerald-400 truncate">R$ 0,00</p></div>
-        <div class="min-w-0"><p class="text-slate-400 text-[10px] uppercase font-bold truncate">Faturamento Total</p><p id="adm-total-fat" class="card-num-boost font-black mt-1 text-white truncate">R$ 0,00</p></div>
-      </div>
+      <div id="fin-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-[400px] overflow-y-auto"></div>
     </div>
   </div>
 
 </main>
 
-<!-- FABs QUE ESTAVAM FLUTUANDO ERRADO -->
-<button type="button" class="qr-pct-fab no-print num-align" onclick="alert('Teto de Gastos')">0%</button>
-<button type="button" class="qr-nav-fab no-print" onclick="alert('Menu rápido')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></button>
+<!-- BOTÕES FLUTUANTES (A ALMA DO APP) -->
+<button type="button" id="qrPctFab" onclick="alert('Teto de Gastos')" class="qr-pct-fab">0%</button>
+<button type="button" onclick="toggleView()" class="qr-nav-fab">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+</button>
 
-<!-- NAVEGAÇÃO INFERIOR -->
-<nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
-  <div class="max-w-5xl mx-auto flex">
-    <button type="button" onclick="switchTab('quick', this)" class="nav-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>
-      <span class="text-[10px] mt-1 font-bold">BUSCA</span>
-    </button>
-    <button type="button" onclick="switchTab('orders', this)" class="nav-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-      <span class="text-[10px] mt-1 font-bold">PEDIDOS</span>
-    </button>
-    <button type="button" onclick="switchTab('finance', this)" class="nav-item active">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-      <span class="text-[10px] mt-1 font-bold">FINANÇAS</span>
-    </button>
-    <button type="button" onclick="switchTab('admin', this)" class="nav-item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-      <span class="text-[10px] mt-1 font-bold">ADMIN</span>
-    </button>
-  </div>
-</nav>
-
-<!-- MODAL FINANCEIRO -->
-<div id="finModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print animate-in">
+<!-- MODAL DE LANÇAMENTO -->
+<div id="finModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
   <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
-    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800 shrink-0">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800">
       <h3 class="font-bold text-slate-900 dark:text-white text-sm">Novo Lançamento</h3>
-      <button type="button" onclick="document.getElementById('finModal').classList.add('hidden')" class="font-bold text-xl">×</button>
+      <button onclick="document.getElementById('finModal').classList.add('hidden')" class="font-bold text-xl">×</button>
     </div>
     <form onsubmit="saveFinTx(event)" class="p-5 space-y-4">
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="btn-income" onclick="setFinType('income')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">+ Receita</button>
-        <button type="button" id="btn-expense" onclick="setFinType('expense')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300">- Despesa</button>
-      </div>
-      <input type="hidden" id="fType" value="expense">
-      <div><label class="lbl">Descrição</label><input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field"></div>
+      <div><label class="text-[10px] font-bold uppercase text-slate-500">Descrição</label><input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field"></div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="lbl">Valor (R$)</label><input type="text" id="fAmount" inputmode="decimal" required placeholder="0,00" class="field font-bold"></div>
-        <div><label class="lbl">Data</label><input type="date" id="fDate" required class="field text-xs"></div>
+        <div><label class="text-[10px] font-bold uppercase text-slate-500">Valor (R$)</label><input type="text" id="fAmount" required placeholder="0,00" class="field font-bold"></div>
+        <div><label class="text-[10px] font-bold uppercase text-slate-500">Data</label><input type="date" id="fDate" required class="field text-xs"></div>
       </div>
-      <div><label class="lbl">Conta</label><select id="fAccount" class="field font-semibold"></select></div>
+      <div><label class="text-[10px] font-bold uppercase text-slate-500">Conta</label><select id="fAccount" class="field font-semibold"></select></div>
       <button type="submit" class="w-full py-3 bg-brand-600 text-white rounded-xl font-bold shadow-md">Salvar</button>
     </form>
   </div>
 </div>
 
 <!-- =========================================================
-     O MOTOR BLINDADO (O CÉREBRO)
+     O MOTOR BLINDADO (ENGENHARIA REVERSA INCLUÍDA)
      ========================================================= -->
 <script>
 (function() {
   'use strict';
 
-  // 1. ESTADO INICIAL
+  // 1. ESTADO INICIAL (O que aparece se não tiver nada salvo)
   const DEFAULT_DB = {
     accounts: [
-      { id:'caixa', name:'Caixa Econômica', opening:13388.90, color:'blue' },
-      { id:'nubank', name:'Nubank', opening:0, color:'purple' },
-      { id:'c6', name:'C6 Bank', opening:0, color:'green' }
+      { id:'caixa', name:'Caixa', opening:13388.90, color:'blue' },
+      { id:'nubank', name:'Nubank', opening:0, color:'purple' }
     ],
-    cards: [
-      { id:'neon', name:'Neon', limit:2137.00, bill:206.01 },
-      { id:'riachuelo', name:'Riachuelo', limit:2020.00, bill:1678.98 }
-    ],
+    cards: [],
     txs: [],
-    orders: [],
-    profile: { name: 'Meu Perfil' }
+    profile: { name: 'Meu Perfil' },
+    teto: { limit: 3000 }
   };
 
   let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+  let isFinanceView = false; // Controla qual tela tá aparecendo
 
-  // 2. UTILITÁRIOS
-  function toAmount(v) {
+  // 2. FUNÇÕES MATEMÁTICAS E DE APOIO
+  const toAmount = (v) => {
     if (typeof v === 'number') return Math.round(v * 100) / 100;
     let s = String(v || '').replace(/[R$\s]/g, '');
     if (!s) return 0;
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-    let num = parseFloat(s);
-    return isNaN(num) ? 0 : Math.round(num * 100) / 100;
-  }
-
-  function money(n) {
-    return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
-
-  function calcBal(accountId) {
+    return Math.round((parseFloat(s) || 0) * 100) / 100;
+  };
+  const money = (n) => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  
+  const calcBal = (accountId) => {
     const acc = db.accounts.find(a => a.id === accountId);
     if (!acc) return 0;
     let bal = acc.opening || 0;
@@ -268,7 +191,7 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
       }
     });
     return Math.round(bal * 100) / 100;
-  }
+  };
 
   // 3. PERSISTÊNCIA
   function saveDB() {
@@ -280,15 +203,15 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
     try {
       const saved = localStorage.getItem('motor_v4_final');
       if (saved) db = JSON.parse(saved);
-    } catch (e) { console.warn('Iniciando limpo.'); }
+    } catch (e) { console.warn('Erro ao carregar banco'); }
   }
 
-  // 4. IMPORTAR/EXPORTAR (A MÁGICA ACONTECE AQUI)
+  // 4. ENGENHARIA REVERSA (IMPORTA O BACKUP ANTIGO)
   window.exportJSON = function() {
     const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
     const a = document.createElement('a');
     a.href = data;
-    a.download = "backup_gestao_" + new Date().toISOString().split('T')[0] + ".json";
+    a.download = "backup_" + new Date().toISOString().split('T')[0] + ".json";
     a.click();
   };
 
@@ -300,19 +223,19 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
       try {
         const parsed = JSON.parse(ev.target.result);
         
-        // Se for o backup novo (gerado por este app)
+        // Se for backup novo
         if (parsed.accounts && parsed.txs) {
           db = parsed;
-          saveDB();
-          alert('Backup restaurado com sucesso!');
         } 
-        // Se for o backup ANTIGO (que você mandou no arquivo JSON)
+        // SE FOR O BACKUP ANTIGO (ENGENHARIA REVERSA AQUI)
         else if (parsed.version === "2.0" || parsed.teto) {
+          // 1. Pega os cartões
           if (parsed.cardsConfig) {
             db.cards = parsed.cardsConfig.map(c => ({
               id: c.id, name: c.name, limit: c.limit, bill: c.currentBill || 0
             }));
           }
+          // 2. Pega as despesas (que estavam escondidas no teto.cycleExpenses)
           if (parsed.teto && parsed.teto.cycleExpenses) {
             db.txs = parsed.teto.cycleExpenses.map(tx => ({
               id: tx.id || Date.now().toString(), 
@@ -321,21 +244,23 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
               amount: tx.amount, 
               date: tx.date, 
               accountId: tx.cardId ? tx.cardId : 'caixa',
-              cat: tx.cat || 'Importados'
+              cat: tx.cat || 'Gastos'
             }));
           }
+          // 3. Pega o perfil
           if (parsed.profile && parsed.profile.name) { 
             db.profile = parsed.profile; 
           }
-          
-          saveDB();
-          
-          // A CORREÇÃO DO ERRO: Força o recarregamento da tela
-          alert(`Backup Antigo Importado!\n- ${db.txs.length} lançamentos\n- ${db.cards.length} cartões\n\nA tela vai atualizar agora.`);
-          setTimeout(() => location.reload(), 500); 
-
+          // 4. Pega o limite do teto
+          if (parsed.teto && parsed.teto.limit) {
+            db.teto = { limit: parsed.teto.limit };
+          }
         } 
-        else { alert('Arquivo JSON não reconhecido.'); }
+        
+        saveDB();
+        alert('Backup Importado com Sucesso!');
+        location.reload(); // Recarrega para atualizar os gráficos e botões
+
       } catch (err) { 
         alert('Erro ao ler o arquivo.'); 
       }
@@ -343,93 +268,100 @@ body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparen
     reader.readAsText(file);
   };
 
-  // 5. NAVEGAÇÃO E TEMAS
-  window.switchTab = function(tab, btn) {
-    document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
-    document.getElementById('view-' + tab).classList.remove('hidden');
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    
-    const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
-    document.getElementById('header-title').textContent = titles[tab];
-  };
-
+  // 5. INTERFACE (MENUS E TELAS)
   window.toggleMenu = function(e) {
     if(e) e.stopPropagation();
     document.getElementById('menu').classList.toggle('hidden');
   };
-
-  window.toggleDarkMode = function() {
-    document.documentElement.classList.toggle('dark');
-    document.getElementById('menu').classList.add('hidden');
-  };
-
   document.addEventListener('click', e => {
     if(!e.target.closest('#menu') && !e.target.closest('button[onclick*="toggleMenu"]')) {
       document.getElementById('menu').classList.add('hidden');
     }
   });
+  window.toggleDarkMode = function() {
+    document.documentElement.classList.toggle('dark');
+    document.getElementById('menu').classList.add('hidden');
+  };
 
-  // 6. RENDERIZAÇÃO DA UI
+  // O BOTÃO FLUTUANTE QUE ABRE A TELA DE FINANÇAS
+  window.toggleView = function() {
+    isFinanceView = !isFinanceView;
+    const searchView = document.getElementById('qrSearchCard') ? document.querySelector('.max-w-\\[360px\\]') : null;
+    // Pega todos os elementos da capa (busca e agenda)
+    const homeElements = document.querySelectorAll('main > .qr-card, main > .flex.justify-center');
+    
+    if (isFinanceView) {
+      homeElements.forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-finance').classList.remove('hidden');
+      document.getElementById('header-title').textContent = 'Painel Financeiro';
+      document.getElementById('header-subtitle').textContent = 'Contas · Cartões · Extrato';
+    } else {
+      homeElements.forEach(el => el.classList.remove('hidden'));
+      document.getElementById('view-finance').classList.add('hidden');
+      document.getElementById('header-title').textContent = 'Busca Rápida';
+      document.getElementById('header-subtitle').textContent = 'Busca · Operação · Cliente · Cartão';
+    }
+  };
+
+  // 6. RENDERIZAÇÃO DOS DADOS NA TELA
   function renderAll() {
-    document.getElementById('menu-user-name').textContent = db.profile.name;
+    document.getElementById('menu-user-name').textContent = db.profile ? db.profile.name : 'Meu Perfil';
 
-    // Contas
+    // Contas (Cards azul/roxo)
     document.getElementById('accounts-container').innerHTML = db.accounts.map(a => `
-      <div class="fin-card-uniform bg-gradient-to-br ${a.color === 'blue' ? 'from-blue-600 to-blue-400' : a.color === 'purple' ? 'from-purple-600 to-purple-400' : 'from-emerald-600 to-emerald-400'} rounded-2xl p-4 text-white shadow-md">
-        <div><p class="text-xs font-semibold opacity-80">${a.name}</p><h3 class="text-lg font-black mt-2">${money(calcBal(a.id))}</h3></div>
+      <div class="min-w-[200px] h-[100px] bg-gradient-to-br ${a.color === 'blue' ? 'from-blue-600 to-blue-400' : 'from-purple-600 to-purple-400'} rounded-2xl p-4 text-white shadow-md flex flex-col justify-between">
+        <p class="text-xs font-semibold opacity-80">${a.name}</p>
+        <h3 class="text-lg font-black">${money(calcBal(a.id))}</h3>
       </div>
     `).join('');
 
-    // Cartões
+    // Cartões (Cards escuros)
     document.getElementById('cards-container').innerHTML = db.cards.map(c => `
-      <div class="fin-card-uniform bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl p-4 text-white shadow-md">
-        <div class="flex justify-between items-center"><p class="text-xs font-bold">${c.name}</p></div>
+      <div class="min-w-[200px] h-[100px] bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl p-4 text-white shadow-md flex flex-col justify-between">
+        <p class="text-xs font-bold">${c.name}</p>
         <div><p class="text-[10px] opacity-60">Fatura</p><h3 class="text-base font-black">${money(c.bill)}</h3></div>
       </div>
-    `).join('');
+    `).join('') || '<p class="text-xs text-slate-500">Nenhum cartão.</p>';
 
     // Extrato
     const txsHTML = db.txs.map(t => `
-      <div class="p-3 flex justify-between items-center border-b border-slate-100 dark:border-slate-700/50">
-        <div><p class="text-xs font-bold text-slate-800 dark:text-white">${t.desc}</p><p class="text-[10px] text-slate-500">${t.date} · ${t.accountId}</p></div>
-        <span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'} ${money(t.amount)}</span>
+      <div class="p-3 flex justify-between items-center">
+        <div><p class="text-xs font-bold">${t.desc}</p><p class="text-[10px] text-slate-500">${t.date} · ${t.accountId}</p></div>
+        <span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">- ${money(t.amount)}</span>
       </div>
     `).join('');
     document.getElementById('fin-list').innerHTML = txsHTML || '<p class="p-4 text-xs text-center text-slate-500">Sem lançamentos</p>';
 
-    // Resumos
-    document.getElementById('ord-count').textContent = db.orders.length;
-    const totalContas = db.accounts.reduce((s,a) => s + calcBal(a.id), 0);
-    document.getElementById('fin-patrimonio').textContent = money(totalContas);
-    document.getElementById('adm-total-profit').textContent = money(0); // Calcularemos depois
+    // Atualiza o Botão Flutuante de Porcentagem do Teto
+    const tetoLimit = db.teto ? db.teto.limit : 3000;
+    const totalGastos = db.txs.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+    let pct = Math.round((totalGastos / tetoLimit) * 100);
+    if (pct > 100) pct = 100;
+    document.getElementById('qrPctFab').textContent = pct + '%';
 
-    // Selects
+    // Preenche o Select do Modal
     document.getElementById('fAccount').innerHTML = db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   }
 
-  // 7. AÇÕES
+  // 7. AÇÕES DO MODAL
   window.openFinModal = function() { 
     document.getElementById('finModal').classList.remove('hidden'); 
     document.getElementById('fDate').value = new Date().toISOString().split('T')[0]; 
   };
 
-  window.setFinType = function(t) {
-    document.getElementById('fType').value = t;
-    document.getElementById('btn-income').className = t === 'income' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/15 text-emerald-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
-    document.getElementById('btn-expense').className = t === 'expense' ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700' : 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600';
-  };
-
   window.saveFinTx = function(e) {
     e.preventDefault();
     db.txs.unshift({
-      id: Date.now(), type: document.getElementById('fType').value,
-      desc: document.getElementById('fDesc').value, amount: toAmount(document.getElementById('fAmount').value),
-      date: document.getElementById('fDate').value, accountId: document.getElementById('fAccount').value
+      id: Date.now(), type: 'expense',
+      desc: document.getElementById('fDesc').value, 
+      amount: toAmount(document.getElementById('fAmount').value),
+      date: document.getElementById('fDate').value, 
+      accountId: document.getElementById('fAccount').value
     });
     saveDB();
     document.getElementById('finModal').classList.add('hidden');
-    document.getElementById('fAmount').value = ''; document.getElementById('fDesc').value = '';
+    document.getElementById('fAmount').value = ''; 
+    document.getElementById('fDesc').value = '';
   };
 
   // 8. START
