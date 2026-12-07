@@ -314,36 +314,6 @@ body.no-bottom-nav { padding-bottom: 112px !important; }
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
-<script>
-(function(){
-  if(window.__TRAVA) return; window.__TRAVA = 1;
-  var _s = window.saveAll;
-  if(typeof _s !== 'function') return;
-  window.saveAll = function(){
-    if(!window.__carregou) return;
-    return _s.apply(this, arguments);
-  };
-  window.addEventListener('DOMContentLoaded', function(){
-    setTimeout(function(){ window.__carregou = true; }, 50);
-  });
-})();
-</script>
-<script>
-(function(){
-'use strict';
-if(window.__AP1) return; window.__AP1=1;
-function esconder(){
-  var l=document.getElementById('adm-fin-list');
-  if(l){ for(var i=0;i<l.children.length;i++){ if((l.children[i].textContent||'').indexOf('Conta Negócio')>=0) l.children[i].style.display='none'; } }
-  var b=document.getElementById('w7-negocio'); if(b) b.style.display='none';
-  var pl=document.getElementById('pending-list');
-  if(pl){ for(var j=0;j<pl.children.length;j++){ var c=pl.children[j];
-    if(/INVESTIMENTOS/i.test(c.textContent||'') || c.id==='w11-inv') c.style.display='none'; } }
-}
-try{ new MutationObserver(esconder).observe(document.body,{childList:true,subtree:true}); }catch(e){}
-setTimeout(esconder,300); setInterval(esconder,3000);
-})();
-</script>
 
 <!-- Toast de notificação -->
 <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md no-print animate-in">
@@ -5908,105 +5878,216 @@ html,body{overscroll-behavior-y:contain}
   }
   ligar();
 })();
-</script><!-- ===== COMPLEMENTAR 1 · leis 17 e 19: frete é só o pago ===== -->
-<script>
-(function(){
-'use strict';
-if(window.__C1) return; window.__C1=1;
-function frPago(o){
-  if(o && Array.isArray(o.freightPayments) && o.freightPayments.length)
-    return o.freightPayments.reduce(function(s,p){ return s+(Number(p&&p.amount)||0); },0);
-  return Number(o && o.freightPaid)||0;
-}
-window.calcValores=function(o){
-  var inv=(Number(o.valorUSD)||0)*(Number(o.cotacao)||0);
-  var mv=inv*((Number(o.margem)||0)/100);
-  var custoM=o.pagoMerc?inv:0;
-  var custoF=frPago(o);
-  var fat=mv+custoM;
-  return {inv:inv,margemVal:mv,lucroLiq:fat-custoM-custoF,faturamento:fat,
-          meuCustoMerc:custoM,meuCustoFrete:custoF,fretePrevisto:Number(o.frete)||0};
-};
-})();
 </script>
-
-<!-- ===== COMPLEMENTAR 2 · leis 21 e 26: teto é consumo real ===== -->
+<!-- ===== TAXONOMIA ENXUTA · 30 → 18, bloco único ===== -->
 <script>
 (function(){
 'use strict';
-if(window.__C2) return; window.__C2=1;
-var _teto=window.getTetoConsumedAmount;
-if(typeof _teto!=='function') return;
-function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
-var _ite=window.isTetoExpense;
-if(typeof _ite==='function' && !_ite.__c2){
-  window.isTetoExpense=function(c){
-    var x=nk(c);
-    if(x==='fatura' || x==='a classificar') return false;
-    return _ite(c);
+if(window.__TAX) return; window.__TAX=1;
+
+/* 1. as listas oficiais (18) */
+window.CATS_RECEITA = ['Vendas','Serviços','Outras Receitas'];
+window.CATS_NEGOCIO = ['Fornecedores','Logística','Operação','Impostos','Marketing','Pró-labore'];
+window.CATS_PESSOAL = ['Gastos do dia','Mercado','Despesas Fixas','Transporte','Lazer'];
+window.CATS_NEUTRAS = ['Transferência','Ajuste','Aporte','Resgate'];
+
+/* 2. o seletor: acrescenta apenas o grupo Internas */
+var _at = window.atualizarCategorias;
+if(typeof _at === 'function' && !_at.__tax){
+  window.atualizarCategorias = function(){
+    try{ _at.apply(this, arguments); }catch(e){}
+    try{
+      var s = document.getElementById('fCat');
+      if(!s) return;
+      if((document.getElementById('fType')||{}).value === 'income') return;
+      for(var i=0;i<s.children.length;i++){ if(s.children[i].label === 'Internas') return; }
+      var og = document.createElement('optgroup');
+      og.label = 'Internas';
+      window.CATS_NEUTRAS.forEach(function(c){
+        var o = document.createElement('option');
+        o.value = c; o.textContent = c;
+        og.appendChild(o);
+      });
+      s.appendChild(og);
+    }catch(e){}
   };
-  window.isTetoExpense.__c2=1;
+  window.atualizarCategorias.__tax = 1;
 }
-window.getTetoConsumedAmount=function(obj, mes){
-  try{
-    var t=obj||getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
-    var hoje=todayISO();
-    var copia={ limit:t.limit, cycleExpenses:(t.cycleExpenses||[]).filter(function(e){
-      if(!e) return false;
-      if(String(e.date||'')>hoje) return false;
-      if(typeof window.isTetoExpense==='function' && !window.isTetoExpense(e.cat)) return false;
-      return true;
-    })};
-    return _teto(copia, mes);
-  }catch(err){ return _teto.apply(this, arguments); }
-};
-})();
-</script>
 
-<!-- ===== COMPLEMENTAR 3 · leis 22 e 23: fatura não é consumo; da empresa é retirada ===== -->
+try{ atualizarCategorias(); }catch(e){}
+})();
+</script><!-- ===== MIGRAÇÃO · nomes velhos → 18 categorias da lei (roda uma vez) ===== -->
 <script>
 (function(){
 'use strict';
-if(window.__C3) return; window.__C3=1;
-var _cpc=window.confirmPayCard;
-if(typeof _cpc!=='function') return;
-window.confirmPayCard=function(e){
-  var antes=txs.length;
-  var r=_cpc.apply(this,arguments);
+var K='tax_mig1';
+if(localStorage.getItem(K)==='1') return;
+
+var MAPA={
+ 'gasto':'Gastos do dia', 'aluguel':'Despesas Fixas', 'casa':'Despesas Fixas',
+ 'saude':'Despesas Fixas', 'educacao':'Despesas Fixas', 'assinaturas':'Despesas Fixas',
+ 'cartao de credito':'Gastos do dia', 'vestuario':'Gastos do dia', 'outros':'Gastos do dia',
+ 'despesas operacionais':'Operação', 'software/ferramentas':'Operação',
+ 'folha de pagamento':'Operação', 'equipamentos':'Fornecedores',
+ 'receitas operacionais':'Vendas', 'receitas avulsas':'Outras Receitas',
+ 'prolabore':'Pró-labore', 'pro labore':'Pró-labore'
+};
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+
+function migrar(){
+  var n=0;
   try{
-    if(txs.length>antes){
-      var t=txs[0];
-      if(t && /fatura\s*ca/i.test(String(t.desc||''))){
-        t.cat = (String(t.accountId)==='caixa') ? 'Pró-labore' : 'Fatura';
-        saveAll();
-        try{renderFinance();}catch(e){}
-      }
+    (txs||[]).forEach(function(t){
+      if(!t) return;
+      var novo=MAPA[nk(t.cat)];
+      if(novo && novo!==t.cat){ t.cat=novo; n++; }
+    });
+    var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
+    (tt.cycleExpenses||[]).forEach(function(e){
+      if(!e) return;
+      var novo=MAPA[nk(e.cat)];
+      if(novo && novo!==e.cat){ e.cat=novo; n++; }
+    });
+    if(n>0){
+      setLocal(STORAGE.teto,tt);
+      saveAll();
+      try{renderFinance();}catch(e){}
+      try{showAppToast(n+' lançamentos renomeados');}catch(e){}
+      localStorage.setItem(K,'1');
+    }else{
+      localStorage.setItem(K,'1');
     }
   }catch(err){}
-  return r;
-};
+}
+setTimeout(migrar,2500);
+window.addEventListener('load',function(){ setTimeout(migrar,1500); });
 })();
-</script>
-
-<!-- ===== COMPLEMENTAR 4 · lei 29: um fato, um lançamento ===== -->
+</script><!-- ===== CONTA NEGÓCIO FORA · e os dois lançamentos no lugar certo ===== -->
 <script>
 (function(){
 'use strict';
-if(window.__C4) return; window.__C4=1;
-var _save=window.saveAll;
-if(typeof _save!=='function') return;
-window.saveAll=function(){
+if(window.__CN1) return; window.__CN1=1;
+
+/* 1. o cartão "Conta Negócio" some de qualquer tela */
+function esconder(){
   try{
-    var vistos={}, n=0;
-    for(var i=txs.length-1;i>=0;i--){
-      var t=txs[i]; if(!t||!t.refId) continue;
-      var k=[t.refId,String(t.date||''),Number(t.amount||0).toFixed(2),String(t.type||''),String(t.accountId||'')].join('|');
-      if(vistos[k]){ txs.splice(i,1); n++; } else vistos[k]=1;
+    var l=document.getElementById('adm-fin-list');
+    if(l){
+      for(var i=0;i<l.children.length;i++){
+        var el=l.children[i];
+        if((el.textContent||'').indexOf('Conta Negócio')>=0) el.style.display='none';
+      }
     }
-    if(n>0) try{console.log('[C4] duplicados removidos:',n);}catch(e){}
+    var b=document.getElementById('w7-negocio'); if(b) b.style.display='none';
   }catch(e){}
-  return _save.apply(this,arguments);
-};
+}
+setInterval(esconder,1500);
+
+/* 2. acabou a troca automática de conta */
+function matarTroca(){
+  try{ var c=document.getElementById('fCat'); if(c) c.onchange=null; }catch(e){}
+}
+setTimeout(matarTroca,800);
+setTimeout(matarTroca,2500);
+
+/* 3. a conta fantasma sai; o que estava nela volta para a Caixa */
+var movidos=0;
+try{
+  (txs||[]).forEach(function(t){
+    if(!t) return;
+    if(String(t.accountId)==='negocio'){
+      t.accountId='caixa';
+      if(t.type==='transfer_out') t.fromAccountId='caixa';
+      movidos++;
+    }
+  });
+  for(var i=ACCOUNTS.length-1;i>=0;i--){
+    if(ACCOUNTS[i] && ACCOUNTS[i].id==='negocio') ACCOUNTS.splice(i,1);
+  }
+}catch(e){}
+
+/* 4. o 500 é adiantamento salarial, não despesa operacional */
+var marcados=0;
+try{
+  (txs||[]).forEach(function(t){
+    if(!t || t.type!=='expense') return;
+    if(Math.abs((Number(t.amount)||0)-500)>0.005) return;
+    var c=String(t.cat||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    if(/operac|despesas/.test(c)){ t.cat='Pró-labore'; marcados++; }
+  });
+}catch(e){}
+
+try{ saveAll(); }catch(e){}
+try{ renderFinance(); }catch(e){}
+try{ renderAdminFinance(); }catch(e){}
+setTimeout(esconder,600);
+try{
+  showAppToast('Conta Negócio removida'
+    +(movidos?' · '+movidos+' lançamento(s) para a Caixa':'')
+    +(marcados?' · '+marcados+' de R$ 500 como Pró-labore':''));
+}catch(e){}
+})();
+</script>
+<!-- ===== EXTRATO RECOLHIDO · vitrine de 5, abre ao tocar, vale para toda conta ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__EX1) return; window.__EX1=1;
+
+function montar(){
+  var tot=document.getElementById('accountStatementTotals');
+  var tIn = (tot && tot.children[0]) ? tot.children[0].textContent.replace('Entradas:','').trim() : '';
+  var tOut= (tot && tot.children[1]) ? tot.children[1].textContent.replace('Saídas:','').trim() : '';
+
+  [
+    { id:'accountStatementInList',  nome:'ENTRADAS', total:tIn,  cor:'#34d399' },
+    { id:'accountStatementOutList', nome:'SAÍDAS',   total:tOut, cor:'#fb7185' }
+  ].forEach(function(cfg){
+    var list=document.getElementById(cfg.id);
+    if(!list || !list.parentNode) return;
+
+    /* vitrine: só os 5 mais recentes (a lista já vem do mais novo para o mais antigo) */
+    var kids=[].slice.call(list.children);
+    for(var i=5;i<kids.length;i++){ try{ kids[i].remove(); }catch(e){} }
+
+    var cab=document.getElementById(cfg.id+'__cab');
+    if(!cab){
+      cab=document.createElement('button');
+      cab.type='button';
+      cab.id=cfg.id+'__cab';
+      cab.style.cssText='width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;'+
+        'background:none;border:0;padding:4px 0;cursor:pointer;text-align:left';
+      cab.innerHTML='<span style="font-size:10px;font-weight:800;letter-spacing:.06em;color:'+cfg.cor+'">'+cfg.nome+'</span>'+
+        '<span style="font-size:11px;font-weight:800;color:'+cfg.cor+'"><span class="b7t"></span> &nbsp;<em style="font-style:normal">▸</em></span>';
+      list.parentNode.insertBefore(cab,list);
+      var tit=list.parentNode.querySelector('p');
+      if(tit) tit.style.display='none';
+      cab.onclick=function(){
+        var aberto = list.style.display !== 'none';
+        list.style.display = aberto ? 'none' : 'block';
+        var seta=cab.querySelector('em');
+        if(seta) seta.textContent = aberto ? '▸' : '▾';
+      };
+    }
+
+    var alvo=cab.querySelector('.b7t');
+    if(alvo) alvo.textContent = cfg.total || '';
+
+    /* toda vez que o extrato abre, começa recolhido */
+    list.style.display='none';
+    var seta2=cab.querySelector('em'); if(seta2) seta2.textContent='▸';
+  });
+}
+
+var _open=window.openAccountStatementModal;
+if(typeof _open==='function' && !_open.__ex1){
+  window.openAccountStatementModal=function(){
+    var r=_open.apply(this,arguments);
+    try{ montar(); }catch(e){}
+    return r;
+  };
+  window.openAccountStatementModal.__ex1=1;
+}
 })();
 </script>
 <!-- ===== RELATÓRIO · janela de 20, o resto oculto (não some) ===== -->
@@ -6203,216 +6284,3 @@ window.setTimeout=function(fn,ms){
 try{console.log('[BOL] sensibilidade corrigida');}catch(e){}
 })();
 </script>
-</script>
-<!-- ===== CONTA DO PEDIDO · uma caixa só, travada na Caixa Econômica ===== -->
-<script>
-(function(){
-'use strict';
-if(window.__CONTA1) return; window.__CONTA1=1;
-
-var CAMPOS=['oAccOutMerc','oAccOutFrete','oAccIn','ordFretePayAcc'];
-
-function aplicar(v){
-  for(var i=0;i<CAMPOS.length;i++){
-    var el=document.getElementById(CAMPOS[i]);
-    if(el && el.querySelector('option[value="'+v+'"]')) el.value=v;
-  }
-}
-
-function garantir(){
-  var m=document.getElementById('modal');
-  if(!m || m.classList.contains('hidden')) return;
-  var form=m.querySelector('form'); if(!form) return;
-
-  if(document.getElementById('pedidoContaUnica')){ return; }
-
-  /* esconde as caixinhas de conta (ficam no DOM, escondidas) */
-  for(var i=0;i<CAMPOS.length;i++){
-    var el=document.getElementById(CAMPOS[i]);
-    if(el){ var w=el.closest('div'); if(w) w.style.display='none'; }
-  }
-
-  var row=document.createElement('div');
-  row.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(16,185,129,.10);'+
-    'border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px 12px';
-  row.innerHTML=
-    '<div style="flex:1;min-width:0">'+
-      '<p style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#10b981;margin-bottom:4px">Conta do pedido</p>'+
-      '<select id="pedidoContaUnica" class="field"></select>'+
-    '</div>'+
-    '<button type="button" id="pedidoContaLock" style="background:none;border:0;font-size:18px;cursor:pointer" title="Destravar">🔒</button>';
-  form.insertBefore(row, form.firstChild);
-
-  var sel=document.getElementById('pedidoContaUnica');
-  sel.innerHTML=(ACCOUNTS||[]).map(function(a){
-    return '<option value="'+a.id+'">'+a.name+'</option>';
-  }).join('');
-  sel.value='caixa';
-  sel.disabled=true;
-  sel.style.opacity='.85';
-
-  sel.onchange=function(){ aplicar(sel.value); };
-  document.getElementById('pedidoContaLock').onclick=function(){
-    sel.disabled=!sel.disabled;
-    sel.style.opacity=sel.disabled?'.85':'1';
-    this.textContent=sel.disabled?'🔒':'🔓';
-  };
-
-  aplicar('caixa');
-}
-
-/* garante antes de salvar */
-var _so=window.saveOrder;
-if(typeof _so==='function' && !_so.__conta1){
-  window.saveOrder=function(e){
-    try{
-      var sel=document.getElementById('pedidoContaUnica');
-      if(sel) aplicar(sel.value);
-    }catch(_){}
-    return _so.apply(this,arguments);
-  };
-  window.saveOrder.__conta1=1;
-}
-
-/* A Receber · Finalizar Pedidos: recebe na Caixa também */
-function receberCaixa(){
-  var m=document.getElementById('pendingLucrosModal');
-  if(!m || m.classList.contains('hidden')) return;
-  var s=m.querySelector('select');
-  if(!s) return;
-  if(s.querySelector('option[value="caixa"]')){
-    s.value='caixa';
-    var w=s.closest('div'); if(w) w.style.display='none';
-  }
-}
-
-setInterval(function(){
-  try{ garantir(); }catch(e){}
-  try{ receberCaixa(); }catch(e){}
-},700);
-})();
-</script><!-- ===== EXTRATO RECOLHIDO · vitrine de 5, abre ao tocar, vale para toda conta ===== -->
-<script>
-(function(){
-'use strict';
-if(window.__EX1) return; window.__EX1=1;
-
-function montar(){
-  var tot=document.getElementById('accountStatementTotals');
-  var tIn = (tot && tot.children[0]) ? tot.children[0].textContent.replace('Entradas:','').trim() : '';
-  var tOut= (tot && tot.children[1]) ? tot.children[1].textContent.replace('Saídas:','').trim() : '';
-
-  [
-    { id:'accountStatementInList',  nome:'ENTRADAS', total:tIn,  cor:'#34d399' },
-    { id:'accountStatementOutList', nome:'SAÍDAS',   total:tOut, cor:'#fb7185' }
-  ].forEach(function(cfg){
-    var list=document.getElementById(cfg.id);
-    if(!list || !list.parentNode) return;
-
-    /* vitrine: só os 5 mais recentes (a lista já vem do mais novo para o mais antigo) */
-    var kids=[].slice.call(list.children);
-    for(var i=5;i<kids.length;i++){ try{ kids[i].remove(); }catch(e){} }
-
-    var cab=document.getElementById(cfg.id+'__cab');
-    if(!cab){
-      cab=document.createElement('button');
-      cab.type='button';
-      cab.id=cfg.id+'__cab';
-      cab.style.cssText='width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;'+
-        'background:none;border:0;padding:4px 0;cursor:pointer;text-align:left';
-      cab.innerHTML='<span style="font-size:10px;font-weight:800;letter-spacing:.06em;color:'+cfg.cor+'">'+cfg.nome+'</span>'+
-        '<span style="font-size:11px;font-weight:800;color:'+cfg.cor+'"><span class="b7t"></span> &nbsp;<em style="font-style:normal">▸</em></span>';
-      list.parentNode.insertBefore(cab,list);
-      var tit=list.parentNode.querySelector('p');
-      if(tit) tit.style.display='none';
-      cab.onclick=function(){
-        var aberto = list.style.display !== 'none';
-        list.style.display = aberto ? 'none' : 'block';
-        var seta=cab.querySelector('em');
-        if(seta) seta.textContent = aberto ? '▸' : '▾';
-      };
-    }
-
-    var alvo=cab.querySelector('.b7t');
-    if(alvo) alvo.textContent = cfg.total || '';
-
-    /* toda vez que o extrato abre, começa recolhido */
-    list.style.display='none';
-    var seta2=cab.querySelector('em'); if(seta2) seta2.textContent='▸';
-  });
-}
-
-var _open=window.openAccountStatementModal;
-if(typeof _open==='function' && !_open.__ex1){
-  window.openAccountStatementModal=function(){
-    var r=_open.apply(this,arguments);
-    try{ montar(); }catch(e){}
-    return r;
-  };
-  window.openAccountStatementModal.__ex1=1;
-}
-})();
-</script>
-<!-- ===== MIGRAÇÃO · nomes velhos → 18 categorias da lei (roda uma vez) ===== -->
-<script>
-(function(){
-'use strict';
-var K='tax_mig1';
-if(localStorage.getItem(K)==='1') return;
-
-var MAPA={
- 'gasto':'Gastos do dia', 'aluguel':'Despesas Fixas', 'casa':'Despesas Fixas',
- 'saude':'Despesas Fixas', 'educacao':'Despesas Fixas', 'assinaturas':'Despesas Fixas',
- 'cartao de credito':'Gastos do dia', 'vestuario':'Gastos do dia', 'outros':'Gastos do dia',
- 'despesas operacionais':'Operação', 'software/ferramentas':'Operação',
- 'folha de pagamento':'Operação', 'equipamentos':'Fornecedores',
- 'receitas operacionais':'Vendas', 'receitas avulsas':'Outras Receitas',
- 'prolabore':'Pró-labore', 'pro labore':'Pró-labore'
-};
-function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
-
-function migrar(){
-  var n=0;
-  try{
-    (txs||[]).forEach(function(t){
-      if(!t) return;
-      var novo=MAPA[nk(t.cat)];
-      if(novo && novo!==t.cat){ t.cat=novo; n++; }
-    });
-    var tt=getLocal(STORAGE.teto,{limit:3000,cycleExpenses:[]});
-    (tt.cycleExpenses||[]).forEach(function(e){
-      if(!e) return;
-      var novo=MAPA[nk(e.cat)];
-      if(novo && novo!==e.cat){ e.cat=novo; n++; }
-    });
-    if(n>0){
-      setLocal(STORAGE.teto,tt);
-      saveAll();
-      try{renderFinance();}catch(e){}
-      try{showAppToast(n+' lançamentos renomeados');}catch(e){}
-      localStorage.setItem(K,'1');
-    }else{
-      localStorage.setItem(K,'1');
-    }
-  }catch(err){}
-}
-setTimeout(migrar,2500);
-window.addEventListener('load',function(){ setTimeout(migrar,1500); });
-})();
-</script>
-<!-- ===== MODO CRU · sem animação, sem brilho, sem sombra ===== -->
-<style>
-*, *::before, *::after {
-  animation: none !important;
-  transition: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
-.backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-xs {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-</style>
-
-
-
