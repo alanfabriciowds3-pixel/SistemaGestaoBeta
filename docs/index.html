@@ -6472,4 +6472,86 @@ setInterval(function(){
 },700);
 })();
 </script>
+<!-- ===== FECHAMENTO · retirada separada, operação certa, texto sem estourar, Conta Negócio fora ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__FECH1) return; window.__FECH1=1;
+function nk(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function M(v){try{return money(Number(v)||0);}catch(e){return 'R$ '+(Number(v)||0).toFixed(2);}}
+
+/* 1. o 500 é adiantamento salarial */
+try{
+  var n=0;
+  (txs||[]).forEach(function(t){
+    if(!t||t.type!=='expense') return;
+    if(Math.abs((Number(t.amount)||0)-500)>0.005) return;
+    var d=nk(t.desc), c=nk(t.cat);
+    if(/caixa enviado|adiantamento|salario/.test(d) && /despesa|operac/.test(c)){ t.cat='Pró-labore'; n++; }
+  });
+  if(n){ saveAll(); }
+}catch(e){}
+
+/* 2. layout: texto corta, número não estoura */
+var css=document.createElement('style');
+css.textContent=
+ '#chartsModal span.truncate{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '#chartsModal div.flex.justify-between>span:last-child{white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}'+
+ '#chartsModal [id="resumoNeg"] span{line-height:1.3}';
+document.head.appendChild(css);
+
+/* 3. esconde o cartão Conta Negócio dentro do fechamento */
+function foraNegocio(){
+  var box=document.querySelector('#chartsModal .overflow-y-auto, #fechNovoBody');
+  if(!box) return;
+  var kids=box.querySelectorAll('div');
+  for(var i=0;i<kids.length;i++){
+    var el=kids[i];
+    if((el.textContent||'').indexOf('CONTA NEGÓCIO')>=0 || (el.textContent||'').indexOf('Conta Negócio')>=0){
+      if(el.children.length && el.children.length<6) el.style.display='none';
+    }
+  }
+}
+
+/* 4. resultado: operação × retirada */
+function meuResumo(){
+  var sel=document.getElementById('chartMonthSelector');
+  var m=(sel&&sel.value)||todayISO().slice(0,7);
+  var mo=(orders||[]).filter(function(o){return (o.saida||'').startsWith(m);});
+  var bruto=0,frete=0,lucroPed=0;
+  mo.forEach(function(o){var v=calcValores(o);bruto+=Number(v.faturamento)||0;frete+=Number(v.meuCustoFrete)||0;lucroPed+=Number(v.lucroLiq)||0;});
+
+  var OP=/^(operacao|operacional|despesas operacionais|fornecedor|logistica|imposto|marketing|folha|software|equipamento|servico)/;
+  var RET=/^(pro-labore|prolabore|salario|adiantamento)/;
+  var op=0,ret=0;
+  (txs||[]).filter(function(t){return (t.date||'').startsWith(m)&&t.status==='paid'&&t.type==='expense';}).forEach(function(t){
+    var c=nk(t.cat), a=Number(t.amount)||0;
+    if(/frete|mercadoria/.test(c)) return;
+    if(RET.test(c)){ ret+=a; return; }
+    if(OP.test(c)){ op+=a; return; }
+  });
+  var lucro=lucroPed-op-ret;
+  var pct=bruto>0?(lucro/bruto*100):0;
+  var L=function(l,v,c){return '<div class="flex justify-between items-baseline py-1.5"><span class="text-[10px] font-extrabold uppercase tracking-wide '+(c||'text-slate-500')+'">'+l+'</span><span class="font-black text-sm '+(c||'')+'" style="white-space:nowrap">'+M(v)+'</span></div>';};
+  return '<div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 p-4 num-align">'+
+    '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Resultado do negócio</p>'+
+    L('Receita bruta',bruto,'text-indigo-600 dark:text-indigo-400')+
+    L('(−) Frete adiado',frete,'text-rose-500')+
+    L('(=) Receita líquida',lucroPed,'text-sky-600 dark:text-sky-400')+
+    L('(−) Despesas operacionais',op,'text-amber-600 dark:text-amber-400')+
+    L('(−) Retirada do dono',ret,'text-pink-400')+
+    '<div class="border-t border-slate-200 dark:border-slate-700 mt-2 pt-2 flex justify-between items-baseline"><span class="text-[10px] font-extrabold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">(=) Lucro líquido</span><span class="text-xl font-black text-emerald-600 dark:text-emerald-400" style="white-space:nowrap">'+M(lucro)+'</span></div>'+
+    '<p class="text-[10px] text-slate-500 mt-1">Margem líquida '+pct.toFixed(1)+'%</p></div>';
+}
+
+function aplicar(){
+  var box=document.getElementById('resumoNeg');
+  if(!box || box.dataset.meu==='1') return;
+  box.innerHTML=meuResumo();
+  box.dataset.meu='1';
+  foraNegocio();
+}
+setInterval(function(){ try{aplicar();}catch(e){} try{foraNegocio();}catch(e){} },600);
+})();
+</script>
 
