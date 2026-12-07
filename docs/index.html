@@ -313,10 +313,9 @@ body.no-bottom-nav { padding-bottom: 112px !important; }
 }
 </style>
 </head>
-<body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
+<body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col"> 
 
-<!-- Toast de notificação -->
-<div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md no-print animate-in">
+  <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md no-print animate-in">
   <div id="appToastInner" class="rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 bg-slate-900 text-white border-slate-700">
     <span id="appToastText">Aviso</span>
     <button type="button" onclick="hideAppToast()" aria-label="Fechar aviso" class="text-slate-300 hover:text-white font-black px-1.5 py-0.5 cursor-pointer">✕</button>
