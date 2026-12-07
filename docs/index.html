@@ -314,6 +314,20 @@ body.no-bottom-nav { padding-bottom: 112px !important; }
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
+<script>
+(function(){
+  if(window.__TRAVA) return; window.__TRAVA = 1;
+  var _s = window.saveAll;
+  if(typeof _s !== 'function') return;
+  window.saveAll = function(){
+    if(!window.__carregou) return;
+    return _s.apply(this, arguments);
+  };
+  window.addEventListener('DOMContentLoaded', function(){
+    setTimeout(function(){ window.__carregou = true; }, 50);
+  });
+})();
+</script>
 
 <!-- Toast de notificação -->
 <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md no-print animate-in">
