@@ -5878,6 +5878,30 @@ html,body{overscroll-behavior-y:contain}
   }
   ligar();
 })();
+</script><script>
+(function(){
+  try{
+    var total=0, lista=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i), v=localStorage.getItem(k)||'';
+      total += (k.length+v.length)*2;
+      lista.push([k, v.length]);
+    }
+    lista.sort(function(a,b){return b[1]-a[1];});
+    var top=lista.slice(0,6).map(function(x){return x[0]+' ('+Math.round(x[1]/1024)+'KB)';}).join(' · ');
+
+    var lixo=['gestao_estornos_arquivo','b6_snap','cores_snapshot_v1','lei_sistema_v1','bkp_dia_','snap_','__cache'];
+    var apagou=0;
+    for(var j=localStorage.length-1;j>=0;j--){
+      var kk=localStorage.key(j);
+      for(var l=0;l<lixo.length;l++){
+        if(kk===lixo[l] || kk.indexOf(lixo[l])===0){ localStorage.removeItem(kk); apagou++; }
+      }
+    }
+    alert('Armazenamento: '+Math.round(total/1024)+' KB\n\nMaiores:\n'+top+'\n\nItens de lixo removidos: '+apagou);
+  }catch(e){ alert('Erro: '+e.message); }
+})();
 </script>
+
 
 
