@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
@@ -162,7 +161,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 (function() {
   'use strict';
 
-  const STORAGE_KEY = 'motor_v4_final_v2';
+  // Mudei a chave para v3 para forçar o celular a limpar o cache quebrado e carregar os cards do zero!
+  const STORAGE_KEY = 'motor_v4_final_v3';
 
   const DEFAULT_DB = {
     accounts: [
@@ -333,15 +333,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     closeMenu();
     const file = e.target.files[0]; 
     if (!file) return;
-    
-    alert('Arquivo selecionado: ' + file.name + '\nTamanho: ' + file.size + ' bytes');
 
     const reader = new FileReader();
     reader.onload = ev => {
       try {
         const content = ev.target.result;
-        alert('Início do arquivo:\n' + content.substring(0, 100));
-        
         const parsed = JSON.parse(content);
         let importou = false;
 
@@ -395,13 +391,20 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         }
 
         if (importou) {
-          persistDB(); loadDB(); renderAll();
+          persistDB(); 
+          loadDB(); 
+          
+          // Mudança para a aba de busca para garantir que a tela carregue certinho
+          currentTab = 'quick';
+          switchTab('quick');
+          
           showToast('Backup importado com sucesso!');
         } else {
-          alert('Arquivo não reconhecido.\nChaves encontradas no arquivo:\n' + Object.keys(parsed).join(', '));
+          showToast('Formato de arquivo não reconhecido.', false);
         }
       } catch (err) { 
-        alert('Erro ao ler JSON: ' + err.message);
+        console.error(err);
+        showToast('Erro ao importar: ' + err.message, false); 
       }
       e.target.value = '';
     };
