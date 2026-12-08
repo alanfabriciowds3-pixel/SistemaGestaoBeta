@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
@@ -163,7 +164,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 (function() {
   'use strict';
 
-  // Mudei a chave para v3 para forçar o celular a limpar o cache quebrado e carregar os cards do zero!
   const STORAGE_KEY = 'motor_v4_final_v3';
 
   const DEFAULT_DB = {
@@ -396,7 +396,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           persistDB(); 
           loadDB(); 
           
-          // Mudança para a aba de busca para garantir que a tela carregue certinho
           currentTab = 'quick';
           switchTab('quick');
           
@@ -584,7 +583,12 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     list.innerHTML = db.obs.map(o => `<div class="qr-subbox rounded-lg p-2 flex justify-between items-start gap-2 text-[11px]"><span class="break-words">${esc(o.text)}</span><button type="button" onclick="deleteObs('${esc(o.id)}')" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button></div>`).join('');
   }
 
-  window.toggleDueCard = function(show) { document.getElementById('qrDueCard').classList.toggle('hidden', !show); document.getElementById('qrDueReopenWrap').classList.toggle('hidden', show); };
+  window.toggleDueCard = function(show) { 
+    const card = document.getElementById('qrDueCard');
+    const wrap = document.getElementById('qrDueReopenWrap');
+    if (card) card.classList.toggle('hidden', !show); 
+    if (wrap) wrap.classList.toggle('hidden', show); 
+  };
 
   window.openTetoModal = function() {
     const ym = todayISO().slice(0, 7);
@@ -844,9 +848,18 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('notif-badge').textContent = pend.length;
     document.getElementById('notif-badge').classList.toggle('hidden', pend.length === 0);
     document.getElementById('menu-notif-count').textContent = pend.length;
-    document.getElementById('qrDueBadgeCount').textContent = pend.length;
-    document.getElementById('qrDueSubtitle').textContent = `${pend.length} pendência(s)`;
-    document.getElementById('qrDueList').innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+    
+    // CORREÇÃO DO ERRO DE IMPORTAÇÃO (Verifica se o elemento existe antes de alterar)
+    const qrDueBadgeCount = document.getElementById('qrDueBadgeCount');
+    if (qrDueBadgeCount) qrDueBadgeCount.textContent = pend.length;
+    
+    const qrDueSubtitle = document.getElementById('qrDueSubtitle');
+    if (qrDueSubtitle) qrDueSubtitle.textContent = `${pend.length} pendência(s)`;
+    
+    const qrDueList = document.getElementById('qrDueList');
+    if (qrDueList) {
+        qrDueList.innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+    }
 
     const obsTxt = document.getElementById('qrObsPreviewText'), obsBtns = document.getElementById('qrObsQuickBtns');
     if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); } else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
