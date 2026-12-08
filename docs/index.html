@@ -979,8 +979,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const data = JSON.parse(event.data);
     if (data.event === 'message' && data.message) {
       const parts = data.message.split('|');
-      const rawText = parts[0];
-      const sourceApp = parts[1] || '';
+      const sourceApp = parts[0];
+      const rawText = parts[1] || '';';
       if (rawText) {
         processPaymentNotification(rawText, sourceApp);
       }
