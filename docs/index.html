@@ -158,11 +158,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <div id="fabs-container">
   <button type="button" id="qrPctFab" onclick="openTetoModal()" class="qr-pct-fab no-print num-align">0%</button>
   <button type="button" id="btn-open-finance" onclick="switchTab('finance')" class="qr-nav-fab no-print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></button>
-</div><script>
+</div>
+<script>
 (function() {
   'use strict';
 
   const STORAGE_KEY = 'motor_v4_final_v3';
+  const WS_URL = 'wss://ntfy.sh/gestao-beta-2026/ws';
 
   const DEFAULT_DB = {
     accounts: [
@@ -191,6 +193,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   let quickMode = null;
   let quickCardId = null;
   let confirmResolver = null;
+  let wsInstance = null;
+  let wsReconnectTimer = null;
 
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const todayISO = () => new Date().toISOString().split('T')[0];
@@ -210,15 +214,19 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   const money = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(n) || 0);
 
   function showToast(msg, ok = true) {
-    const box = document.getElementById('appToast');
-    const inner = document.getElementById('appToastInner');
-    document.getElementById('appToastText').textContent = msg;
-    inner.className = `rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-900 text-white border-emerald-700' : 'bg-rose-900 text-white border-rose-700'}`;
-    box.classList.remove('hidden');
-    clearTimeout(window.__tTimer);
-    window.__tTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    try {
+      const box = document.getElementById('appToast');
+      const inner = document.getElementById('appToastInner');
+      const txt = document.getElementById('appToastText');
+      if (!box || !inner || !txt) return;
+      txt.textContent = msg;
+      inner.className = `rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-900 text-white border-emerald-700' : 'bg-rose-900 text-white border-rose-700'}`;
+      box.classList.remove('hidden');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    } catch (e) {}
   }
-  window.hideToast = () => document.getElementById('appToast').classList.add('hidden');
+  window.hideToast = () => document.getElementById('appToast')?.classList.add('hidden');
   window.closeModal = id => document.getElementById(id)?.classList.add('hidden');
 
   window.askAppConfirm = (title, msg, isDanger = true) => new Promise(res => {
@@ -231,7 +239,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('appConfirmModal').classList.remove('hidden');
   });
   window.resolveAppConfirm = r => {
-    document.getElementById('appConfirmModal').classList.add('hidden');
+    document.getElementById('appConfirmModal')?.classList.add('hidden');
     if (confirmResolver) confirmResolver(r);
     confirmResolver = null;
   };
@@ -239,7 +247,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   function persistDB() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
   }
-  function saveDB() { persistDB(); renderAll(); }
 
   function loadDB() {
     try {
@@ -255,6 +262,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!Array.isArray(db.teto.cycleExpenses)) db.teto.cycleExpenses = [];
     if (!db.profile) db.profile = { name: 'Meu Perfil' };
     if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
+    db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
     applyThemeAndFont();
   }
 
@@ -287,8 +295,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     });
   }
 
-  window.toggleMenu = e => { if (e) e.stopPropagation(); document.getElementById('menu').classList.toggle('hidden'); };
-  window.closeMenu = () => document.getElementById('menu').classList.add('hidden');
+  window.toggleMenu = e => { if (e) e.stopPropagation(); document.getElementById('menu')?.classList.toggle('hidden'); };
+  window.closeMenu = () => document.getElementById('menu')?.classList.add('hidden');
   document.addEventListener('click', e => {
     if (!e.target.closest('#menu') && !e.target.closest('button[onclick*="toggleMenu"]')) closeMenu();
   });
@@ -331,7 +339,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
   window.importJSON = e => {
     closeMenu();
-    const file = e.target.files[0]; 
+    const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
@@ -343,7 +351,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
         if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
           db = JSON.parse(JSON.stringify(DEFAULT_DB));
-          
           if (Array.isArray(parsed.cardsConfig)) {
             db.cards = parsed.cardsConfig.map(c => ({
               id: c.id, name: c.name, limit: Number(c.limit) || 0, bill: Number(c.currentBill) || 0,
@@ -372,7 +379,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
               pagoMerc: o.pagoMerc !== false, pagoFrete: o.pagoFrete !== false, syncFin: o.syncFin !== false,
               freightPayments: Array.isArray(o.freightPayments) ? o.freightPayments : [],
               receivableAmount: Number(o.receivableAmount) || 0, isFinalized: Boolean(o.isFinalized),
-              finalizedAt: o.finalizedAt || '', clienteRecebeu: o.clienteRecebeu || '', 
+              finalizedAt: o.finalizedAt || '', clienteRecebeu: o.clienteRecebeu || '',
               driveLink: o.driveLink || '', cidadeOrigem: o.cidadeOrigem || '',
               transportadora: o.transportadora || '', subiuTransp: o.subiuTransp || '',
               cidade1: o.cidade1 || '', cidade1Hora: o.cidade1Hora || '',
@@ -384,26 +391,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           if (Array.isArray(parsed.obs)) db.obs = parsed.obs;
           if (parsed.profile?.name) db.profile = parsed.profile;
           if (parsed.teto) db.teto = { limit: Number(parsed.teto.limit) || 3000, cycleExpenses: Array.isArray(parsed.teto.cycleExpenses) ? parsed.teto.cycleExpenses : [] };
-        } 
-        else if (parsed.accounts && parsed.txs) {
+        } else if (parsed.accounts && parsed.txs) {
           db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
           importou = true;
         }
 
         if (importou) {
-          persistDB(); 
-          loadDB(); 
-          
+          persistDB();
+          loadDB();
           currentTab = 'quick';
           switchTab('quick');
-          
           showToast('Backup importado com sucesso!');
         } else {
           showToast('Formato de arquivo não reconhecido.', false);
         }
-      } catch (err) { 
+      } catch (err) {
         console.error(err);
-        showToast('Erro ao importar: ' + err.message, false); 
+        showToast('Erro ao importar: ' + err.message, false);
       }
       e.target.value = '';
     };
@@ -430,22 +434,22 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.switchTab = function(tab) {
     currentTab = tab;
     document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
-    document.getElementById('view-' + tab).classList.remove('hidden');
+    document.getElementById('view-' + tab)?.classList.remove('hidden');
 
     const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
     const subs = { quick: 'Busca · Operação · Cliente · Cartão · Despesa', orders: 'Gestão de vendas e lucro', finance: 'Contas · Cartões · Extrato', admin: 'Relatórios e Desempenho' };
-    document.getElementById('header-title').textContent = titles[tab];
-    document.getElementById('header-subtitle').textContent = subs[tab];
+    document.getElementById('header-title').textContent = titles[tab] || titles.quick;
+    document.getElementById('header-subtitle').textContent = subs[tab] || subs.quick;
     document.getElementById('header-tab-icon-slot').innerHTML = TAB_ICONS[tab] || TAB_ICONS.quick;
 
     const fabs = document.getElementById('fabs-container');
     const nav = document.getElementById('bottom-nav');
     if (tab === 'quick') {
-      fabs.classList.remove('hidden');
-      nav.classList.remove('show');
+      fabs?.classList.remove('hidden');
+      nav?.classList.remove('show');
     } else {
-      fabs.classList.add('hidden');
-      nav.classList.add('show');
+      fabs?.classList.add('hidden');
+      nav?.classList.add('show');
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('nav-btn-' + tab)?.classList.add('active');
     }
@@ -539,14 +543,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const amount = toAmount(document.getElementById('qrTxVal').value);
     const acc = document.getElementById('qrTxAcc').value || 'nubank';
     if (!desc || amount <= 0) return showToast('Informe descrição e valor.', false);
-    
-    let cat = 'Gastos do dia'; 
+
+    let cat = 'Gastos do dia';
     if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
 
     db.txs.unshift({ id: String(Date.now()), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), accountId: acc, cat, status: 'paid' });
     document.getElementById('qrTxVal').value = '';
-    persistDB(); if (currentTab === 'finance') renderFinance(); else if (currentTab === 'orders') renderOrders(); else if (currentTab === 'admin') renderAdmin();
-    renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
+    persistDB(); renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
   };
 
   window.confirmQuickCard = function() {
@@ -555,7 +558,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const val = toAmount(document.getElementById('qrCardVal').value);
     if (!card || !note || val <= 0) return showToast('Preencha compra e valor.', false);
     if (val > (card.limit - card.bill)) return showToast('Limite insuficiente!', false);
-    
+
     card.bill = Math.round((card.bill + val) * 100) / 100;
     if (!Array.isArray(card.history)) card.history = [];
     card.history.unshift({ id: String(Date.now()), note, amount: val, createdAt: new Date().toISOString(), status: 'open' });
@@ -563,7 +566,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     document.getElementById('qrCardNote').value = '';
     document.getElementById('qrCardVal').value = '';
-    persistDB(); renderFinance(); renderAll(); clearQuickSearch(); showToast(`${money(val)} lançado no ${card.name}!`);
+    persistDB(); renderAll(); clearQuickSearch(); showToast(`${money(val)} lançado no ${card.name}!`);
   };
 
   window.saveObs = function() {
@@ -577,16 +580,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.removeLatestObs = function() { if (!db.obs.length) return; db.obs.shift(); persistDB(); renderObsList(); renderAll(); showToast('Lembrete removido.'); };
   function renderObsList() {
     const list = document.getElementById('qrObsList');
+    if (!list) return;
     if (!db.obs.length) { list.innerHTML = '<p class="text-[11px] text-center text-slate-400 py-2">Nenhum lembrete.</p>'; return; }
     list.innerHTML = db.obs.map(o => `<div class="qr-subbox rounded-lg p-2 flex justify-between items-start gap-2 text-[11px]"><span class="break-words">${esc(o.text)}</span><button type="button" onclick="deleteObs('${esc(o.id)}')" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button></div>`).join('');
   }
-
-  window.toggleDueCard = function(show) { 
-    const card = document.getElementById('qrDueCard');
-    const wrap = document.getElementById('qrDueReopenWrap');
-    if (card) card.classList.toggle('hidden', !show); 
-    if (wrap) wrap.classList.toggle('hidden', show); 
-  };
 
   window.openTetoModal = function() {
     const ym = todayISO().slice(0, 7);
@@ -633,13 +630,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const accountId = document.getElementById('fAccount').value, status = document.getElementById('fStatus').value;
     if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
     db.txs.unshift({ id: String(Date.now()), type, desc, amount, date, accountId, cat: type === 'income' ? 'Outras Receitas' : 'Gastos do dia', status });
-    persistDB(); closeModal('finModal'); renderFinance(); renderAll(); showToast('Lançamento salvo!');
+    persistDB(); closeModal('finModal'); renderAll(); showToast('Lançamento salvo!');
   };
   window.deleteTx = function(id) {
     askAppConfirm('Excluir Lançamento', 'Deseja excluir este lançamento?').then(ok => {
       if (!ok) return;
       db.txs = db.txs.filter(t => String(t.id) !== String(id));
-      persistDB(); renderFinance(); renderAll(); showToast('Lançamento excluído.');
+      persistDB(); renderAll(); showToast('Lançamento excluído.');
     });
   };
 
@@ -662,7 +659,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Transf. de ${fn}`, amount, date: todayISO(), accountId: to,   cat: 'Transferência', status: 'paid' });
       db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: todayISO(), accountId: from, cat: 'Transferência', status: 'paid' });
     }
-    persistDB(); closeModal('transferModal'); renderFinance(); renderAll(); showToast('Transferência realizada!');
+    persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência realizada!');
   };
 
   window.openPendingModal = function() {
@@ -676,7 +673,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.settleTx = function(id) {
     const tx = db.txs.find(t => String(t.id) === String(id)); if (!tx) return;
     tx.status = 'paid'; tx.date = todayISO();
-    persistDB(); renderFinance(); renderAll();
+    persistDB(); renderAll();
     if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
     showToast('Conta baixada!');
   };
@@ -698,7 +695,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     c.bill = 0;
     if (Array.isArray(c.history)) c.history.forEach(h => h.status = 'paid');
     db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Fatura ${c.name}`, amount: val, date: todayISO(), accountId: acc, cat: 'Cartão', status: 'paid' });
-    persistDB(); closeModal('cardModal'); renderFinance(); renderAll(); showToast('Fatura paga!');
+    persistDB(); closeModal('cardModal'); renderAll(); showToast('Fatura paga!');
   };
 
   window.editAccountOpening = function(id) {
@@ -716,7 +713,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const cur = calcBal(id), target = toAmount(document.getElementById('editBalNew').value), diff = Math.round((target - cur) * 100) / 100;
     if (Math.abs(diff) > 0.005) {
       db.txs.unshift({ id: String(Date.now()), type: diff > 0 ? 'income' : 'expense', desc: `Ajuste de Saldo (${acc.name})`, amount: Math.abs(diff), date: todayISO(), accountId: id, cat: 'Ajuste', status: 'paid' });
-      persistDB(); renderFinance(); renderAll(); showToast('Saldo atualizado!');
+      persistDB(); renderAll(); showToast('Saldo atualizado!');
     }
     closeModal('editBalanceModal');
   };
@@ -731,7 +728,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const margem = inv * ((Number(o.margem) || 0) / 100);
     const frete = Number(o.frete) || 0;
     const fat = inv + margem;
-    const lucro = margem - frete; 
+    const lucro = margem - frete;
     return { inv, fat, lucro };
   }
 
@@ -747,13 +744,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.saveOrder = function(e) {
     e.preventDefault();
     db.orders.unshift({ id: String(Date.now()), pedido: document.getElementById('oPedido').value.trim(), cliente: document.getElementById('oCliente').value.trim(), valorUSD: toAmount(document.getElementById('oUSD').value), cotacao: toAmount(document.getElementById('oCot').value), margem: toAmount(document.getElementById('oMargem').value), frete: toAmount(document.getElementById('oFrete').value), date: todayISO(), saida: todayISO() });
-    persistDB(); closeModal('orderModal'); renderOrders(); renderAll(); showToast('Pedido salvo!');
+    persistDB(); closeModal('orderModal'); renderAll(); showToast('Pedido salvo!');
   };
   window.deleteOrder = function(id) {
     askAppConfirm('Excluir Pedido', 'Deseja excluir este pedido?').then(ok => {
       if (!ok) return;
       db.orders = db.orders.filter(o => String(o.id) !== String(id));
-      persistDB(); renderOrders(); renderAll(); showToast('Pedido excluído.');
+      persistDB(); renderAll(); showToast('Pedido excluído.');
     });
   };
 
@@ -808,7 +805,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     const rec = db.txs.filter(t => t.type === 'income' && t.status === 'pending').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     document.getElementById('fin-receber').textContent = money(rec);
-    const hide = db.isPatrimonioHidden;
+    const hide = Boolean(db.isPatrimonioHidden);
     document.getElementById('fin-patrimonio').textContent = hide ? 'R$ ••••••' : money(totalBal + rec);
     document.getElementById('btn-patrimonio-eye').textContent = hide ? '🙈' : '👁️';
 
@@ -816,7 +813,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const list = db.txs.filter(t => f === 'all' ? true : t.type === f);
     document.getElementById('fin-list').innerHTML = list.length ? list.map(t => {
       const inc = t.type === 'income';
-      const accName = db.accounts.find(a => a.id === t.accountId)?.name || t.accountId;
+      const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
       return `<div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl ${inc ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'} flex items-center justify-center font-bold shrink-0">${inc ? '↙' : '↗'}</div><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(t.desc)}</p><p class="text-[11px] text-slate-500 truncate">${fmtDate(t.date)} · ${esc(accName)}${t.status === 'pending' ? ' · Pendente' : ''}</p></div></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${inc ? '+' : '-'} ${money(t.amount)}</span><button type="button" onclick="deleteTx('${esc(t.id)}')" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer">✕</button></div></div>`;
     }).join('') : '<p class="p-8 text-center text-sm text-slate-400">Sem lançamentos.</p>';
   };
@@ -832,7 +829,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   }
 
   function renderAll() {
-    document.getElementById('menu-user-name').textContent = db.profile?.name || 'Meu Perfil';
+    const userEl = document.getElementById('menu-user-name');
+    if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
+
     const accOpts = db.accounts.filter(a => !a.hidden).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
     ['fAccount', 'qrTxAcc'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = accOpts; });
 
@@ -840,29 +839,42 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const gastosMes = db.txs.filter(t => t.type === 'expense' && t.status !== 'pending' && (t.date || '').startsWith(ym) && t.cat !== 'Operação' && t.cat !== 'Transferência' && t.cat !== 'Aporte' && t.cat !== 'Resgate').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const pct = lim > 0 ? Math.round((gastosMes / lim) * 100) : 0;
     const fab = document.getElementById('qrPctFab');
-    fab.textContent = pct + '%'; fab.style.background = pct >= 100 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#10b981';
+    if (fab) {
+      fab.textContent = pct + '%';
+      fab.style.background = pct >= 100 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#10b981';
+    }
 
     const pend = db.txs.filter(t => t.status === 'pending');
-    document.getElementById('notif-badge').textContent = pend.length;
-    document.getElementById('notif-badge').classList.toggle('hidden', pend.length === 0);
-    document.getElementById('menu-notif-count').textContent = pend.length;
-    
-    // CORREÇÃO DO ERRO DE IMPORTAÇÃO (Verifica se o elemento existe antes de alterar)
+    const notifBadge = document.getElementById('notif-badge');
+    if (notifBadge) {
+      notifBadge.textContent = pend.length;
+      notifBadge.classList.toggle('hidden', pend.length === 0);
+    }
+    const menuNotifCount = document.getElementById('menu-notif-count');
+    if (menuNotifCount) menuNotifCount.textContent = pend.length;
+
     const qrDueBadgeCount = document.getElementById('qrDueBadgeCount');
     if (qrDueBadgeCount) qrDueBadgeCount.textContent = pend.length;
-    
+
     const qrDueSubtitle = document.getElementById('qrDueSubtitle');
     if (qrDueSubtitle) qrDueSubtitle.textContent = `${pend.length} pendência(s)`;
-    
+
     const qrDueList = document.getElementById('qrDueList');
     if (qrDueList) {
-        qrDueList.innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+      qrDueList.innerHTML = pend.length
+        ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('')
+        : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
     }
 
     const obsTxt = document.getElementById('qrObsPreviewText'), obsBtns = document.getElementById('qrObsQuickBtns');
-    if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); } else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
+    if (obsTxt && obsBtns) {
+      if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); }
+      else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
+    }
 
-    if (currentTab === 'finance') renderFinance(); else if (currentTab === 'orders') renderOrders(); else if (currentTab === 'admin') renderAdmin();
+    if (currentTab === 'finance') renderFinance();
+    else if (currentTab === 'orders') renderOrders();
+    else if (currentTab === 'admin') renderAdmin();
   }
 
   // ============================================================
@@ -870,31 +882,33 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   // ============================================================
   window.processPaymentNotification = function(rawText, sourceApp = '') {
     try {
-      const raw = String(rawText || '');
-      if (!raw) return;
+      const raw = String(rawText || '').trim();
+      if (!raw || raw.startsWith('%')) return;
 
-      let amount = 0;
       const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
-      if (rsMatch) amount = toAmount(rsMatch[1]);
+      if (!rsMatch) return;
+      const amount = toAmount(rsMatch[1]);
       if (amount <= 0) return;
 
       let accountId = 'nubank', cardId = null;
-      const src = sourceApp.toLowerCase();
-      
-      if (src.includes('caixa') || raw.toLowerCase().includes('caixa')) accountId = 'caixa';
-      if (src.includes('c6') || raw.toLowerCase().includes('c6')) accountId = 'c6';
-      if (src.includes('inter') || raw.toLowerCase().includes('inter')) accountId = 'inter';
-      
-      if (raw.toLowerCase().includes('cartao') || raw.toLowerCase().includes('cartão') || raw.toLowerCase().includes('compra')) {
-        if (raw.toLowerCase().includes('riachuelo')) cardId = 'card_riachuelo';
-        else if (raw.toLowerCase().includes('neon')) cardId = 'card_neon';
-        else if (raw.toLowerCase().includes('htn')) cardId = 'card_htn';
-        else if (raw.toLowerCase().includes('pernambucana')) cardId = 'card_pernambucana';
+      const src = String(sourceApp || '').toLowerCase();
+      const lowRaw = raw.toLowerCase();
+
+      if (src.includes('br.com.gabba.caixa') || src.includes('caixa') || lowRaw.includes('caixa')) accountId = 'caixa';
+      else if (src.includes('c6') || lowRaw.includes('c6')) accountId = 'c6';
+      else if (src.includes('inter') || lowRaw.includes('inter')) accountId = 'inter';
+      else if (src.includes('com.nu.production') || src.includes('nubank') || lowRaw.includes('nu pagamentos') || lowRaw.includes('nubank')) accountId = 'nubank';
+
+      if (lowRaw.includes('cartao') || lowRaw.includes('cartão') || lowRaw.includes('compra')) {
+        if (lowRaw.includes('riachuelo')) cardId = 'card_riachuelo';
+        else if (lowRaw.includes('neon')) cardId = 'card_neon';
+        else if (lowRaw.includes('htn')) cardId = 'card_htn';
+        else if (lowRaw.includes('pernambucana')) cardId = 'card_pernambucana';
       }
 
       const now = Date.now();
       const isDup = db.txs.some(t => {
-        if (Math.abs((Number(t.amount)||0) - amount) >= 0.01) return false;
+        if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
         const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date(t.date + 'T12:00:00').getTime();
         return (now - txTime) < 15000;
       });
@@ -903,16 +917,16 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       let desc = raw.length > 60 ? raw.substring(0, 60) + '...' : raw;
       desc = desc.replace(/\s+/g, ' ').trim();
 
-      const isIncome = /recebido|recebeu|entrada/i.test(raw) && !/enviado|pagou|saida/i.test(raw);
+      const isIncome = /recebido|recebeu|recebemos|entrada/i.test(raw) && !/enviado|pagou|saida|saída/i.test(raw);
       const type = isIncome ? 'income' : 'expense';
-      
+
       let cat = type === 'income' ? 'Outras Receitas' : 'Gastos do dia';
-      if (accountId === 'caixa' && !isIncome) cat = 'Operação'; 
+      if (accountId === 'caixa' && !isIncome) cat = 'Operação';
 
       const txId = String(Date.now());
-      
+
       db.txs.unshift({
-        id: txId, type, desc, amount, date: todayISO(), 
+        id: txId, type, desc, amount, date: todayISO(),
         accountId: cardId ? cardId : accountId,
         cat, status: 'paid', createdAt: new Date().toISOString(),
         sourceApp: sourceApp
@@ -928,39 +942,106 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       }
 
       persistDB();
-      showToast(`Notificação capturada: ${money(amount)}`);
-      if (currentTab === 'finance') renderFinance();
+      showToast(`${isIncome ? 'Entrada' : 'Saída'} capturada: ${money(amount)}`);
       renderAll();
-
-    } catch (e) { console.error('Erro ao processar notificação', e); }
+    } catch (e) {
+      console.error('Erro ao processar notificação', e);
+    }
   };
+
+  function connectWebSocket() {
+    clearTimeout(wsReconnectTimer);
+    try {
+      if (wsInstance && (wsInstance.readyState === WebSocket.OPEN || wsInstance.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+      wsInstance = new WebSocket(WS_URL);
+      wsInstance.onmessage = function(event) {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.event === 'message' && typeof data.message === 'string') {
+            const parts = data.message.split('|');
+            const sourceApp = (parts[0] || '').trim();
+            const rawText = parts.slice(1).join('|').trim();
+            if (rawText) {
+              processPaymentNotification(rawText, sourceApp);
+            }
+          }
+        } catch (err) {
+          console.error('Erro ao ler mensagem do WebSocket', err);
+        }
+      };
+      wsInstance.onclose = function() {
+        wsReconnectTimer = setTimeout(connectWebSocket, 5000);
+      };
+      wsInstance.onerror = function() {
+        try { wsInstance.close(); } catch (e) {}
+      };
+    } catch (e) {
+      console.error('Erro ao iniciar WebSocket', e);
+      wsReconnectTimer = setTimeout(connectWebSocket, 5000);
+    }
+  }
 
   // ============================================================
   // PULL TO REFRESH E INICIALIZAÇÃO
   // ============================================================
-  let startY = 0, pulling = false;
-  const threshold = 80;
-  const indicator = document.getElementById('ptr-indicator'), icon = indicator.querySelector('svg');
+  function initPullToRefresh() {
+    const indicator = document.getElementById('ptr-indicator');
+    const icon = indicator?.querySelector('svg');
+    if (!indicator || !icon) return;
 
-  document.addEventListener('touchstart', e => { if (window.scrollY === 0) startY = e.touches[0].pageY; }, { passive: true });
-  document.addEventListener('touchmove', e => {
-    if (window.scrollY > 0) return;
-    const diff = e.touches[0].pageY - startY;
-    if (diff > 0 && diff < 150) { pulling = true; indicator.classList.add('active'); icon.style.transform = `rotate(${(diff / threshold) * 180}deg)`; }
-  }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (!pulling) return;
-    const diff = e.changedTouches[0].pageY - startY;
-    if (diff > threshold) { indicator.classList.add('loading'); indicator.classList.remove('active'); indicator.style.transform = 'translateX(-50%) translateY(20px)'; setTimeout(() => { window.location.reload(); }, 300); } 
-    else { indicator.classList.remove('active', 'loading'); icon.style.transform = 'rotate(0deg)'; }
-    pulling = false;
-  });
+    let startY = 0, pulling = false;
+    const threshold = 80;
+
+    document.addEventListener('touchstart', e => {
+      if (window.scrollY === 0 && e.touches?.[0]) startY = e.touches[0].pageY;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      if (window.scrollY > 0 || !e.touches?.[0]) return;
+      const diff = e.touches[0].pageY - startY;
+      if (diff > 0 && diff < 150) {
+        pulling = true;
+        indicator.classList.add('active');
+        icon.style.transform = `rotate(${(diff / threshold) * 180}deg)`;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (!pulling) return;
+      const diff = (e.changedTouches?.[0]?.pageY ?? startY) - startY;
+      if (diff > threshold) {
+        indicator.classList.add('loading');
+        indicator.classList.remove('active');
+        indicator.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => { window.location.reload(); }, 300);
+      } else {
+        indicator.classList.remove('active', 'loading');
+        icon.style.transform = 'rotate(0deg)';
+      }
+      pulling = false;
+    });
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => { const splash = document.getElementById('splashR'); if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 400); } }, 2500);
-    window.addEventListener('scroll', () => { if (window.scrollY > 0) indicator.classList.remove('active'); });
-    
-    loadDB(); switchTab('quick');
+    setTimeout(() => {
+      const splash = document.getElementById('splashR');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 400);
+      }
+    }, 2500);
+
+    const indicator = document.getElementById('ptr-indicator');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 0 && indicator) indicator.classList.remove('active');
+    }, { passive: true });
+
+    loadDB();
+    switchTab('quick');
+    initPullToRefresh();
+    connectWebSocket();
 
     try {
       const params = new URLSearchParams(window.location.search);
@@ -973,20 +1054,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     } catch (err) {}
   });
 })();
-  try {
-  const ws = new WebSocket('wss://ntfy.sh/gestao-beta-2026/ws');
-  ws.onmessage = function(event) {
-    const data = JSON.parse(event.data);
-    if (data.event === 'message' && data.message) {
-      const parts = data.message.split('|');
-      const sourceApp = parts[0];
-      const rawText = parts[1] || '';
-      if (rawText) {
-        processPaymentNotification(rawText, sourceApp);
-      }
-    }
-  };
-} catch (e) { console.error('Erro no WebSocket', e); }
 </script>
 </body>
 </html>
