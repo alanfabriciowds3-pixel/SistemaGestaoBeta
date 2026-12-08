@@ -165,6 +165,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
   const STORAGE_KEY = 'motor_v4_final_v3';
   const WS_URL = 'wss://ntfy.sh/gestao-beta-2026/ws';
+  const QUEUE_JSON_URL = 'https://ntfy.sh/gestao-beta-2026/json';
 
   const DEFAULT_DB = {
     accounts: [
@@ -185,7 +186,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     obs: [],
     profile: { name: 'Meu Perfil' },
     teto: { limit: 3000, cycleExpenses: [] },
-    prefs: { theme: 'dark', font: 'medium' }
+    prefs: { theme: 'dark', font: 'medium' },
+    queueSync: { lastTime: 0, seenIds: [] }
   };
 
   let db = JSON.parse(JSON.stringify(DEFAULT_DB));
@@ -262,6 +264,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!Array.isArray(db.teto.cycleExpenses)) db.teto.cycleExpenses = [];
     if (!db.profile) db.profile = { name: 'Meu Perfil' };
     if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
+    if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
+    if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
     db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
     applyThemeAndFont();
   }
@@ -880,10 +884,12 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   // ============================================================
   // MOTOR DE ESCUTA (Tasker -> Notificação -> App)
   // ============================================================
-  window.processPaymentNotification = function(rawText, sourceApp = '') {
+  window.processPaymentNotification = function(rawText, sourceApp = '', msgId = '') {
     try {
       const raw = String(rawText || '').trim();
       if (!raw || raw.startsWith('%')) return;
+
+      if (msgId && db.queueSync.seenIds.includes(String(msgId))) return;
 
       const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
       if (!rsMatch) return;
@@ -906,19 +912,27 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         else if (lowRaw.includes('pernambucana')) cardId = 'card_pernambucana';
       }
 
+      const isIncome = /recebido|recebeu|recebemos|entrada/i.test(raw) && !/enviado|pagou|saida|saída/i.test(raw);
+      const type = isIncome ? 'income' : 'expense';
+      const targetAccountId = cardId ? cardId : accountId;
+
       const now = Date.now();
       const isDup = db.txs.some(t => {
         if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
+        if ((t.type || 'expense') !== type) return false;
+        if ((t.accountId || '') !== targetAccountId) return false;
         const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date(t.date + 'T12:00:00').getTime();
         return (now - txTime) < 15000;
       });
       if (isDup) return;
 
+      if (msgId) {
+        db.queueSync.seenIds.push(String(msgId));
+        if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
+      }
+
       let desc = raw.length > 60 ? raw.substring(0, 60) + '...' : raw;
       desc = desc.replace(/\s+/g, ' ').trim();
-
-      const isIncome = /recebido|recebeu|recebemos|entrada/i.test(raw) && !/enviado|pagou|saida|saída/i.test(raw);
-      const type = isIncome ? 'income' : 'expense';
 
       let cat = type === 'income' ? 'Outras Receitas' : 'Gastos do dia';
       if (accountId === 'caixa' && !isIncome) cat = 'Operação';
@@ -927,7 +941,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
       db.txs.unshift({
         id: txId, type, desc, amount, date: todayISO(),
-        accountId: cardId ? cardId : accountId,
+        accountId: targetAccountId,
         cat, status: 'paid', createdAt: new Date().toISOString(),
         sourceApp: sourceApp
       });
@@ -949,6 +963,44 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }
   };
 
+  async function syncQueueHistory() {
+    try {
+      const sinceParam = db.queueSync.lastTime
+        ? Math.max(0, Number(db.queueSync.lastTime) - 10)
+        : '24h';
+      const resp = await fetch(`${QUEUE_JSON_URL}?since=${encodeURIComponent(sinceParam)}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const text = await resp.text();
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const events = [];
+      for (const line of lines) {
+        try {
+          const item = JSON.parse(line);
+          if (item.event === 'message' && typeof item.message === 'string') {
+            events.push(item);
+          }
+        } catch (e) {}
+      }
+      if (!events.length) return;
+      events.sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+
+      let maxTime = Number(db.queueSync.lastTime) || 0;
+      for (const ev of events) {
+        if (Number(ev.time) > maxTime) maxTime = Number(ev.time);
+        const parts = ev.message.split('|');
+        const sourceApp = (parts[0] || '').trim();
+        const rawText = parts.slice(1).join('|').trim();
+        if (rawText) {
+          processPaymentNotification(rawText, sourceApp, ev.id || `${ev.time}_${rawText}`);
+        }
+      }
+      if (maxTime > 0) {
+        db.queueSync.lastTime = maxTime;
+        persistDB();
+      }
+    } catch (e) {}
+  }
+
   function connectWebSocket() {
     clearTimeout(wsReconnectTimer);
     try {
@@ -960,11 +1012,15 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         try {
           const data = JSON.parse(event.data);
           if (data.event === 'message' && typeof data.message === 'string') {
+            if (Number(data.time) > (Number(db.queueSync.lastTime) || 0)) {
+              db.queueSync.lastTime = Number(data.time);
+              persistDB();
+            }
             const parts = data.message.split('|');
             const sourceApp = (parts[0] || '').trim();
             const rawText = parts.slice(1).join('|').trim();
             if (rawText) {
-              processPaymentNotification(rawText, sourceApp);
+              processPaymentNotification(rawText, sourceApp, data.id || `${data.time || Date.now()}_${rawText}`);
             }
           }
         } catch (err) {
@@ -1038,9 +1094,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (window.scrollY > 0 && indicator) indicator.classList.remove('active');
     }, { passive: true });
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncQueueHistory();
+        connectWebSocket();
+      }
+    });
+
     loadDB();
     switchTab('quick');
     initPullToRefresh();
+    syncQueueHistory();
     connectWebSocket();
 
     try {
