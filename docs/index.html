@@ -972,8 +972,21 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       }
     } catch (err) {}
   });
-
 })();
+  try {
+  const ws = new WebSocket('wss://ntfy.sh/sbeta-ok-4m7q2v9x/ws');
+  ws.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    if (data.event === 'message' && data.message) {
+      const parts = data.message.split('|');
+      const rawText = parts[0];
+      const sourceApp = parts[1] || '';
+      if (rawText) {
+        processPaymentNotification(rawText, sourceApp);
+      }
+    }
+  };
+} catch (e) { console.error('Erro no WebSocket', e); }
 </script>
 </body>
 </html>
