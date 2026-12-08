@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
 <head>
@@ -843,9 +844,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('notif-badge').textContent = pend.length;
     document.getElementById('notif-badge').classList.toggle('hidden', pend.length === 0);
     document.getElementById('menu-notif-count').textContent = pend.length;
-    document.getElementById('qrDueBadgeCount')?.textContent = pend.length;
-    document.getElementById('qrDueSubtitle')?.textContent = `${pend.length} pendência(s)`;
-    document.getElementById('qrDueList')?.innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+    document.getElementById('qrDueBadgeCount').textContent = pend.length;
+    document.getElementById('qrDueSubtitle').textContent = `${pend.length} pendência(s)`;
+    document.getElementById('qrDueList').innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
 
     const obsTxt = document.getElementById('qrObsPreviewText'), obsBtns = document.getElementById('qrObsQuickBtns');
     if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); } else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
