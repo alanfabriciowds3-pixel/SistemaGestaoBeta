@@ -1238,15 +1238,37 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }).join('') : '<p class="p-8 text-center text-sm text-slate-400">Sem lançamentos.</p>';
   };
 
-  // ===== TRECHO 08 — ADMIN =====
-  function renderAdmin() {
+    function renderAdmin() {
     let fat = 0, lucro = 0;
     const cm = {};
-    db.orders.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; const k = o.cliente || 'Cliente'; if (!cm[k]) cm[k] = { name: k, count: 0, lucro: 0 }; cm[k].count++; cm[k].lucro += v.lucro; });
+    db.orders.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; const k = o.cliente || 'Cliente'; if (!cm[k]) cm[k] = { name: k, count: 0, lucro: 0, fat: 0 }; cm[k].count++; cm[k].lucro += v.lucro; cm[k].fat += v.fat; });
     document.getElementById('adm-total-profit').textContent = money(lucro);
     document.getElementById('adm-total-fat').textContent = money(fat);
     const arr = Object.values(cm).sort((a, b) => b.lucro - a.lucro);
+
+    const view = document.getElementById('view-admin');
+    if (view && !document.getElementById('chartBox')) {
+      const c = document.createElement('div');
+      c.id = 'chartBox';
+      c.className = 'bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-4 num-align';
+      view.insertBefore(c, view.children[1] || null);
+    }
+
+    const box = document.getElementById('chartBox');
+    if (box) {
+      const top = arr.slice(0, 6);
+      const base = top.length ? Math.max(...top.map(x => Math.abs(x.lucro))) : 0;
+      box.innerHTML = '<div class="flex items-center justify-between mb-3"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Lucro por cliente</h2><span class="text-[10px] font-bold text-slate-400">top 6</span></div>' +
+        (top.length && base > 0 ? top.map((c, i) => {
+          const w = Math.max(6, Math.round((Math.abs(c.lucro) / base) * 100));
+          const grad = i === 0 ? 'from-emerald-400 to-emerald-600' : i === 1 ? 'from-cyan-400 to-cyan-600' : 'from-indigo-400 to-indigo-600';
+          return `<div class="mb-2.5"><div class="flex justify-between gap-2 text-[11px] mb-1"><span class="font-bold text-slate-700 dark:text-slate-200 truncate">${esc(c.name)}</span><span class="font-black shrink-0 ${c.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(c.lucro)}</span></div><div class="h-2.5 w-full bg-slate-200/80 dark:bg-slate-700/60 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r ${grad}" style="width:${w}%"></div></div></div>`;
+        }).join('') : '<p class="text-center text-xs text-slate-400 py-4">Sem pedidos.</p>');
+    }
+
     document.getElementById('adm-client-table').innerHTML = arr.length ? arr.map(c => `<tr><td class="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">${esc(c.name)}</td><td class="px-4 py-3 text-center font-bold">${c.count}</td><td class="px-4 py-3 text-right font-black text-emerald-500">${money(c.lucro)}</td></tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Sem pedidos.</td></tr>';
+  }
+ = arr.length ? arr.map(c => `<tr><td class="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">${esc(c.name)}</td><td class="px-4 py-3 text-center font-bold">${c.count}</td><td class="px-4 py-3 text-right font-black text-emerald-500">${money(c.lucro)}</td></tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Sem pedidos.</td></tr>';
   }
 
     function renderAll() {
