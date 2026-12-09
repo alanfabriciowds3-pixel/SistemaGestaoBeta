@@ -165,6 +165,14 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <script>
 (function() {
   'use strict';
+  window.addEventListener('error', function (e) {
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999999;background:#7f1d1d;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap';
+      d.textContent = 'ERRO: ' + (e.message || 'sem mensagem') + ' | linha ' + (e.lineno || '?');
+      document.body.appendChild(d);
+    } catch (x) {}
+  });
 
   // ===== TRECHO 03 — KERNEL (INTOCÁVEL) =====
   const STORAGE_KEY = 'motor_v4_final_v3';
