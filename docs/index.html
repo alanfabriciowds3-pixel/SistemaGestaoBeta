@@ -465,7 +465,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     renderAll();
   };
 
-  // ===== TRECHO 05 — BUSCA =====
+   // ===== TRECHO 05 — BUSCA (INÍCIO) =====
+  function acharPorValor(texto) {
+    const num = toAmount(texto);
+    if (!num) return [];
+    return db.txs.filter(t => Math.abs((Number(t.amount) || 0) - num) < 0.005).slice(0, 4);
+  }
+
   window.handleQuickInput = function() {
     const raw = document.getElementById('qrBuscaInput').value;
     const trimmed = raw.trim();
@@ -498,17 +504,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }
 
     if (!quickMode) {
-      const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 3);
-      const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 3);
+      const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 4);
+      const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
+      const mVal = /^[\d.,]+$/.test(trimmed) ? acharPorValor(trimmed) : [];
+      const vistos = new Set();
       let html = '';
       mOrd.forEach(o => {
         const v = calcOrder(o);
         html += `<button type="button" onclick="switchTab('orders')" class="w-full text-left px-2.5 py-1.5 rounded-xl qr-subbox flex justify-between items-center text-[11px] cursor-pointer"><span class="truncate"><strong>${esc(o.pedido)}</strong> · ${esc(o.cliente)}</span><span class="font-extrabold text-emerald-500 shrink-0">${money(v.lucro)}</span></button>`;
       });
-      mTx.forEach(t => {
+      const linhaTx = t => {
+        if (vistos.has(String(t.id))) return '';
+        vistos.add(String(t.id));
         const inc = t.type === 'income';
-        html += `<button type="button" onclick="switchTab('finance')" class="w-full text-left px-2.5 py-1.5 rounded-xl qr-subbox flex justify-between items-center text-[11px] cursor-pointer"><span class="truncate">${esc(t.desc)}</span><span class="font-extrabold ${inc ? 'text-emerald-500' : 'text-rose-500'} shrink-0">${inc ? '+' : '-'} ${money(t.amount)}</span></button>`;
-      });
+        return `<button type="button" onclick="switchTab('finance')" class="w-full text-left px-2.5 py-1.5 rounded-xl qr-subbox flex justify-between items-center text-[11px] cursor-pointer"><span class="truncate">${esc(t.desc)}</span><span class="font-extrabold ${inc ? 'text-emerald-500' : 'text-rose-500'} shrink-0">${inc ? '+' : '-'} ${money(t.amount)}</span></button>`;
+      };
+      mTx.forEach(t => { html += linhaTx(t); });
+      mVal.forEach(t => { html += linhaTx(t); });
       if (html) {
         html += `<button type="button" onclick="openQuickPanel('gasto','${esc(trimmed.replace(/'/g, "\\'"))}')" class="w-full py-2 px-3 mt-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold text-left cursor-pointer">💸 Lançar Gasto: ${esc(trimmed)} ›</button>`;
         matches.innerHTML = html; matches.classList.remove('hidden');
@@ -595,6 +607,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     list.innerHTML = db.obs.map(o => `<div class="qr-subbox rounded-lg p-2 flex justify-between items-start gap-2 text-[11px]"><span class="break-words">${esc(o.text)}</span><button type="button" onclick="deleteObs('${esc(o.id)}')" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button></div>`).join('');
   }
   // ===== FIM DO TRECHO 05 =====
+
 
   // ===== TRECHO 07 — FINANÇAS (INÍCIO) =====
   const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'A Classificar'];
