@@ -842,20 +842,18 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('adm-client-table').innerHTML = arr.length ? arr.map(c => `<tr><td class="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">${esc(c.name)}</td><td class="px-4 py-3 text-center font-bold">${c.count}</td><td class="px-4 py-3 text-right font-black text-emerald-500">${money(c.lucro)}</td></tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Sem pedidos.</td></tr>';
   }
 
-  function renderAll() {
+    function renderAll() {
     const userEl = document.getElementById('menu-user-name');
     if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
 
     const accOpts = db.accounts.filter(a => !a.hidden).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
     ['fAccount', 'qrTxAcc'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = accOpts; });
 
-    const ym = todayISO().slice(0, 7), lim = Number(db.teto?.limit) || 3000;
-    const gastosMes = db.txs.filter(t => t.type === 'expense' && t.status !== 'pending' && (t.date || '').startsWith(ym) && t.cat !== 'Operação' && t.cat !== 'Transferência' && t.cat !== 'Aporte' && t.cat !== 'Resgate').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const pct = lim > 0 ? Math.round((gastosMes / lim) * 100) : 0;
+    const t = calcTeto();
     const fab = document.getElementById('qrPctFab');
     if (fab) {
-      fab.textContent = pct + '%';
-      fab.style.background = pct >= 100 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#10b981';
+      fab.textContent = t.pct + '%';
+      fab.style.background = t.cor;
     }
 
     const pend = db.txs.filter(t => t.status === 'pending');
@@ -867,29 +865,16 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const menuNotifCount = document.getElementById('menu-notif-count');
     if (menuNotifCount) menuNotifCount.textContent = pend.length;
 
-    const qrDueBadgeCount = document.getElementById('qrDueBadgeCount');
-    if (qrDueBadgeCount) qrDueBadgeCount.textContent = pend.length;
-
-    const qrDueSubtitle = document.getElementById('qrDueSubtitle');
-    if (qrDueSubtitle) qrDueSubtitle.textContent = `${pend.length} pendência(s)`;
-
-    const qrDueList = document.getElementById('qrDueList');
-    if (qrDueList) {
-      qrDueList.innerHTML = pend.length
-        ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('')
-        : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
-    }
-
-    const obsTxt = document.getElementById('qrObsPreviewText'), obsBtns = document.getElementById('qrObsQuickBtns');
-    if (obsTxt && obsBtns) {
-      if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); }
-      else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
+    const obsTxt = document.getElementById('qrObsPreviewText');
+    if (obsTxt) {
+      obsTxt.textContent = db.obs.length ? db.obs[0].text : 'Sem lembretes. Toque ou digite "obs"...';
     }
 
     if (currentTab === 'finance') renderFinance();
     else if (currentTab === 'orders') renderOrders();
     else if (currentTab === 'admin') renderAdmin();
   }
+
  
   // ===== TRECHO 04 — ESCUTA (ntfy -> app) =====
   const TRIAGE_WORDS = /promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|pr[ée]-aprovado|parab[ée]ns|limite dispon/i;
