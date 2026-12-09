@@ -1516,8 +1516,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (!b) return;
       const on = !(db.prefs && db.prefs.escutaOn === false);
       b.className = 'w-full text-left px-3.5 py-2 text-[12px] font-extrabold cursor-pointer hover:bg-white/60 dark:hover:bg-slate-700/50 ' + (on ? 'text-slate-800 dark:text-slate-100' : 'text-emerald-500');
-      b.textContent = on ? '🔇 Silenciar notificações' : '🔔 Religar notificações';
-    }
+      btnEscuta.onclick = () => { toggleEscuta(); setTimeout(atualizarMenuEscuta, 60); };
 
     const menuEl = document.getElementById('menu');
     if (menuEl && !document.getElementById('menu-escuta')) {
