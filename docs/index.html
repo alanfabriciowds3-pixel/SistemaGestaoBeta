@@ -1511,6 +1511,25 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     initPullToRefresh();
     syncQueueHistory();
     setInterval(syncQueueHistory, 60000);
+    function atualizarMenuEscuta() {
+      const b = document.getElementById('menu-escuta');
+      if (!b) return;
+      const on = !(db.prefs && db.prefs.escutaOn === false);
+      b.className = 'w-full text-left px-3.5 py-2 text-[12px] font-extrabold cursor-pointer hover:bg-white/60 dark:hover:bg-slate-700/50 ' + (on ? 'text-slate-800 dark:text-slate-100' : 'text-emerald-500');
+      b.textContent = on ? '🔇 Silenciar notificações' : '🔔 Religar notificações';
+    }
+
+    const menuEl = document.getElementById('menu');
+    if (menuEl && !document.getElementById('menu-escuta')) {
+      const btnEscuta = document.createElement('button');
+      btnEscuta.type = 'button';
+      btnEscuta.id = 'menu-escuta';
+      btnEscuta.onclick = () => { toggleEscuta(); setTimeout(atualizarMenuEscuta, 60); };
+      const alvo = menuEl.querySelector('label');
+      if (alvo && alvo.parentElement) alvo.insertAdjacentElement('afterend', btnEscuta);
+      else menuEl.appendChild(btnEscuta);
+      atualizarMenuEscuta();
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
