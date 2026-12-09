@@ -748,11 +748,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
   };
 
-    window.openPendingModal = function() {
-    const pend = db.txs.filter(t => t.status === 'pending');
+      window.openPendingModal = function() {
     const list = document.getElementById('pending-list');
-    if (!pend.length) { list.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Nenhuma conta pendente.</p>'; } else {
-      list.innerHTML = pend.map(t => {
+    const tri = Array.isArray(db.triagem) ? db.triagem : [];
+    const pend = db.txs.filter(t => t.status === 'pending');
+    const escutaOn = !(db.prefs && db.prefs.escutaOn === false);
+
+    let html = '';
+    if (tri.length) {
+      html += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Triagem · propaganda</p>';
+      html += tri.map(x => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[11px] font-bold truncate">${esc(x.desc)}</p><p class="text-[10px] text-slate-500 truncate">${esc(x.sourceApp || 'remetente não identificado')}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="lancarTriagem('${esc(x.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Lançar</button><button type="button" onclick="ignorarTriagem('${esc(x.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Ignorar</button></div></div>`).join('');
+      html += '<div class="h-px bg-slate-200 dark:bg-slate-700 my-2"></div>';
+    }
+
+    if (!pend.length) {
+      html += '<p class="text-center text-sm text-slate-400 py-6">Nenhuma conta pendente.</p>';
+    } else {
+      html += pend.map(t => {
         const triagem = (t.accountId || '') === 'pending';
         const botao = triagem
           ? `<button type="button" onclick="classificarTx('${esc(t.id)}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">Classificar</button>`
@@ -760,7 +772,40 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         return `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)} · ${esc(triagem ? 'A Classificar' : (t.cat || ''))}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span>${botao}</div></div>`;
       }).join('');
     }
+
+    html += `<div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2"><span class="text-[10px] font-bold ${escutaOn ? 'text-emerald-600' : 'text-rose-600'}">Escuta ${escutaOn ? 'ligada' : 'silenciada'}</span><button type="button" onclick="toggleEscuta()" class="text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg ${escutaOn ? 'bg-rose-500/15 text-rose-600' : 'bg-emerald-600 text-white'} cursor-pointer">${escutaOn ? 'Silenciar escuta' : 'Religar escuta'}</button></div>`;
+
+    list.innerHTML = html;
     document.getElementById('pendingModal').classList.remove('hidden');
+  };
+
+  window.toggleEscuta = function() {
+    const on = !(db.prefs && db.prefs.escutaOn === false);
+    db.prefs.escutaOn = !on;
+    if (!on) db.queueSync.lastTime = Math.floor(Date.now() / 1000);
+    persistDB(); openPendingModal(); renderAll();
+    showToast(db.prefs.escutaOn ? 'Escuta religada — contando de agora.' : 'Escuta silenciada.');
+  };
+
+  window.ignorarTriagem = function(id) {
+    db.triagem = (db.triagem || []).filter(x => String(x.id) !== String(id));
+    persistDB(); openPendingModal(); showToast('Propaganda ignorada.');
+  };
+
+  window.lancarTriagem = function(id) {
+    const x = (db.triagem || []).find(i => String(i.id) === String(id)); if (!x) return;
+    const contas = db.accounts.filter(a => !a.hidden);
+    const lista = contas.map((a, i) => `${i + 1} = ${a.name}`).join('\n');
+    const valorTxt = prompt(`Lançar "${x.desc}"\n\nValor (R$):`, '0,00');
+    if (valorTxt === null) return;
+    const valor = toAmount(valorTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const escolha = prompt(`Conta:\n${lista}`, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), accountId: acc.id, cat: 'Gastos do dia', status: 'paid' });
+    db.triagem = (db.triagem || []).filter(i => String(i.id) !== String(id));
+    persistDB(); openPendingModal(); renderAll(); showToast('Lançado.');
   };
 
   window.classificarTx = function(id) {
@@ -792,6 +837,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
     showToast('Conta baixada!');
   };
+
 
 
     window.openCardModal = function(id) {
