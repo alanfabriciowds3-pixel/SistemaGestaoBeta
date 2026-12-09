@@ -710,10 +710,87 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!novo) return;
     const v = toAmount(novo);
     if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
+    window.openTetoModal = function() {
+    const box = document.querySelector('#tetoModal .qr-subbox');
+    if (box && !document.getElementById('tetoAlertaRow')) {
+      const row = document.createElement('div');
+      row.id = 'tetoAlertaRow';
+      row.className = 'flex justify-between items-center';
+      row.innerHTML = '<span class="text-slate-500">Aviso em:</span><div class="flex items-center gap-1.5"><strong id="tetoAlertDisplay" class="text-slate-900 dark:text-white">R$ 1.800,00</strong><button type="button" onclick="editTetoAlerta()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button></div>';
+      box.insertBefore(row, box.lastElementChild);
+    }
+
+    const card = document.querySelector('#tetoModal .qr-card');
+    if (card && !document.getElementById('fechBox')) {
+      const f = document.createElement('div');
+      f.id = 'fechBox';
+      f.className = 'qr-subbox rounded-xl p-3 space-y-2 text-xs';
+      f.innerHTML = '<div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Fechamento mensal</span><input type="month" id="fechMes" class="qr-pill rounded-lg px-2 py-1 text-[11px] font-bold bg-transparent border border-slate-300 dark:border-slate-600 outline-none"></div><div id="fechLista" class="space-y-1"></div>';
+      card.appendChild(f);
+      f.querySelector('#fechMes').addEventListener('change', () => renderFechamento());
+    }
+
+    const t = calcTeto();
+    document.getElementById('tetoLimitDisplay').textContent = money(t.limit);
+    document.getElementById('tetoAlertDisplay').textContent = money(t.alerta);
+    document.getElementById('tetoConsumedDisplay').textContent = money(t.consumo);
+    document.getElementById('tetoRemDisplay').textContent = money(t.restante);
+    document.getElementById('tetoRemDisplay').className = t.restante < 0 ? 'text-rose-500' : 'text-emerald-500';
+    const bar = document.getElementById('tetoBar');
+    bar.className = 'h-full rounded-full transition-all';
+    bar.style.background = t.cor;
+    bar.style.width = Math.min(100, Math.max(0, t.pct)) + '%';
+
+    const mesEl = document.getElementById('fechMes');
+    if (mesEl && !mesEl.value) mesEl.value = todayISO().slice(0, 7);
+    renderFechamento();
+
+    document.getElementById('tetoModal').classList.remove('hidden');
   };
 
-  window.openFinModal = function() {
-    document.getElementById('fDesc').value = ''; document.getElementById('fAmount').value = '';
+  window.renderFechamento = function() {
+    const el = document.getElementById('fechLista'); if (!el) return;
+    const sel = (document.getElementById('fechMes') || {}).value || todayISO().slice(0, 7);
+    const meses = [];
+    const d = new Date();
+    for (let i = 0; i < 6; i++) {
+      meses.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      d.setMonth(d.getMonth() - 1);
+    }
+    if (!meses.includes(sel)) meses.unshift(sel);
+    el.innerHTML = meses.map(ym => {
+      const f = db.fechamentos && db.fechamentos[ym];
+      const t = f ? { consumo: f.consumo, limit: f.limit } : calcTeto(ym);
+      const [a, m] = ym.split('-');
+      const cor = ym === sel ? 'text-brand-600' : 'text-slate-500';
+      return `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-200/60 dark:border-slate-700/50 last:border-0"><span class="font-bold ${cor}">${m}/${a}</span><span class="shrink-0">${money(t.consumo)} <span class="text-slate-400">de ${money(t.limit)}</span>${f ? ' 🔒' : ''}</span></div>`;
+    }).join('') + `<button type="button" onclick="fecharMes()" class="mt-2 w-full py-2 rounded-xl bg-slate-800 text-white text-[11px] font-extrabold cursor-pointer">Fechar o mês selecionado</button>`;
+  };
+
+  window.fecharMes = function() {
+    const el = document.getElementById('fechMes');
+    const ym = el ? el.value : todayISO().slice(0, 7);
+    if (!db.fechamentos) db.fechamentos = {};
+    if (db.fechamentos[ym]) return showToast('Esse mês já está fechado.', false);
+    const t = calcTeto(ym);
+    db.fechamentos[ym] = { consumo: t.consumo, limit: t.limit, pct: t.pct, at: new Date().toISOString() };
+    persistDB(); renderFechamento(); renderAll();
+    showToast(`Mês ${ym} fechado: ${money(t.consumo)}.`);
+  };
+
+  window.editTetoLimit = function() {
+    const novo = prompt('Teto mensal de consumo pessoal (R$):', String(db.teto?.limit || 3000));
+    if (!novo) return;
+    const v = toAmount(novo);
+    if (v > 0) { db.teto.limit = v; persistDB(); openTetoModal(); renderAll(); showToast('Teto atualizado!'); }
+  };
+  window.editTetoAlerta = function() {
+    const novo = prompt('Avisar quando o consumo passar de (R$):', String(db.teto?.alertLimit || 1800));
+    if (!novo) return;
+    const v = toAmount(novo);
+    if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
+  };
+  document.getElementById('fDesc').value = ''; document.getElementById('fAmount').value = '';
     document.getElementById('fDate').value = todayISO(); document.getElementById('fStatus').value = 'paid';
     setFinType('expense'); document.getElementById('finModal').classList.remove('hidden');
   };
