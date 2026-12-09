@@ -788,14 +788,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   };
   // ===== FIM DO TRECHO 07 =====
 
-  // ===== TRECHO 06 — PEDIDOS =====
+  // ===== TRECHO 06 — PEDIDOS (INÍCIO) =====
   function calcOrder(o) {
     const inv = (Number(o.valorUSD) || 0) * (Number(o.cotacao) || 0);
     const margem = inv * ((Number(o.margem) || 0) / 100);
-    const frete = Number(o.frete) || 0;
     const fat = inv + margem;
-    const lucro = margem - frete;
-    return { inv, fat, lucro };
+    const fretePrevisto = Number(o.frete) || 0;
+    const pagos = Array.isArray(o.freightPayments) ? o.freightPayments : [];
+    const fretePago = pagos.filter(p => (p.forma || '') !== 'Cliente').reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const freteCliente = pagos.filter(p => (p.forma || '') === 'Cliente').reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const lucro = fat - inv - fretePago;
+    return { inv, margem, fat, fretePrevisto, fretePago, freteCliente, lucro };
   }
 
   window.openOrderModal = function() {
@@ -809,15 +812,55 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   };
   window.saveOrder = function(e) {
     e.preventDefault();
-    db.orders.unshift({ id: String(Date.now()), pedido: document.getElementById('oPedido').value.trim(), cliente: document.getElementById('oCliente').value.trim(), valorUSD: toAmount(document.getElementById('oUSD').value), cotacao: toAmount(document.getElementById('oCot').value), margem: toAmount(document.getElementById('oMargem').value), frete: toAmount(document.getElementById('oFrete').value), date: todayISO(), saida: todayISO() });
-    persistDB(); closeModal('orderModal'); renderAll(); showToast('Pedido salvo!');
-  };
-  window.deleteOrder = function(id) {
-    askAppConfirm('Excluir Pedido', 'Deseja excluir este pedido?').then(ok => {
-      if (!ok) return;
-      db.orders = db.orders.filter(o => String(o.id) !== String(id));
-      persistDB(); renderAll(); showToast('Pedido excluído.');
+    db.orders.unshift({
+      id: String(Date.now()),
+      pedido: document.getElementById('oPedido').value.trim(),
+      cliente: document.getElementById('oCliente').value.trim(),
+      valorUSD: toAmount(document.getElementById('oUSD').value),
+      cotacao: toAmount(document.getElementById('oCot').value),
+      margem: toAmount(document.getElementById('oMargem').value),
+      frete: toAmount(document.getElementById('oFrete').value),
+      date: todayISO(), saida: todayISO(),
+      freightPayments: [], isFinalized: false, finalizedAt: '', receivableAmount: 0
     });
+    persistDB(); closeModal('orderModal'); renderAll(); showToast('Pedido cadastrado!');
+  };
+
+  window.addFrete = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Pedido já recebido.', false);
+    const valorTxt = prompt(`Frete pago do pedido ${o.pedido} (R$):`, '0,00');
+    if (valorTxt === null) return;
+    const valor = toAmount(valorTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const formaTxt = prompt('Quem pagou?\n1 = Dinheiro\n2 = Pix\n3 = Cartão\n4 = O cliente pagou', '2');
+    const mapa = { '1': 'Dinheiro', '2': 'Pix', '3': 'Cartão', '4': 'Cliente' };
+    const forma = mapa[String(formaTxt || '').trim()] || 'Pix';
+    if (!Array.isArray(o.freightPayments)) o.freightPayments = [];
+    o.freightPayments.push({ id: String(Date.now()), valor, data: todayISO(), forma });
+    if (forma !== 'Cliente') {
+      db.txs.unshift({ id: String(Date.now()) + '_frete', type: 'expense', desc: `Frete ${o.pedido}`, amount: valor, date: todayISO(), accountId: 'caixa', cat: 'Operação', status: 'paid' });
+    }
+    persistDB(); renderAll(); showToast(`Frete registrado (${forma}).`);
+  };
+
+  window.receberPedido = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Este pedido já foi recebido.', false);
+    const v = calcOrder(o);
+    if (!confirm(`Receber ${money(v.fat)} do pedido ${o.pedido} · ${o.cliente}?\n\nEntra na Caixa como Vendas e o pedido trava.`)) return;
+    o.isFinalized = true; o.finalizedAt = new Date().toISOString(); o.receivableAmount = v.fat;
+    db.txs.unshift({ id: String(Date.now()), type: 'income', desc: `Recebimento ${o.pedido} · ${o.cliente}`, amount: v.fat, date: todayISO(), accountId: 'caixa', cat: 'Vendas', status: 'paid' });
+    persistDB(); renderAll(); showToast('Pedido recebido!');
+  };
+
+  window.deleteOrder = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Pedido recebido não se exclui — só estorna.', false);
+    const r = prompt(`Excluir o pedido ${o.pedido} · ${o.cliente}?\n\nSai do faturamento e do lucro.\n\nDigite EXCLUIR para confirmar.`);
+    if (String(r || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
+    db.orders = db.orders.filter(x => String(x.id) !== String(id));
+    persistDB(); renderAll(); showToast('Pedido excluído.');
   };
 
   window.renderOrders = function() {
@@ -831,9 +874,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const list = db.orders.filter(o => !q || (o.pedido || '').toLowerCase().includes(q) || (o.cliente || '').toLowerCase().includes(q));
     document.getElementById('ord-list').innerHTML = list.length ? list.map(o => {
       const v = calcOrder(o);
-      return `<div class="p-4 flex justify-between items-center gap-3"><div class="min-w-0"><p class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${esc(o.pedido)} · ${esc(o.cliente)}</p><p class="text-[11px] text-slate-500">${fmtDate(o.date)} · Fat: ${money(v.fat)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-black ${v.lucro >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${money(v.lucro)}</span><button type="button" onclick="deleteOrder('${esc(o.id)}')" class="text-xs bg-rose-500/15 text-rose-500 font-bold px-2 py-1 rounded-lg cursor-pointer">✕</button></div></div>`;
+      const selo = o.isFinalized
+        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">Recebido</span>'
+        : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">Cadastrado</span>';
+      const acoes = o.isFinalized
+        ? '<span class="text-[10px] text-slate-400 font-bold">Recibo</span>'
+        : `<button type="button" onclick="addFrete('${esc(o.id)}')" class="text-[10px] bg-slate-200/80 dark:bg-slate-700 font-bold px-2 py-1 rounded-lg cursor-pointer">+ Frete</button><button type="button" onclick="receberPedido('${esc(o.id)}')" class="text-[10px] bg-emerald-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Receber</button><button type="button" onclick="deleteOrder('${esc(o.id)}')" class="text-xs bg-rose-500/15 text-rose-500 font-bold px-2 py-1 rounded-lg cursor-pointer">✕</button>`;
+      return `<div class="p-4 space-y-1.5"><div class="flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${esc(o.pedido)} · ${esc(o.cliente)}</p><p class="text-[11px] text-slate-500">${fmtDate(o.saida || o.date)} · Fat: ${money(v.fat)}</p></div><div class="flex items-center gap-2 shrink-0">${selo}</div></div><div class="flex justify-between items-center gap-2"><span class="text-[10px] text-slate-500">Frete pago: ${money(v.fretePago)} · previsto ${money(v.fretePrevisto)}</span><div class="flex items-center gap-1.5 shrink-0">${acoes}</div></div><div class="flex justify-between items-center"><span class="text-[11px] font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Lucro ${money(v.lucro)}</span><span class="text-[10px] text-slate-400">custo ${money(v.inv)}</span></div></div>`;
     }).join('') : '<p class="p-10 text-center text-sm text-slate-400">Nenhum pedido encontrado.</p>';
   };
+  // ===== FIM DO TRECHO 06 =====
+
 
   function getCardStyle(id) {
     if (id === 'cash') return 'from-emerald-600 to-emerald-400';
