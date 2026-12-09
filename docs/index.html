@@ -508,9 +508,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       chip.textContent = `Cartão ${cardMatch.name}`; chip.classList.remove('hidden');
       quickCardId = cardMatch.id; openQuickPanel('card', cardMatch.name);
     } else {
-      chip.textContent = 'Busca'; chip.classList.remove('hidden'); closeQuickPanel();
+            chip.textContent = 'Busca'; chip.classList.remove('hidden'); quickMode = null;
+      document.getElementById('qrDynamicPanel').classList.add('hidden');
+      document.getElementById('qrLatestObsRow').classList.remove('hidden');
     }
-
     if (!quickMode) {
       const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 4);
       const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
