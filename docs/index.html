@@ -619,7 +619,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
 
   // ===== TRECHO 07 — FINANÇAS (INÍCIO) =====
-  const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'A Classificar'];
+    const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'Fatura herdada', 'A Classificar'];
 
   window.calcTeto = function(ym) {
     const mes = ym || todayISO().slice(0, 7);
@@ -794,7 +794,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   };
 
 
-  window.openCardModal = function(id) {
+    window.openCardModal = function(id) {
     const c = db.cards.find(x => x.id === id); if (!c) return;
     document.getElementById('cardEditId').value = c.id;
     document.getElementById('cardModalTitle').textContent = `Cartão · ${c.name}`;
@@ -802,17 +802,37 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('cardDetBill').textContent = money(c.bill);
     document.getElementById('cardDetAvail').textContent = money(Math.max(0, c.limit - c.bill));
     document.getElementById('cardPayAcc').innerHTML = db.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+
+    const box = document.querySelector('#cardModal .qr-subbox');
+    let hist = document.getElementById('cardHistBox');
+    if (!hist && box) {
+      hist = document.createElement('div');
+      hist.id = 'cardHistBox';
+      hist.className = 'qr-subbox rounded-xl p-3 text-xs space-y-1.5 max-h-44 overflow-y-auto';
+      box.insertAdjacentElement('afterend', hist);
+    }
+    if (hist) {
+      const lista = Array.isArray(c.history) ? c.history.slice(0, 30) : [];
+      hist.innerHTML = '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Compras no cartão</p>' +
+        (lista.length
+          ? lista.map(h => `<div class="flex justify-between gap-2"><span class="truncate">${esc(h.note || 'Compra')}</span><span class="font-bold shrink-0">${money(h.amount)}</span></div>`).join('')
+          : '<p class="text-slate-400">Nenhuma compra registrada.</p>');
+    }
+
     document.getElementById('cardModal').classList.remove('hidden');
   };
+
   window.payCardBill = function() {
     const id = document.getElementById('cardEditId').value, c = db.cards.find(x => x.id === id), acc = document.getElementById('cardPayAcc').value;
     if (!c || c.bill <= 0) return showToast('Fatura já está zerada.', false);
     const val = c.bill;
+    const herdada = confirm(`Pagar ${money(val)} da fatura ${c.name}?\n\nOK = essa fatura é HERDADA (veio de antes do sistema)\nCancelar = é fatura do próprio sistema`);
     c.bill = 0;
     if (Array.isArray(c.history)) c.history.forEach(h => h.status = 'paid');
-    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Fatura ${c.name}`, amount: val, date: todayISO(), accountId: acc, cat: 'Fatura de cartão', status: 'paid' });
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`, amount: val, date: todayISO(), accountId: acc, cat: herdada ? 'Fatura herdada' : 'Fatura de cartão', status: 'paid' });
     persistDB(); closeModal('cardModal'); renderAll(); showToast('Fatura paga!');
   };
+
 
   window.editAccountOpening = function(id) {
     const acc = db.accounts.find(a => a.id === id); if (!acc) return;
