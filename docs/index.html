@@ -1090,7 +1090,69 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); renderAll(); showToast('Pedido excluído.');
   };
 
+    function renderInvestimentos() {
+    const box = document.getElementById('invBox');
+    if (!box) return;
+    if (!Array.isArray(db.inv)) db.inv = [{ id: 'fernanda', nome: 'Fernanda', capital: 1200, aReceber: 1500, status: 'a receber' }];
+    box.innerHTML = '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Investimentos</p>' +
+      db.inv.map(i => {
+        const lucro = (Number(i.aReceber) || 0) - (Number(i.capital) || 0);
+        return `<div class="qr-subbox rounded-xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(i.nome)}</p><p class="text-[10px] text-slate-500">${esc(i.status || '')} · capital ${money(i.capital)} · a receber ${money(i.aReceber)}</p></div><div class="text-right shrink-0"><p class="text-xs font-black ${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(lucro)}</p><div class="flex gap-1 mt-1"><button type="button" onclick="aportarInv('${esc(i.id)}')" class="text-[10px] bg-slate-800 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Aportar</button><button type="button" onclick="retornoInv('${esc(i.id)}')" class="text-[10px] bg-emerald-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Retorno</button></div></div></div>`;
+      }).join('');
+  }
+
+  window.aportarInv = function(id) {
+    const i = (db.inv || []).find(x => x.id === id); if (!i) return;
+    const vTxt = prompt(`Aporte em ${i.nome} (R$):`, '0,00');
+    if (vTxt === null) return;
+    const valor = toAmount(vTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const contas = db.accounts.filter(a => !a.hidden);
+    const escolha = prompt(`Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    i.capital = Math.round(((Number(i.capital) || 0) + valor) * 100) / 100;
+    i.aReceber = Math.round(((Number(i.aReceber) || 0) + valor) * 100) / 100;
+    i.status = 'a receber';
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), accountId: acc.id, cat: 'Aporte', status: 'paid' });
+    persistDB(); renderAll(); showToast('Aporte registrado (neutro).');
+  };
+
+  window.retornoInv = function(id) {
+    const i = (db.inv || []).find(x => x.id === id); if (!i) return;
+    const vTxt = prompt(`Quanto voltou de ${i.nome} (R$)?`, String(i.aReceber || '0,00'));
+    if (vTxt === null) return;
+    const valor = toAmount(vTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const contas = db.accounts.filter(a => !a.hidden);
+    const escolha = prompt(`Entrou em qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    const capital = Math.min(valor, Number(i.capital) || 0);
+    const lucro = Math.round((valor - capital) * 100) / 100;
+    if (capital > 0) db.txs.unshift({ id: String(Date.now()) + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), accountId: acc.id, cat: 'Resgate', status: 'paid' });
+    if (lucro > 0) db.txs.unshift({ id: String(Date.now()) + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), accountId: acc.id, cat: 'Investimento', status: 'paid' });
+    i.capital = Math.round(((Number(i.capital) || 0) - capital) * 100) / 100;
+    i.aReceber = 0;
+    i.status = 'recebido';
+    persistDB(); renderAll(); showToast('Retorno registrado.');
+  };
+
   window.renderOrders = function() {
+    const view = document.getElementById('view-orders');
+    if (view && !document.getElementById('invBox')) {
+      const b = document.createElement('div');
+      b.id = 'invBox';
+      b.className = 'bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-3.5 num-align';
+      const lista = document.getElementById('ord-list');
+      if (lista && lista.parentElement && lista.parentElement.parentElement) {
+        lista.parentElement.parentElement.insertAdjacentElement('afterend', b);
+      } else {
+        view.appendChild(b);
+      }
+    }
+    renderInvestimentos();
+
     let inv = 0, fat = 0, lucro = 0;
     db.orders.forEach(o => { const v = calcOrder(o); inv += v.inv; fat += v.fat; lucro += v.lucro; });
     document.getElementById('ord-count').textContent = db.orders.length;
@@ -1110,6 +1172,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       return `<div class="p-4 space-y-1.5"><div class="flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${esc(o.pedido)} · ${esc(o.cliente)}</p><p class="text-[11px] text-slate-500">${fmtDate(o.saida || o.date)} · Fat: ${money(v.fat)}</p></div><div class="flex items-center gap-2 shrink-0">${selo}</div></div><div class="flex justify-between items-center gap-2"><span class="text-[10px] text-slate-500">Frete pago: ${money(v.fretePago)} · previsto ${money(v.fretePrevisto)}</span><div class="flex items-center gap-1.5 shrink-0">${acoes}</div></div><div class="flex justify-between items-center"><span class="text-[11px] font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Lucro ${money(v.lucro)}</span><span class="text-[10px] text-slate-400">custo ${money(v.inv)}</span></div></div>`;
     }).join('') : '<p class="p-10 text-center text-sm text-slate-400">Nenhum pedido encontrado.</p>';
   };
+
   // ===== FIM DO TRECHO 06 =====
 
 
