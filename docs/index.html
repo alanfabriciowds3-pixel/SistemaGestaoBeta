@@ -726,21 +726,51 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
   };
 
-  window.openPendingModal = function() {
+    window.openPendingModal = function() {
     const pend = db.txs.filter(t => t.status === 'pending');
     const list = document.getElementById('pending-list');
     if (!pend.length) { list.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Nenhuma conta pendente.</p>'; } else {
-      list.innerHTML = pend.map(t => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)} · ${esc(t.cat || '')}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Baixar</button></div></div>`).join('');
+      list.innerHTML = pend.map(t => {
+        const triagem = (t.accountId || '') === 'pending';
+        const botao = triagem
+          ? `<button type="button" onclick="classificarTx('${esc(t.id)}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">Classificar</button>`
+          : `<button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">Baixar</button>`;
+        return `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)} · ${esc(triagem ? 'A Classificar' : (t.cat || ''))}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span>${botao}</div></div>`;
+      }).join('');
     }
     document.getElementById('pendingModal').classList.remove('hidden');
   };
+
+  window.classificarTx = function(id) {
+    const t = db.txs.find(x => String(x.id) === String(id)); if (!t) return;
+    const contas = db.accounts.filter(a => !a.hidden);
+    const lista = contas.map((a, i) => `${i + 1} = ${a.name}`).join('\n');
+    const escolha = prompt(`Classificar "${t.desc}" (${money(t.amount)})\n\n${lista}`, '1');
+    if (escolha === null) return;
+    const idx = parseInt(String(escolha).trim(), 10) - 1;
+    const acc = contas[idx];
+    if (!acc) return showToast('Conta inválida.', false);
+    const catTxt = prompt('Categoria:\n1 = Gastos do dia\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', t.type === 'income' ? '4' : '1');
+    const cats = { '1': 'Gastos do dia', '2': 'Operação', '3': 'Vendas', '4': 'Outras Receitas', '5': 'Transferência' };
+    const cat = cats[String(catTxt || '').trim()] || (t.type === 'income' ? 'Outras Receitas' : 'Gastos do dia');
+    t.accountId = acc.id;
+    t.cat = cat;
+    t.status = 'paid';
+    t.date = todayISO();
+    persistDB(); renderAll();
+    if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
+    showToast(`Classificado em ${acc.name}.`);
+  };
+
   window.settleTx = function(id) {
     const tx = db.txs.find(t => String(t.id) === String(id)); if (!tx) return;
+    if ((tx.accountId || '') === 'pending') return classificarTx(id);
     tx.status = 'paid'; tx.date = todayISO();
     persistDB(); renderAll();
     if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
     showToast('Conta baixada!');
   };
+
 
   window.openCardModal = function(id) {
     const c = db.cards.find(x => x.id === id); if (!c) return;
