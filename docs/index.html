@@ -779,7 +779,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); renderFechamento(); renderAll();
     showToast(`Mês ${ym} fechado: ${money(t.consumo)}.`);
   };
-
+  window.openFinModal = function() {
   window.editTetoLimit = function() {
     const novo = prompt('Teto mensal de consumo pessoal (R$):', String(db.teto?.limit || 3000));
     if (!novo) return;
