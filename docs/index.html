@@ -596,27 +596,66 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   }
   // ===== FIM DO TRECHO 05 =====
 
-  // ===== TRECHO 07 — FINANÇAS (teto, lançamentos, transferência, cartões) =====
+  // ===== TRECHO 07 — FINANÇAS (INÍCIO) =====
+  const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'A Classificar'];
+
+  window.calcTeto = function(ym) {
+    const mes = ym || todayISO().slice(0, 7);
+    const hoje = todayISO();
+    const limit = Number(db.teto?.limit) || 3000;
+    const alerta = Number(db.teto?.alertLimit) || 1800;
+    const consumo = db.txs.reduce((s, t) => {
+      if (t.status !== 'paid' || t.type !== 'expense') return s;
+      if (!(t.date || '').startsWith(mes)) return s;
+      if (t.date > hoje) return s;
+      if (t.accountId === 'caixa') return s;
+      if (NEUTROS.includes(t.cat)) return s;
+      return s + (Number(t.amount) || 0);
+    }, 0);
+    const consumoR = Math.round(consumo * 100) / 100;
+    const restante = Math.round((limit - consumoR) * 100) / 100;
+    const pct = limit > 0 ? (consumoR / limit) * 100 : 0;
+    const noTeto = Math.abs(consumoR - limit) < 0.005;
+    let cor = '#10b981', faixa = 'verde';
+    if (noTeto) { cor = '#ef4444'; faixa = 'vermelho'; }
+    else if (pct > 100) { cor = '#8b5cf6'; faixa = 'roxo'; }
+    else if (pct >= 85) { cor = '#ec4899'; faixa = 'rosa'; }
+    else if (pct >= 75) { cor = '#f59e0b'; faixa = 'amarelo'; }
+    return { mes, limit, alerta, consumo: consumoR, restante, pct: Math.round(pct), cor, faixa, noTeto, alertou: consumoR >= alerta };
+  };
+
   window.openTetoModal = function() {
-    const ym = todayISO().slice(0, 7);
-    const cons = db.txs.filter(t => t.type === 'expense' && t.status !== 'pending' && (t.date || '').startsWith(ym) && t.cat !== 'Operação' && t.cat !== 'Transferência' && t.cat !== 'Aporte' && t.cat !== 'Resgate').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const lim = Number(db.teto?.limit) || 3000;
-    const rem = lim - cons;
-    const pct = lim > 0 ? Math.round((cons / lim) * 100) : 0;
-    document.getElementById('tetoLimitDisplay').textContent = money(lim);
-    document.getElementById('tetoConsumedDisplay').textContent = money(cons);
-    document.getElementById('tetoRemDisplay').textContent = money(rem);
-    document.getElementById('tetoRemDisplay').className = rem < 0 ? 'text-rose-500' : 'text-emerald-500';
+    const t = calcTeto();
+    const box = document.querySelector('#tetoModal .qr-subbox');
+    if (box && !document.getElementById('tetoAlertaRow')) {
+      const row = document.createElement('div');
+      row.id = 'tetoAlertaRow';
+      row.className = 'flex justify-between items-center';
+      row.innerHTML = '<span class="text-slate-500">Aviso em:</span><div class="flex items-center gap-1.5"><strong id="tetoAlertDisplay" class="text-slate-900 dark:text-white">R$ 1.800,00</strong><button type="button" onclick="editTetoAlerta()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button></div>';
+      box.insertBefore(row, box.lastElementChild);
+    }
+    document.getElementById('tetoLimitDisplay').textContent = money(t.limit);
+    document.getElementById('tetoAlertDisplay').textContent = money(t.alerta);
+    document.getElementById('tetoConsumedDisplay').textContent = money(t.consumo);
+    document.getElementById('tetoRemDisplay').textContent = money(t.restante);
+    document.getElementById('tetoRemDisplay').className = t.restante < 0 ? 'text-rose-500' : 'text-emerald-500';
     const bar = document.getElementById('tetoBar');
-    bar.style.width = Math.min(100, pct) + '%';
-    bar.className = `h-full rounded-full transition-all ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+    bar.className = 'h-full rounded-full transition-all';
+    bar.style.background = t.cor;
+    bar.style.width = Math.min(100, Math.max(0, t.pct)) + '%';
     document.getElementById('tetoModal').classList.remove('hidden');
   };
   window.editTetoLimit = function() {
-    const novo = prompt('Novo teto mensal (R$):', String(db.teto?.limit || 3000));
+    const novo = prompt('Teto mensal de consumo pessoal (R$):', String(db.teto?.limit || 3000));
     if (!novo) return;
     const v = toAmount(novo);
     if (v > 0) { db.teto.limit = v; persistDB(); openTetoModal(); renderAll(); showToast('Teto atualizado!'); }
+  };
+  window.editTetoAlerta = function() {
+    const novo = prompt('Avisar quando o consumo passar de (R$):', String(db.teto?.alertLimit || 1800));
+    if (!novo) return;
+    const v = toAmount(novo);
+    if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
   };
 
   window.openFinModal = function() {
@@ -641,15 +680,21 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const amount = toAmount(document.getElementById('fAmount').value), date = document.getElementById('fDate').value || todayISO();
     const accountId = document.getElementById('fAccount').value, status = document.getElementById('fStatus').value;
     if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
-    db.txs.unshift({ id: String(Date.now()), type, desc, amount, date, accountId, cat: type === 'income' ? 'Outras Receitas' : 'Gastos do dia', status });
+    const cat = type === 'income' ? 'Outras Receitas' : (accountId === 'caixa' ? 'Operação' : 'Gastos do dia');
+    db.txs.unshift({ id: String(Date.now()), type, desc, amount, date, accountId, cat, status });
     persistDB(); closeModal('finModal'); renderAll(); showToast('Lançamento salvo!');
   };
+
   window.deleteTx = function(id) {
-    askAppConfirm('Excluir Lançamento', 'Deseja excluir este lançamento?').then(ok => {
-      if (!ok) return;
-      db.txs = db.txs.filter(t => String(t.id) !== String(id));
-      persistDB(); renderAll(); showToast('Lançamento excluído.');
-    });
+    const tx = db.txs.find(t => String(t.id) === String(id));
+    if (!tx) return;
+    const conta = db.accounts.find(a => a.id === tx.accountId)?.name || db.cards.find(c => c.id === tx.accountId)?.name || tx.accountId;
+    const impacto = `${tx.type === 'income' ? 'Sai' : 'Volta'} ${money(tx.amount)} no saldo de ${conta}` +
+      (NEUTROS.includes(tx.cat) ? ' · (não mexe no resultado)' : ' · e mexe no resultado');
+    const resposta = prompt(`Excluir "${tx.desc}" · ${money(tx.amount)}?\n\n${impacto}\n\nDigite EXCLUIR para confirmar.`);
+    if (String(resposta || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
+    db.txs = db.txs.filter(t => String(t.id) !== String(id));
+    persistDB(); renderAll(); showToast('Lançamento excluído.');
   };
 
   window.openTransferModal = function() {
@@ -660,25 +705,32 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   };
   window.saveTransfer = function(e) {
     e.preventDefault();
-    const from = document.getElementById('tFrom').value, to = document.getElementById('tTo').value, amount = toAmount(document.getElementById('tAmount').value);
+    const from = document.getElementById('tFrom').value, to = document.getElementById('tTo').value;
+    const amount = toAmount(document.getElementById('tAmount').value);
     if (from === to) return showToast('Escolha contas diferentes.', false);
     if (amount <= 0) return showToast('Valor inválido.', false);
-    const fn = db.accounts.find(a => a.id === from)?.name || from, tn = db.accounts.find(a => a.id === to)?.name || to, now = Date.now();
+    const fn = db.accounts.find(a => a.id === from)?.name || from;
+    const tn = db.accounts.find(a => a.id === to)?.name || to;
+    const now = Date.now(), d = todayISO();
+
     if (from === 'caixa') {
-      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Pró-labore p/ ${tn}`, amount, date: todayISO(), accountId: from, cat: 'Pró-labore', status: 'paid' });
-      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Salário (de ${fn})`,  amount, date: todayISO(), accountId: to,   cat: 'Outras Receitas', status: 'paid' });
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Retirada p/ ${tn}`, amount, date: d, accountId: from, cat: 'Operação', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Entrada de ${fn}`, amount, date: d, accountId: to,   cat: 'Transferência', status: 'paid' });
+    } else if (to === 'caixa') {
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Envio p/ ${tn}`, amount, date: d, accountId: from, cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Aporte de ${fn}`, amount, date: d, accountId: to,   cat: 'Aporte', status: 'paid' });
     } else {
-      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Transf. de ${fn}`, amount, date: todayISO(), accountId: to,   cat: 'Transferência', status: 'paid' });
-      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: todayISO(), accountId: from, cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: d, accountId: from, cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Transf. de ${fn}`, amount, date: d, accountId: to,   cat: 'Transferência', status: 'paid' });
     }
-    persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência realizada!');
+    persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
   };
 
   window.openPendingModal = function() {
     const pend = db.txs.filter(t => t.status === 'pending');
     const list = document.getElementById('pending-list');
     if (!pend.length) { list.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">Nenhuma conta pendente.</p>'; } else {
-      list.innerHTML = pend.map(t => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Baixar</button></div></div>`).join('');
+      list.innerHTML = pend.map(t => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)} · ${esc(t.cat || '')}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Baixar</button></div></div>`).join('');
     }
     document.getElementById('pendingModal').classList.remove('hidden');
   };
@@ -706,7 +758,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const val = c.bill;
     c.bill = 0;
     if (Array.isArray(c.history)) c.history.forEach(h => h.status = 'paid');
-    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Fatura ${c.name}`, amount: val, date: todayISO(), accountId: acc, cat: 'Cartão', status: 'paid' });
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Fatura ${c.name}`, amount: val, date: todayISO(), accountId: acc, cat: 'Fatura de cartão', status: 'paid' });
     persistDB(); closeModal('cardModal'); renderAll(); showToast('Fatura paga!');
   };
 
@@ -734,6 +786,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     db.prefs.hidePatrimonio = db.isPatrimonioHidden;
     persistDB(); renderFinance();
   };
+  // ===== FIM DO TRECHO 07 =====
 
   // ===== TRECHO 06 — PEDIDOS =====
   function calcOrder(o) {
