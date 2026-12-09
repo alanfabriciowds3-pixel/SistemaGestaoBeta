@@ -816,10 +816,21 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); closeModal('finModal'); renderAll(); showToast('Lançamento salvo!');
   };
 
-  window.deleteTx = function(id) {
+    window.deleteTx = function(id) {
     const tx = db.txs.find(t => String(t.id) === String(id));
     if (!tx) return;
     const conta = db.accounts.find(a => a.id === tx.accountId)?.name || db.cards.find(c => c.id === tx.accountId)?.name || tx.accountId;
+    const mes = (tx.date || '').slice(0, 7);
+    const fechado = !!(db.fechamentos && db.fechamentos[mes]);
+
+    if (fechado) {
+      const r = prompt(`O mês ${mes} está FECHADO.\n\nEstornar "${tx.desc}" · ${money(tx.amount)}?\n\nO estorno lança o contrário hoje; o mês fechado não muda.\n\nDigite ESTORNAR para confirmar.`);
+      if (String(r || '').trim().toUpperCase() !== 'ESTORNAR') return showToast('Nada foi feito.', false);
+      db.txs.unshift({ id: String(Date.now()), type: tx.type === 'income' ? 'expense' : 'income', desc: `Estorno: ${tx.desc}`, amount: Number(tx.amount) || 0, date: todayISO(), accountId: tx.accountId, cat: 'Ajuste', status: 'paid' });
+      persistDB(); renderAll(); showToast('Estornado.');
+      return;
+    }
+
     const impacto = `${tx.type === 'income' ? 'Sai' : 'Volta'} ${money(tx.amount)} no saldo de ${conta}` +
       (NEUTROS.includes(tx.cat) ? ' · (não mexe no resultado)' : ' · e mexe no resultado');
     const resposta = prompt(`Excluir "${tx.desc}" · ${money(tx.amount)}?\n\n${impacto}\n\nDigite EXCLUIR para confirmar.`);
@@ -827,6 +838,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     db.txs = db.txs.filter(t => String(t.id) !== String(id));
     persistDB(); renderAll(); showToast('Lançamento excluído.');
   };
+
 
   window.openTransferModal = function() {
     const opts = db.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
