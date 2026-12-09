@@ -1272,7 +1272,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.admTab = window.admTab || 'pedidos';
   window.setAdmTab = function (t) { window.admTab = t; renderAdmin(); };
 
-  window.renderAdmin = function () {
+    renderAdmin = function () {
+
     const view = document.getElementById('view-admin');
     if (!view) return;
 
