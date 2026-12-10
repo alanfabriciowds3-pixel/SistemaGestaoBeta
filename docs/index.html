@@ -1457,7 +1457,42 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const margem = recLiq > 0 ? Math.round((lucro / recLiq) * 1000) / 10 : 0;
     return { recBruta: recBruta, frete: frete, recLiq: recLiq, despOp: despOp, lucro: lucro, margem: margem, cat: cat, nPed: nPed, lucroPed: lucroPed };
   };
-    function renderAll() {
+   window.desenhaFechamento = function () {
+    const el = document.getElementById('fechMesSel');
+    const ym = el ? el.value : todayISO().slice(0, 7);
+    const f = window.calcFechamento(ym);
+    const bd = document.getElementById('fechBody');
+    if (!bd) return;
+    const mesTxt = ym.slice(5, 7) + '/' + ym.slice(0, 4);
+    const fechado = (db.fechamentos || {})[ym];
+    const cats = Object.keys(f.cat).sort(function (a, b) { return f.cat[b].v - f.cat[a].v; });
+    const catHtml = cats.map(function (k) {
+      return '<div class="flex justify-between py-1 border-b border-slate-200/50 dark:border-slate-700/40"><span class="text-slate-600 dark:text-slate-300">' + esc(k) + ' <span class="text-slate-400">(' + f.cat[k].n + ')</span></span><span class="font-bold">' + money(f.cat[k].v) + '</span></div>';
+    }).join('');
+    const cards = db.cards.map(function (c) {
+      const lim = Number(c.limit || 0), bill = Number(c.bill || 0);
+      const pct = lim > 0 ? Math.round((bill / lim) * 100) : 0;
+      return '<div class="flex justify-between text-[11px]"><span>' + esc(c.name) + '</span><span class="num-align">Fat ' + money(bill) + ' / ' + money(lim) + ' - ' + pct + '%</span></div>';
+    }).join('');
+    const teto = calcTeto(ym);
+    const L = function (rot, val, cls) {
+      return '<div class="flex justify-between"><span class="' + (cls || 'text-slate-500') + '">' + rot + '</span><span class="font-black">' + money(val) + '</span></div>';
+    };
+    let h = '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Resultado do Negocio - ' + mesTxt + '</p>' +
+      '<div class="space-y-1.5 text-xs num-align">' +
+      L('Receita Bruta', f.recBruta) + L('(-) Frete', f.frete) +
+      L('(=) Receita Liquida', f.recLiq, 'font-bold text-slate-700 dark:text-slate-200') +
+      L('(-) Despesas Operacionais', f.despOp) +
+      '<div class="flex justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700"><span class="font-bold">(=) Lucro Liquido</span><span class="font-black ' + (f.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + money(f.lucro) + '</span></div>' +
+      '<div class="flex justify-between"><span class="text-slate-500">Margem</span><span class="font-bold">' + f.margem + '%</span></div></div>';
+    if (f.nPed === 0 && f.despOp === 0) h += '<p class="mt-3 text-center text-xs font-bold text-amber-600">Sem movimento neste mes.</p>';
+    if (catHtml) h += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-4 mb-1">Despesas do Mes</p><div class="text-[11px] num-align">' + catHtml + '</div>';
+    if (cards) h += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-4 mb-1">Cartao de Credito (informativo)</p><div class="space-y-1">' + cards + '</div>';
+    h += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-4 mb-1">Pessoal - fora do negocio</p><div class="text-[11px] num-align flex justify-between"><span class="text-slate-500">Teto consumido</span><span class="font-bold">' + money(teto.consumo) + ' de ' + money(teto.limit) + '</span></div>';
+    h += '<button type="button" onclick="fecharMesNovo(\'' + ym + '\')" class="mt-4 w-full py-2.5 rounded-xl ' + (fechado ? 'bg-slate-200 dark:bg-slate-700 text-slate-500' : 'bg-indigo-600 text-white') + ' text-xs font-extrabold">' + (fechado ? 'Mes FECHADO' : 'Fechar o mes') + '</button>';
+    bd.innerHTML = h;
+  };
+   function renderAll() {
     const userEl = document.getElementById('menu-user-name');
     if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
 
