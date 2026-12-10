@@ -1233,8 +1233,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       return `<div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl ${inc ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'} flex items-center justify-center font-bold shrink-0">${inc ? '↙' : '↗'}</div><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(t.desc)}</p><p class="text-[11px] text-slate-500 truncate">${fmtDate(t.date)} · ${esc(accName)}${t.status === 'pending' ? ' · Pendente' : ''}</p></div></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${inc ? '+' : '-'} ${money(t.amount)}</span><button type="button" onclick="deleteTx('${esc(t.id)}')" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer">✕</button></div></div>`;
     }).join('') : '<p class="p-8 text-center text-sm text-slate-400">Sem lançamentos.</p>';
   };
-
-    function renderAdmin() {
+    function renderAdminOld() {
     let fat = 0, lucro = 0;
     const cm = {};
     db.orders.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; const k = o.cliente || 'Cliente'; if (!cm[k]) cm[k] = { name: k, count: 0, lucro: 0, fat: 0 }; cm[k].count++; cm[k].lucro += v.lucro; cm[k].fat += v.fat; });
