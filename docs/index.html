@@ -792,9 +792,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const v = toAmount(novo);
     if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
   };
-  document.getElementById('fDesc').value = ''; document.getElementById('fAmount').value = '';
-    document.getElementById('fDate').value = todayISO(); document.getElementById('fStatus').value = 'paid';
-    setFinType('expense'); document.getElementById('finModal').classList.remove('hidden');
+    window.openFinModal = function() {
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fAmount').value = '';
+    document.getElementById('fDate').value = todayISO();
+    document.getElementById('fStatus').value = 'paid';
+    setFinType('expense');
+    document.getElementById('finModal').classList.remove('hidden');
   };
   window.setFinType = function(tp) {
     document.getElementById('fType').value = tp;
