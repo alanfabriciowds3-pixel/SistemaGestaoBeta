@@ -1,582 +1,1344 @@
-  // ============================================================
-  // ORQUESTRADOR CENTRAL
-  // ============================================================
-  window.renderAll = function() {
-    const nm = document.getElementById('menu-user-name');
-    if (nm) nm.textContent = (db.profile && db.profile.name) || 'Meu Perfil';
+<!DOCTYPE html>
+<!-- ===== TRECHO 00 — CABEÇALHO E ESTILO ===== -->
+<html lang="pt-BR" class="scroll-smooth dark font-medium">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sistema de Gestão Definitivo</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300CFFF'/%3E%3Ctext x='50' y='70' font-family='Arial' font-size='60' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+if (typeof tailwind !== "undefined") tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } } } }
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+ .dark header.glass{background:linear-gradient(120deg,rgba(79,70,229,.30) 0%,rgba(15,23,42,.92) 55%,rgba(2,6,23,.96) 100%);border-bottom:1px solid rgba(129,140,248,.35);box-shadow:0 8px 24px rgba(49,46,129,.35)}
+ #ord-list > div{border-left:4px solid #6366f1;background:rgba(99,102,241,.07);margin:8px;border-radius:14px;box-shadow:0 4px 12px rgba(15,23,42,.10)} 
+#splashR{position:fixed;inset:0;z-index:99999;background:#0F172A;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s ease}
+#splashR .sq{width:112px;height:112px;border-radius:28px;background:#00CFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,207,255,.25);animation:cairR .7s cubic-bezier(.55,.05,.9,.4) forwards,sumirR .3s ease .8s forwards}
+#splashR .s{font-size:72px;font-weight:900;color:#fff;font-family:Inter,Arial,sans-serif;line-height:1;animation:pularR 1.3s ease-in-out 1s forwards}
+@keyframes cairR{0%{transform:translateY(-70vh) rotate(-6deg)}85%{transform:translateY(0) rotate(0)}100%{transform:translateY(0) scaleY(.92) scaleX(1.08)}}
+@keyframes sumirR{to{background:transparent;box-shadow:none}}
+@keyframes pularR{0%{transform:translate(0,0) rotate(0)}15%{transform:translate(-16px,-22px) rotate(-10deg)}30%{transform:translate(0,0)}45%{transform:translate(16px,-22px) rotate(10deg)}60%{transform:translate(0,0)}75%{transform:translate(-10px,-14px) rotate(-6deg)}100%{transform:translate(0,0)}}
+:root{--font-scale:16px}html.font-small{--font-scale:14px}html.font-medium{--font-scale:16px}html.font-large{--font-scale:18px}html.font-xl{--font-scale:20px}
+html{font-size:var(--font-scale);touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:112px;transition:background-color .4s ease;background:radial-gradient(circle at top right,#f8fafc,#e2e8f0);background-attachment:fixed;overflow-x:hidden;word-break:break-word;touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior-x:none}
+.dark body{background:radial-gradient(1200px 620px at 100% 0%,#1c2a5e 0%,#0b1220 45%,#020617 100%)}
+.glass{background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,23,42,.08)}
+.dark .glass{background:rgba(15,23,42,.78);border-bottom:1px solid rgba(255,255,255,.08)}
+.fume-menu{background:rgba(248,250,252,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,.14);box-shadow:0 18px 40px rgba(15,23,42,.16)}
+.dark .fume-menu{background:rgba(30,41,59,.78);border:1px solid rgba(148,163,184,.24);box-shadow:0 20px 44px rgba(2,6,23,.45)}
+.qr-card{background:rgba(255,255,255,.94);border:1px solid rgba(15,23,42,.1);border-radius:20px;padding:14px;box-shadow:0 18px 40px rgba(15,23,42,.08)}
+.dark .qr-card{background:rgba(30,41,59,.88);border-color:rgba(148,163,184,.18);box-shadow:0 20px 50px rgba(2,6,23,.4)}
+.qr-panel{margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,.22)}
+.qr-pill{background:#e2e8f0;border:1px solid rgba(15,23,42,.12);color:#334155}
+.dark .qr-pill{background:#1e263d;border-color:rgba(148,163,184,.16);color:#cbd5e1}
+.qr-subbox{background:#f1f5f9;border:1px solid rgba(15,23,42,.1)}
+.dark .qr-subbox{background:#0f172a;border-color:rgba(148,163,184,.16)}
+.field{width:100%;background:#f8fafc;border:1px solid #cbd5e1;border-radius:.75rem;padding:0 1rem;font-size:.875rem;outline:none;height:46px;transition:all .2s;color:#0f172a;font-variant-numeric:tabular-nums}
+.dark .field{background:#1e293b;border-color:#334155;color:#f8fafc}
+.field:focus{border-color:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.18);background:#fff}
+.dark .field:focus{border-color:#818cf8;background:#0f172a;color:#fff}
+.lbl{font-size:.65rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
+.dark .lbl{color:#94a3b8}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:8px 4px;color:#64748b;transition:all .25s;cursor:pointer;border:none;background:transparent}
+.dark .nav-item{color:#94a3b8}
+.nav-item.active{color:#4f46e5;transform:translateY(-2px)}
+.dark .nav-item.active{color:#818cf8}
+.nav-item.active svg{stroke-width:2.5;filter:drop-shadow(0 4px 6px rgba(99,102,241,.4))}
+.scroll-x{display:flex;overflow-x:auto;gap:12px;padding-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.scroll-x::-webkit-scrollbar{display:none}
+.fin-card-uniform{width:200px;min-width:200px;max-width:200px;height:126px;min-height:126px;max-height:126px;flex:0 0 200px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;overflow:hidden;user-select:none;touch-action:manipulation}
+.card-num-boost{font-size:clamp(1.05rem,1.85vw,1.25rem)!important;line-height:1.15!important;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.animate-in{animation:fadeSlideUp .22s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.money-wrap{position:relative;display:flex;align-items:center;width:100%}
+.money-prefix{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);pointer-events:none;z-index:2}
+.num-align{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.qr-pct-fab{position:fixed;left:18px;bottom:22px;width:56px;height:56px;border-radius:9999px;border:none;background:#10b981;color:#fff;font-size:15px;font-weight:900;box-shadow:0 12px 28px rgba(16,185,129,.35);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,background .3s ease}
+.qr-nav-fab{position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:9999px;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.25);box-shadow:0 12px 28px rgba(15,23,42,.45);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,border-color .2s ease}
+html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,23,42,.14);box-shadow:0 12px 28px rgba(15,23,42,.16)}
+#bottom-nav{display:none}#bottom-nav.show{display:flex}
+#ptr-indicator{position:fixed;top:10px;left:50%;transform:translateX(-50%) translateY(-60px);width:40px;height:40px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;z-index:9999;transition:transform .2s ease;pointer-events:none}
+#ptr-indicator svg{width:20px;height:20px;stroke:#4f46e5;transition:transform .2s ease}
+#ptr-indicator.active{transform:translateX(-50%) translateY(0)}
+#ptr-indicator.loading svg{animation:spin 1s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+#ptr-indicator,#ptr-indicator.active{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:.45}
+#ptr-indicator.loading{opacity:.85}
+#ptr-indicator svg{stroke:#818cf8!important;width:18px!important;height:18px!important}
+.modal-scroll::-webkit-scrollbar{width:5px}
+.modal-scroll::-webkit-scrollbar-track{background:transparent}
+.modal-scroll::-webkit-scrollbar-thumb{background:#334155;border-radius:9999px}
+</style>
+</head>
+<body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
+<div id="splashR"><div class="sq"><div class="s">S</div></div></div>
+<div id="ptr-indicator"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg></div>
+<div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md no-print animate-in"><div id="appToastInner" class="rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 bg-emerald-900 text-white border-emerald-700"><span id="appToastText">Aviso</span><button type="button" onclick="hideToast()" class="text-slate-300 hover:text-white font-black px-1.5 cursor-pointer">✕</button></div></div>
+<div id="appConfirmModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">CONFIRMAÇÃO</p><h3 id="appConfirmTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Confirmar ação?</h3><p id="appConfirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Deseja prosseguir?</p></div><div class="flex gap-2.5"><button type="button" onclick="resolveAppConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Confirmar</button></div></div></div>
+<div id="appPromptModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[85] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">ENTRADA</p><h3 id="appPromptTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Informar</h3><p id="appPromptMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line"></p></div><input type="text" id="appPromptInput" class="field font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();resolveAppPrompt(true);}"><div class="flex gap-2.5"><button type="button" onclick="resolveAppPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" onclick="resolveAppPrompt(true)" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold cursor-pointer">OK</button></div></div></div>
+<header class="glass sticky top-0 z-30 shadow-xs no-print">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      <div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><span id="header-tab-icon-slot" class="flex items-center justify-center"></span></div>
+      <div class="min-w-0 flex-1 pr-1"><h1 id="header-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Busca Rápida</h1><p id="header-subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Busca · Operação · Cliente · Cartão · Despesa</p></div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0"><div class="relative"><button type="button" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 relative cursor-pointer"><span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow-xs num-align">0</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+        <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print animate-in">
+          <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40 flex items-center justify-between gap-2">
+            <div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-300/80">Perfil Ativo</p><p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Meu Perfil</p></div>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          </div>
+          <div class="py-1">
+            <button type="button" onclick="closeMenu();openProfileModal();" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>👤</span><span>Perfil</span></button>
+            <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>🌗</span><span id="menu-theme-label">Modo Claro</span></button>
+            <button type="button" onclick="closeMenu();openSettingsModal();" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>⚙</span><span>Configurações</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex-1 w-full space-y-5 no-print">
+  <!-- ===== TRECHO 01 — HTML DA BUSCA ===== -->
+  <div id="view-quick" class="max-w-[360px] mx-auto space-y-2.5 animate-in pb-24">
+    <section class="qr-card">
+      <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">BUSCA RÁPIDA / LANÇAMENTO</span><span id="qrModeChip" class="hidden qr-pill text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"></span></div>
+      <div class="relative flex items-center">
+        <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto, obs, ou cartão..." autocomplete="off" oninput="handleQuickInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleQuickInput();}" class="field h-10 text-xs sm:text-sm pr-9 font-semibold" />
+        <button type="button" id="qrClearBtn" onclick="clearQuickSearch()" class="hidden absolute right-2 w-6 h-6 rounded-lg qr-pill text-xs font-bold flex items-center justify-center cursor-pointer">×</button>
+      </div>
+      <div id="qrLatestObsRow" class="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+        <button type="button" onclick="openQuickPanel('obs')" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 truncate text-left cursor-pointer hover:text-brand-500"><span class="shrink-0">📝</span><span id="qrObsPreviewText" class="truncate">Sem lembretes...</span></button>
+      </div>
+      <div id="qrSearchMatches" class="hidden mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 space-y-1.5 num-align"></div>
+      <div id="qrDynamicPanel" class="hidden qr-panel space-y-2.5">
+        <div class="flex items-center justify-between gap-2"><span id="qrPanelTag" class="text-[9px] font-extrabold uppercase tracking-wider text-brand-600 dark:text-indigo-400">LANÇAMENTO</span><button type="button" onclick="closeQuickPanel()" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">Fechar</button></div>
+        <div id="qrTxPanel" class="hidden space-y-2">
+          <div><label class="lbl">Descrição</label><input type="text" id="qrTxDesc" class="field font-semibold" placeholder="Descrição..."></div>
+          <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-slate-500">R$</span><input type="text" id="qrTxVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div><div><label class="lbl">Conta</label><select id="qrTxAcc" class="field font-semibold py-0"></select></div></div>
+          <button type="button" id="qrTxSubmitBtn" onclick="confirmQuickTx()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">Registrar</button>
+        </div>
+        <div id="qrCardPanel" class="hidden space-y-2">
+          <div><label class="lbl">Compra no Cartão</label><input type="text" id="qrCardNote" class="field font-semibold" placeholder="Ex: Mercado"></div>
+          <div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-purple-500">R$</span><input type="text" id="qrCardVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div>
+          <button type="button" onclick="confirmQuickCard()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">Lançar no Cartão</button>
+        </div>
+        <div id="qrObsPanel" class="hidden space-y-2"><textarea id="qrObsInput" placeholder="Escreva seu lembrete..." class="field h-20 py-2 resize-none text-xs"></textarea><button type="button" onclick="saveObs()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">Salvar Lembrete</button><div id="qrObsList" class="space-y-1.5 max-h-44 overflow-y-auto"></div></div>
+      </div>
+    </section>
+  </div>
 
-    populateAccountSelects();
-    renderFinance();
-    renderOrders();
-    renderAdmin();
-    updateTetoFab();
-    updateObsPreview();
-    updateNotifBadge();
-    try { checkTetoNotifications(); } catch(_) {}
-  };
+  <!-- ===== VIEW PEDIDOS ===== -->
+  <div id="view-orders" class="hidden space-y-5 animate-in">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 num-align">
+      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><button type="button" onclick="openOrderModal()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/20 w-max cursor-pointer transition">+ Pedido</button><h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3></div>
+      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-slate-500 truncate">Investimento</p><h3 id="ord-inv" class="card-num-boost font-black text-slate-800 dark:text-slate-200 truncate">R$ 0,00</h3></div>
+      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-brand-600 truncate">Faturamento</p><h3 id="ord-fat" class="card-num-boost font-black text-brand-600 truncate">R$ 0,00</h3></div>
+      <div class="bg-gradient-to-br from-white/95 to-emerald-50/90 dark:from-slate-800/95 dark:to-emerald-900/30 p-3.5 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Lucro Líq.</p><h3 id="ord-profit" class="card-num-boost font-black text-emerald-700 dark:text-emerald-400 truncate">R$ 0,00</h3></div>
+    </div>
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden"><div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 bg-white/50 dark:bg-slate-800/50"><h2 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white shrink-0">Histórico de Pedidos</h2><input type="text" id="ord-search" oninput="renderOrders()" placeholder="Buscar pedido ou cliente..." class="max-w-[200px] h-9 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 text-[11px] outline-none"></div><div id="ord-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 num-align"></div></div>
+  </div>
 
-  function populateAccountSelects() {
-    const accs = (db.accounts || []).filter(a => !a.hidden);
-    const opts = accs.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
-    ['qrTxAcc', 'fAccount'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        const prev = el.value;
-        el.innerHTML = opts;
-        if (prev && accs.some(a => a.id === prev)) el.value = prev;
-      }
-    });
-  }
+  <!-- ===== VIEW FINANÇAS ===== -->
+  <div id="view-finance" class="hidden space-y-5 animate-in">
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" onclick="openFinModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md shadow-blue-500/20 flex justify-center items-center text-xs sm:text-sm cursor-pointer">+ Novo Lançamento</button>
+      <button type="button" onclick="openPendingModal()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-md shadow-amber-500/20 flex justify-center items-center text-xs sm:text-sm cursor-pointer">Contas a Pagar</button>
+    </div>
 
-  function updateObsPreview() {
-    const prev = document.getElementById('qrObsPreviewText');
-    if (!prev) return;
-    const latest = (db.obs || [])[0];
-    prev.textContent = latest ? String(latest.text || '').slice(0, 60) : 'Sem lembretes...';
-  }
+    <div>
+      <div class="flex justify-between items-center mb-2 px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Minhas Contas</h2>
+        <button type="button" onclick="openTransferModal()" class="text-[11px] font-bold text-brand-700 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-300 px-2.5 py-1.5 rounded-lg cursor-pointer">↔️ Transferir</button>
+      </div>
+      <div class="scroll-x num-align" id="accounts-container"></div>
+    </div>
 
-  function updateNotifBadge() {
-    const badge = document.getElementById('notif-badge');
-    if (!badge) return;
-    const count = (db.triagem || []).length + (db.txs || []).filter(t => t.status === 'pending').length;
-    badge.textContent = String(count);
-    badge.classList.toggle('hidden', count === 0);
-  }
+    <div>
+      <div class="flex justify-between items-center mb-2 px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cartões de Crédito</h2>
+        <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400">1x: detalhes · 2x: histórico</span>
+      </div>
+      <div class="scroll-x num-align" id="cards-container"></div>
+    </div>
 
-  function updateTetoFab() {
-    const fab = document.getElementById('qrPctFab');
-    if (!fab) return;
-    try {
-      const t = calcTeto();
-      fab.textContent = Math.round(t.pct) + '%';
-      fab.style.background = t.cor || '#10b981';
-    } catch(_) {}
-  }
-
-  // ============================================================
-  // FINANÇAS — orquestrador + renderizadores
-  // ============================================================
-  window.renderFinance = function() {
-    renderAccounts();
-    renderCards();
-    renderFinanceSummary();
-    renderFinInvestimentos();
-    renderFinanceList();
-  };
-
-  function renderAccounts() {
-    const box = document.getElementById('accounts-container');
-    if (!box) return;
-    const accs = (db.accounts || []).filter(a => !a.hidden);
-    box.innerHTML = accs.map(acc => {
-      const bal = calcBal(acc.id);
-      const bg = (acc.color && acc.color.bg) || 'linear-gradient(135deg,#4f46e5,#6366f1)';
-      return `<div class="fin-card-uniform rounded-2xl p-3.5 text-white shadow-lg relative cursor-pointer" style="background:${bg}" data-accid="${esc(acc.id)}">
-        <div class="flex justify-between items-start gap-1">
-          <p class="text-[11px] font-bold uppercase tracking-wide opacity-90 truncate">${esc(acc.name)}</p>
+    <div class="grid grid-cols-2 gap-3 num-align">
+      <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-blue-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <p class="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400 truncate">Valor Total</p>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-accedit="${esc(acc.id)}" class="opacity-80 hover:opacity-100 text-xs cursor-pointer" title="Ajustar saldo">✏️</button>
-            <button type="button" data-acccolor="${esc(acc.id)}" class="opacity-80 hover:opacity-100 text-xs cursor-pointer" title="Cor">🎨</button>
+            <button type="button" onclick="showFinanceInfo('total')" title="Informações" class="text-[11px] px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/80 cursor-pointer">ℹ️</button>
+            <button type="button" id="btn-patrimonio-eye" onclick="togglePatrimonioEye()" class="text-xs px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/80 cursor-pointer">👁️</button>
           </div>
         </div>
-        <p class="text-[9px] opacity-80">Saldo disponível</p>
-        <p class="text-base font-black truncate num-align">${money(bal)}</p>
-      </div>`;
-    }).join('');
-    box.querySelectorAll('[data-accid]').forEach(el => {
-      el.addEventListener('click', e => {
-        if (e.target.closest('[data-accedit],[data-acccolor]')) return;
-        handleAccountTap(el.dataset.accid);
-      });
-    });
-    box.querySelectorAll('[data-accedit]').forEach(b => {
-      b.addEventListener('click', e => { e.stopPropagation(); editAccountOpening(b.dataset.accedit); });
-    });
-    box.querySelectorAll('[data-acccolor]').forEach(b => {
-      b.addEventListener('click', e => { e.stopPropagation(); openColorModal('account', b.dataset.acccolor); });
-    });
-  }
+        <h3 id="fin-patrimonio" class="card-num-boost font-black text-slate-900 dark:text-white truncate mt-1">R$ 0,00</h3>
+      </div>
 
-  function renderCards() {
-    const box = document.getElementById('cards-container');
-    if (!box) return;
-    box.innerHTML = (db.cards || []).map(c => {
-      const bill = Number(c.bill) || 0;
-      const limit = Number(c.limit) || 0;
-      const avail = Math.max(0, limit - bill);
-      const bg = (c.color && c.color.bg) || 'linear-gradient(135deg,#7c3aed,#a855f7)';
-      return `<div class="fin-card-uniform rounded-2xl p-3.5 text-white shadow-lg relative cursor-pointer" style="background:${bg}" data-cardid="${esc(c.id)}">
-        <div class="flex justify-between items-start gap-1">
-          <p class="text-[11px] font-bold uppercase tracking-wide opacity-90 truncate">${esc(c.name)}</p>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-cardedit="${esc(c.id)}" class="opacity-80 hover:opacity-100 text-xs cursor-pointer" title="Ajustar cartão">✏️</button>
-            <button type="button" data-cardcolor="${esc(c.id)}" class="opacity-80 hover:opacity-100 text-xs cursor-pointer" title="Cor">🎨</button>
+      <div id="fin-receber-card" class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-amber-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between transition-opacity">
+        <div class="flex items-center justify-between gap-1">
+          <p class="text-[10px] font-bold uppercase text-amber-600 truncate">A Receber</p>
+          <button type="button" onclick="showFinanceInfo('receber')" title="Informações" class="text-[11px] px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/80 cursor-pointer shrink-0">ℹ️</button>
+        </div>
+        <h3 id="fin-receber" class="card-num-boost font-black text-amber-600 truncate mt-1">R$ 0,00</h3>
+      </div>
+    </div>
+
+    <div id="fin-investimentos-wrap" class="hidden bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-3.5 num-align space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Investimentos</h2>
+        <span class="text-[10px] font-bold text-emerald-600">Ativos</span>
+      </div>
+      <div id="fin-investimentos-list" class="space-y-1.5"></div>
+    </div>
+
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+      <div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex flex-wrap justify-between items-center gap-2 bg-white/50 dark:bg-slate-800/50">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Extrato e Lançamentos</h2>
+          <p class="text-[10px] text-slate-400">Temporário · guarda 45 dias (definitivo na Admin)</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="fin-period" onchange="renderFinance()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="45">Últimos 45 dias</option>
+          </select>
+          <select id="fin-filter" onchange="renderFinance()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+            <option value="all">Tudo</option>
+            <option value="income">Receitas</option>
+            <option value="expense">Despesas</option>
+          </select>
+        </div>
+      </div>
+      <div id="fin-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-[420px] overflow-y-auto num-align"></div>
+    </div>
+  </div>
+
+  <!-- ===== VIEW ADMINISTRAÇÃO (REFEITA) ===== -->
+  <div id="view-admin" class="hidden space-y-5 animate-in">
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-4 num-align">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Conta Negócio</p>
+          <p id="adm-cn-mes" class="text-xs font-bold text-slate-900 dark:text-white">—</p>
+        </div>
+        <button type="button" onclick="openFechamento()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-md cursor-pointer">📅 Fechamento</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div><p class="text-[10px] uppercase font-bold text-slate-500">Entradas</p><p id="adm-cn-ent" class="text-sm font-black text-emerald-600">R$ 0,00</p></div>
+        <div><p class="text-[10px] uppercase font-bold text-slate-500">Saídas</p><p id="adm-cn-sai" class="text-sm font-black text-rose-600">R$ 0,00</p></div>
+        <div><p class="text-[10px] uppercase font-bold text-slate-500">Resultado</p><p id="adm-cn-res" class="text-sm font-black text-slate-900 dark:text-white">R$ 0,00</p></div>
+      </div>
+    </div>
+    <button type="button" onclick="openBens()" class="w-full bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-3.5 flex items-center justify-between gap-2 cursor-pointer">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg">🏛</span>
+        <div class="text-left"><p class="text-xs font-extrabold text-slate-900 dark:text-white">Gerenciar Bens</p><p class="text-[10px] text-slate-500">Patrimônio · não afeta o caixa</p></div>
+      </div>
+      <span class="text-xs font-black text-emerald-600 num-align" id="adm-bens-total">R$ 0,00</span>
+    </button>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" data-adm-tab="pedidos" onclick="setAdmTab('pedidos')" class="py-2.5 rounded-xl text-xs font-extrabold">Pedidos</button>
+      <button type="button" data-adm-tab="relatorio" onclick="setAdmTab('relatorio')" class="py-2.5 rounded-xl text-xs font-extrabold">Relatório Financeiro</button>
+    </div>
+    <div id="adm-tab-pedidos" class="space-y-3">
+      <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 dark:border-slate-700"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Histórico de Pedidos</h2></div>
+        <div id="adm-historico" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-96 overflow-y-auto num-align"></div>
+      </div>
+      <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 dark:border-slate-700"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ranking de Clientes</h2></div>
+        <div id="adm-ranking" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-96 overflow-y-auto num-align"></div>
+      </div>
+    </div>
+    <div id="adm-tab-relatorio" class="hidden space-y-3">
+      <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-4 num-align">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Investimentos</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div><p class="text-[10px] uppercase font-bold text-slate-500">Aplicado</p><p id="adm-inv-apl" class="text-sm font-black text-slate-900 dark:text-white">R$ 0,00</p></div>
+          <div><p class="text-[10px] uppercase font-bold text-slate-500">Retornado</p><p id="adm-inv-ret" class="text-sm font-black text-emerald-600">R$ 0,00</p></div>
+          <div><p class="text-[10px] uppercase font-bold text-slate-500">Em aberto</p><p id="adm-inv-open" class="text-sm font-black text-amber-600">R$ 0,00</p></div>
+        </div>
+        <div id="adm-inv-list" class="mt-3 space-y-1.5"></div>
+      </div>
+      <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Histórico Financeiro</h2>
+            <p class="text-[10px] text-slate-400">Toque em um item para abrir os detalhes</p>
+          </div>
+          <select id="adm-rel-filter" onchange="renderAdmRelatorio()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold"><option value="all">Tudo</option></select>
+        </div>
+        <div id="adm-rel-list" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-[28rem] overflow-y-auto num-align"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== MODAIS ===== -->
+<div id="finModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 max-h-[92vh] overflow-y-auto">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+      <h3 class="font-bold text-slate-900 dark:text-white text-sm">Novo Lançamento</h3>
+      <button type="button" onclick="closeModal('finModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
+    </div>
+    <form onsubmit="saveFinTx(event)" class="p-5 space-y-3.5 num-align">
+      <input type="hidden" id="fType" value="expense">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btn-type-income" onclick="setFinType('income')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-500 cursor-pointer">+ Receita</button>
+        <button type="button" id="btn-type-expense" onclick="setFinType('expense')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 cursor-pointer">− Despesa</button>
+      </div>
+      <div>
+        <label class="lbl">Descrição</label>
+        <input type="text" id="fDesc" required placeholder="Ex: Internet..." class="field">
+      </div>
+      <div>
+        <label class="lbl">Categoria</label>
+        <select id="fCategory" required class="field text-xs font-semibold"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Valor (R$)</label>
+          <div class="money-wrap">
+            <span class="money-prefix text-xs font-extrabold text-brand-600">R$</span>
+            <input type="text" id="fAmount" inputmode="decimal" required placeholder="0,00" class="field pl-10 font-bold">
           </div>
         </div>
-        <p class="text-[9px] opacity-80">Vence dia ${c.dueDay || '—'}</p>
-        <div class="space-y-0.5">
-          <p class="text-[9px] opacity-80">Fatura</p>
-          <p class="text-base font-black truncate num-align">${money(bill)}</p>
+        <div>
+          <label class="lbl">Data</label>
+          <input type="date" id="fDate" required class="field text-xs">
         </div>
-        <p class="text-[9px] opacity-90 num-align">Disponível: ${money(avail)}</p>
-      </div>`;
-    }).join('');
-    box.querySelectorAll('[data-cardid]').forEach(el => {
-      el.addEventListener('click', e => {
-        if (e.target.closest('[data-cardedit],[data-cardcolor]')) return;
-        handleCardTap(el.dataset.cardid);
-      });
-    });
-    box.querySelectorAll('[data-cardedit]').forEach(b => {
-      b.addEventListener('click', e => { e.stopPropagation(); openEditCardModal(b.dataset.cardedit); });
-    });
-    box.querySelectorAll('[data-cardcolor]').forEach(b => {
-      b.addEventListener('click', e => { e.stopPropagation(); openColorModal('card', b.dataset.cardcolor); });
-    });
-  }
-
-  function renderFinanceSummary() {
-    const totalContas = (db.accounts || []).filter(a => !a.hidden).reduce((s, a) => s + calcBal(a.id), 0);
-    const aReceber = (db.orders || []).filter(o => !o.isFinalized).reduce((s, o) => s + calcOrder(o).fat, 0);
-    const total = Math.round((totalContas + aReceber) * 100) / 100;
-    const el = document.getElementById('fin-patrimonio');
-    if (el) el.textContent = db.isPatrimonioHidden ? '••••••' : money(total);
-    const rc = document.getElementById('fin-receber');
-    if (rc) rc.textContent = money(aReceber);
-    const card = document.getElementById('fin-receber-card');
-    if (card) card.style.opacity = aReceber > 0 ? '1' : '0.55';
-  }
-
-  function renderFinInvestimentos() {
-    const wrap = document.getElementById('fin-investimentos-wrap');
-    const list = document.getElementById('fin-investimentos-list');
-    if (!wrap || !list) return;
-    const invs = (db.inv || []).filter(i => (i.status || 'ativo') !== 'recebido');
-    if (!invs.length) { wrap.classList.add('hidden'); return; }
-    wrap.classList.remove('hidden');
-    list.innerHTML = invs.map(i => `
-      <div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/60 dark:border-slate-700/60 last:border-0">
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${esc(i.nome || 'Investimento')}</p>
-          <p class="text-[10px] text-slate-400 truncate">${esc(i.status || 'ativo')} · capital ${money(i.capital || 0)}</p>
-        </div>
-        <span class="text-xs font-black text-emerald-600 shrink-0 num-align">${money(i.aReceber || 0)}</span>
       </div>
-    `).join('');
-  }
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Conta</label>
+          <select id="fAccount" class="field text-xs font-semibold"></select>
+        </div>
+        <div>
+          <label class="lbl">Situação</label>
+          <select id="fStatus" class="field text-xs font-semibold">
+            <option value="paid">Pago / Recebido</option>
+            <option value="pending">Pendente</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar Lançamento</button>
+    </form>
+  </div>
+</div>
 
-  function renderFinanceList() {
-    const box = document.getElementById('fin-list');
-    if (!box) return;
-    const period = Number(document.getElementById('fin-period')?.value || 30);
-    const filter = document.getElementById('fin-filter')?.value || 'all';
-    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - period);
-    const cutoffIso = cutoff.toISOString().slice(0, 10);
-    let txs = (db.txs || []).filter(t => !t.date || t.date >= cutoffIso);
-    if (filter === 'income')  txs = txs.filter(t => t.type === 'income');
-    if (filter === 'expense') txs = txs.filter(t => t.type === 'expense');
-    txs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    if (!txs.length) {
-      box.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-6">Sem lançamentos no período.</p>';
-      return;
-    }
-    box.innerHTML = txs.slice(0, 100).map(t => {
-      const acc = db.accounts.find(a => a.id === t.accountId);
-      const card = db.cards.find(c => c.id === t.accountId);
-      const accName = acc?.name || (card ? `Cartão ${card.name}` : t.accountId || '—');
-      const sign = t.type === 'income' ? '+' : '−';
-      const cls = t.type === 'income' ? 'text-emerald-600' : 'text-rose-500';
-      return `<div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-700/30 cursor-pointer" data-txid="${esc(t.id)}">
-        <div class="flex justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${esc(shortenDesc(t.desc))}</p>
-            <p class="text-[10px] text-slate-400 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(accName)} · ${esc(t.cat || '—')}</p>
+<div id="transferModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Transferir entre Contas</h3><button type="button" onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveTransfer(event)" class="p-5 space-y-4 num-align"><div><label class="lbl">Origem</label><select id="tFrom" onchange="updateTransferHint()" class="field font-semibold"></select></div><p id="tTransferHint" class="hidden text-[11px] font-bold text-amber-600 bg-amber-500/10 px-3 py-2 rounded-xl">Saindo da Caixa Econômica: registra como despesa (Pró-labore / Retirada).</p><div><label class="lbl">Destino</label><select id="tTo" class="field font-semibold"></select></div><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-brand-600">R$</span><input type="text" id="tAmount" inputmode="decimal" required placeholder="0,00" class="field pl-10 font-bold"></div></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Confirmar Transferência</button></form></div></div>
+
+<div id="pendingModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Contas a Pagar</h3><button type="button" onclick="closeModal('pendingModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><div id="pending-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto num-align"></div></div></div>
+
+<div id="baixarModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[65] flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3.5 num-align">
+    <div class="flex justify-between items-center">
+      <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Baixar Conta</h3>
+      <button type="button" onclick="closeModal('baixarModal')" class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">×</button>
+    </div>
+    <input type="hidden" id="bxTxId">
+    <div class="qr-subbox rounded-xl p-3 text-xs space-y-1">
+      <p id="bxDesc" class="font-bold truncate">—</p>
+      <p class="text-slate-500">Conta: <strong id="bxAcc" class="text-slate-800 dark:text-white">—</strong></p>
+      <p class="text-slate-500">Valor: <strong id="bxVal" class="text-rose-500">R$ 0,00</strong></p>
+    </div>
+    <div>
+      <label class="lbl">Forma de Pagamento</label>
+      <select id="bxForma" class="field font-semibold">
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Débito">Débito</option>
+        <option value="Crédito">Crédito</option>
+        <option value="Boleto">Boleto</option>
+      </select>
+    </div>
+    <p class="text-[10px] text-slate-400">O valor sai da conta pré-cadastrada neste momento.</p>
+    <button type="button" onclick="confirmBaixarTx()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold cursor-pointer">Confirmar Baixa</button>
+  </div>
+</div>
+
+<div id="tetoModal" onclick="if(event.target.id==='tetoModal')closeModal('tetoModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="qr-card w-full max-w-md space-y-3.5 num-align max-h-[90vh] overflow-y-auto modal-scroll">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">CONTROLE DE TETO · PESSOAL</p>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white">Teto de Gasto</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="tetoMesSel" onchange="renderTetoModal(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer"></select>
+        <button type="button" onclick="closeModal('tetoModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <div class="qr-subbox rounded-xl p-3 space-y-2 text-xs">
+      <div class="flex justify-between items-center">
+        <span class="text-slate-500">Teto (Limite):</span>
+        <div class="flex items-center gap-1.5">
+          <strong id="tetoLimitDisplay" class="text-slate-900 dark:text-white">R$ 3.000,00</strong>
+          <button type="button" onclick="editTetoLimit()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button>
+        </div>
+      </div>
+      <div id="tetoAlertaRow" class="flex justify-between items-center">
+        <span class="text-slate-500">Alerta em:</span>
+        <div class="flex items-center gap-1.5">
+          <strong id="tetoAlertDisplay" class="text-slate-900 dark:text-white">R$ 1.800,00</strong>
+          <button type="button" onclick="editTetoAlerta()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button>
+        </div>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-500">Consumido no mês:</span>
+        <strong id="tetoConsumedDisplay" class="text-rose-500">R$ 0,00</strong>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-500">Restante:</span>
+        <strong id="tetoRemDisplay" class="text-emerald-500">R$ 3.000,00</strong>
+      </div>
+      <div class="pt-1 space-y-1">
+        <div class="flex justify-between text-[10px] font-bold">
+          <span class="text-slate-400">Uso do teto</span>
+          <span id="tetoPctDisplay" class="text-emerald-500">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+          <div id="tetoBar" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico em tempo real por categoria pessoal -->
+    <div class="qr-subbox rounded-xl p-3 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Gráfico de Consumo Pessoal</p>
+        <span id="tetoChartCount" class="text-[10px] font-bold text-slate-400">0 gasto(s)</span>
+      </div>
+      <div id="tetoChartBars" class="space-y-2"></div>
+    </div>
+
+    <!-- Lista em tempo real dos gastos pessoais que entram no teto -->
+    <div class="qr-subbox rounded-xl p-3 space-y-2 text-xs">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Detalhamento (só consumo pessoal)</p>
+      <div id="tetoTxList" class="space-y-1.5 max-h-48 overflow-y-auto modal-scroll"></div>
+    </div>
+  </div>
+</div>
+
+<div id="cardModal" onclick="if(event.target.id==='cardModal')closeModal('cardModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4 num-align">
+    <div class="flex justify-between items-center">
+      <h3 id="cardModalTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Cartão</h3>
+      <button type="button" onclick="closeModal('cardModal')" class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">×</button>
+    </div>
+    <input type="hidden" id="cardEditId">
+    <div class="qr-subbox rounded-xl p-3 text-xs space-y-1.5">
+      <div class="flex justify-between"><span class="text-slate-500">Limite:</span><strong id="cardDetLimit">R$ 0,00</strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Vencimento:</span><strong id="cardDetDue">Dia 10</strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Fatura Atual:</span><strong id="cardDetBill" class="text-purple-500">R$ 0,00</strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Disponível:</span><strong id="cardDetAvail" class="text-emerald-500">R$ 0,00</strong></div>
+    </div>
+    <div class="space-y-2">
+      <label class="lbl">Valor a Pagar (R$)</label>
+      <div class="money-wrap">
+        <span class="money-prefix text-xs font-extrabold text-purple-500">R$</span>
+        <input type="text" id="cardPayVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold text-purple-500">
+      </div>
+      <label class="lbl">Pagar Fatura usando qual conta?</label>
+      <select id="cardPayAcc" class="field font-semibold"></select>
+      <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+        <input type="checkbox" id="cardPayInherited" class="rounded accent-purple-600">
+        <span>Fatura herdada (veio de antes do sistema)</span>
+      </label>
+      <button type="button" onclick="payCardBill()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold cursor-pointer">💳 Pagar Fatura</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: AJUSTAR CARTÃO ===== -->
+<div id="editCardModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+      <h3 class="font-bold text-slate-900 dark:text-white text-sm">Ajustar Cartão</h3>
+      <button type="button" onclick="closeModal('editCardModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
+    </div>
+    <form onsubmit="saveEditCard(event)" class="p-5 space-y-3.5 num-align">
+      <input type="hidden" id="ecId">
+      <div>
+        <label class="lbl">Cartão <span class="text-[9px] font-normal normal-case text-slate-400">nome fixo</span></label>
+        <input type="text" id="ecName" readonly class="field font-bold opacity-75 cursor-not-allowed">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Limite (R$)</label>
+          <input type="text" id="ecLimit" inputmode="decimal" required class="field font-bold">
+        </div>
+        <div>
+          <label class="lbl">Vencimento (1 a 31)</label>
+          <input type="number" id="ecDue" min="1" max="31" required class="field font-bold">
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Fatura Atual (R$) <span class="text-[9px] font-normal normal-case text-slate-400">fatura herdada</span></label>
+        <div class="money-wrap">
+          <span class="money-prefix text-xs font-extrabold text-purple-500">R$</span>
+          <input type="text" id="ecBill" inputmode="decimal" required class="field pl-10 font-bold text-purple-500">
+        </div>
+      </div>
+      <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: HISTÓRICO DE COMPRAS DO CARTÃO ===== -->
+<div id="cardHistoryModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[85vh] overflow-y-auto num-align">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-500">HISTÓRICO DE COMPRAS</p>
+        <h3 id="chTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Cartão</h3>
+      </div>
+      <button type="button" onclick="closeModal('cardHistoryModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
+    </div>
+    <div id="chBody" class="space-y-2"></div>
+    <button type="button" onclick="closeModal('cardHistoryModal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold cursor-pointer">Fechar</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: EXTRATO DA CONTA (2x TOQUE) ===== -->
+<div id="accountStatementModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3.5 max-h-[88vh] overflow-y-auto num-align">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">EXTRATO DA CONTA</p>
+        <h3 id="asTitle" class="font-extrabold text-slate-900 dark:text-white text-base">Conta</h3>
+      </div>
+      <button type="button" onclick="closeModal('accountStatementModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
+    </div>
+    <div class="qr-subbox rounded-xl p-3 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-slate-500">Saldo atual</span>
+        <strong id="asBalance" class="text-base font-black text-slate-900 dark:text-white">R$ 0,00</strong>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-xs">
+        <div><span class="text-slate-500 block text-[10px] font-bold uppercase">Entradas (+)</span><strong id="asInTotal" class="text-emerald-600 font-black">R$ 0,00</strong></div>
+        <div class="text-right"><span class="text-slate-500 block text-[10px] font-bold uppercase">Saídas (−)</span><strong id="asOutTotal" class="text-rose-600 font-black">R$ 0,00</strong></div>
+      </div>
+    </div>
+    <div class="space-y-1.5">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Entradas (+)</p>
+      <div id="asInList" class="space-y-1 max-h-40 overflow-y-auto"></div>
+    </div>
+    <div class="space-y-1.5">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Saídas (−)</p>
+      <div id="asOutList" class="space-y-1 max-h-40 overflow-y-auto"></div>
+    </div>
+    <button type="button" onclick="closeModal('accountStatementModal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Fechar</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: PERSONALIZAÇÃO DE COR ===== -->
+<div id="colorModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">PERSONALIZAR COR</p>
+        <h3 id="cmTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Card</h3>
+      </div>
+      <button type="button" onclick="closeModal('colorModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
+    </div>
+    <div class="qr-subbox rounded-xl p-3 space-y-2">
+      <label class="lbl">Cor livre</label>
+      <div class="flex items-center gap-2">
+        <input type="color" id="cmFreeColor" value="#4f46e5" class="w-12 h-10 rounded-lg border-0 bg-transparent cursor-pointer">
+        <button type="button" onclick="applyFreeColor()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer">Aplicar Cor Livre</button>
+      </div>
+    </div>
+    <div class="space-y-2">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Instituições e Bandeiras</p>
+      <div id="cmPresets" class="grid grid-cols-3 gap-2"></div>
+    </div>
+    <div class="flex gap-2 pt-1">
+      <button type="button" onclick="resetCardColor()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Padrão</button>
+      <button type="button" onclick="closeModal('colorModal')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Concluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: EXCLUIR LANÇAMENTO (COM IMPACTO + DIGITAR EXCLUIR) ===== -->
+<div id="deleteTxModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[75] flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3.5 num-align">
+    <div>
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">EXCLUSÃO</p>
+      <h3 id="dtxTitle" class="text-sm font-black text-slate-900 dark:text-white mt-0.5">Excluir lançamento?</h3>
+      <p id="dtxImpact" class="text-xs text-slate-500 dark:text-slate-300 mt-2 qr-subbox rounded-xl p-2.5"></p>
+    </div>
+    <input type="hidden" id="dtxId">
+    <div>
+      <label class="lbl">Digite <span class="text-rose-500">EXCLUIR</span> para confirmar</label>
+      <input type="text" id="dtxConfirmInput" placeholder="EXCLUIR" class="field font-extrabold uppercase">
+    </div>
+    <div class="flex gap-2">
+      <button type="button" onclick="closeModal('deleteTxModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+      <button type="button" onclick="confirmDeleteTx()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: DETALHE DO GRUPO NO EXTRATO ===== -->
+<div id="groupTxModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[85vh] overflow-y-auto num-align">
+    <div class="flex justify-between items-center">
+      <div>
+        <p id="gtxSub" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">DETALHES DO GRUPO</p>
+        <h3 id="gtxTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Lançamentos</h3>
+      </div>
+      <button type="button" onclick="closeModal('groupTxModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
+    </div>
+    <div id="gtxList" class="divide-y divide-slate-100 dark:divide-slate-700/50"></div>
+    <button type="button" onclick="closeModal('groupTxModal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold cursor-pointer">Fechar</button>
+  </div>
+</div>
+
+<div id="editBalanceModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 id="editBalTitle" class="font-bold text-slate-900 dark:text-white text-sm">Ajustar Saldo</h3><button type="button" onclick="closeModal('editBalanceModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveEditBalance(event)" class="p-5 space-y-4 num-align"><input type="hidden" id="editBalAccId"><div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs"><span class="text-slate-500 font-bold">Saldo Atual:</span><strong id="editBalCurrent" class="text-slate-900 dark:text-white">R$ 0,00</strong></div><div><label class="lbl">Novo Saldo (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-emerald-600">R$</span><input type="text" id="editBalNew" inputmode="decimal" required class="field pl-11 font-bold text-emerald-600"></div></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar Saldo</button></form></div></div>
+
+<!-- ===== PÁGINA — CADASTRO DO CLIENTE / PEDIDO (MODELO FINAL) ===== -->
+<div id="orderModal" onclick="if(event.target.id==='orderModal')closeModal('orderModal')" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 animate-in">
+  <div class="w-full max-w-md bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-slate-100">
+
+    <!-- Cabeçalho -->
+    <div class="px-4 py-3.5 border-b border-slate-800 flex items-start justify-between gap-3 bg-[#131b2e] shrink-0">
+      <div>
+        <span class="text-[11px] font-semibold tracking-wider uppercase text-indigo-400 block">
+          Conta Travada: Caixa Econômica
+        </span>
+        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+          <h3 id="orderModalTitle" class="text-base sm:text-lg font-bold text-white leading-tight">
+            Cadastro do Pedido
+          </h3>
+          <span id="oStatusBadge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+            Nasce EM ABERTO
+          </span>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('orderModal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0 cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- Corpo rolável -->
+    <form id="orderForm" onsubmit="saveOrder(event)" class="p-4 space-y-3.5 overflow-y-auto modal-scroll flex-1 num-align">
+      <input type="hidden" id="oEditId">
+
+      <!-- 1. CLIENTE -->
+      <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-400">1. Cliente</span>
+          <span class="text-[11px] text-slate-400">Chave única</span>
+        </div>
+        <div>
+          <label for="oCliente" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">
+            Nome do Cliente <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="oCliente"
+            type="text"
+            list="clientesDatalist"
+            required
+            placeholder="Nome exato (se vazio no ranking = Cliente)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition"
+          />
+          <datalist id="clientesDatalist"></datalist>
+        </div>
+      </section>
+
+      <!-- 2. VALORES -->
+      <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-400">2. Valores</span>
+          <span id="oTotalPreview" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            A Receber: R$ 0,00
+          </span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="oUSD" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+              1. Valor Bruto da Mercadoria (US$)
+            </label>
+            <input id="oUSD" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
-          <div class="text-right shrink-0">
-            <p class="text-xs font-black ${cls} num-align">${sign} ${money(t.amount)}</p>
-            ${t.status === 'pending' ? '<span class="text-[9px] font-bold text-amber-500">pendente</span>' : ''}
+
+          <div>
+            <label for="oCot" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+              2. Cotação do Dólar (R$)
+            </label>
+            <input id="oCot" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex: 5,80" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="oValorBrl" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">
+              3. Custo / Bruto em Real (R$)
+            </label>
+            <input id="oValorBrl" type="text" readonly value="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-[#161e30] border border-slate-700/60 text-sm text-slate-200 font-semibold cursor-default focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="oMargem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+                4. Margem (%)
+              </label>
+              <input id="oMargem" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Ex: 25" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="oTotalFinal" class="block text-[11px] font-semibold uppercase text-indigo-300 mb-1">
+                A Receber (R$)
+              </label>
+              <input id="oTotalFinal" type="text" readonly value="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-indigo-950/35 border border-indigo-500/35 text-sm text-indigo-200 font-semibold cursor-default focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="oFrete" class="text-[11px] font-semibold uppercase text-slate-300">
+                5. Frete Previsto / Orçamento (R$)
+              </label>
+              <span class="text-[10px] text-slate-400">Não entra na conta</span>
+            </div>
+            <input id="oFrete" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
         </div>
-      </div>`;
-    }).join('');
-    box.querySelectorAll('[data-txid]').forEach(el => {
-      el.addEventListener('click', () => openTxDetail(el.dataset.txid));
-    });
-  }
+      </section>
 
-  // ============================================================
-  // DETALHE DE LANÇAMENTO
-  // ============================================================
-  window.openTxDetail = function(id) {
-    const tx = db.txs.find(t => String(t.id) === String(id));
-    if (!tx) return;
-    const acc = db.accounts.find(a => a.id === tx.accountId);
-    const card = db.cards.find(c => c.id === tx.accountId);
-    const accName = acc?.name || (card ? `Cartão ${card.name}` : tx.accountId || '—');
-    const info = `Valor: ${money(tx.amount)}\nData: ${fmtDateTime(tx.date, tx.createdAt)}\nConta: ${accName}\nCategoria: ${tx.cat || '—'}\nStatus: ${tx.status === 'pending' ? 'Pendente' : 'Pago'}${tx.paymentMethod ? ' · ' + tx.paymentMethod : ''}\n\nDigite EXCLUIR para apagar, ou deixe em branco para fechar.`;
-    askAppPrompt(shortenDesc(tx.desc), info, '').then(res => {
-      if (res && String(res).trim().toUpperCase() === 'EXCLUIR') deleteTx(id);
-    });
-  };
-
-  // ============================================================
-  // DETALHE GENÉRICO (usado por openRecibo)
-  // ============================================================
-  window.openDetalhe = function(opts) {
-    const { titulo, subtitulo, linhas = [], extras = '' } = opts || {};
-    let modal = document.getElementById('detalheModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'detalheModal';
-      modal.className = 'fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4';
-      modal.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 num-align max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-start gap-2">
-          <div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">DETALHE</p>
-          <h3 id="detalheTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">—</h3>
-          <p id="detalheSub" class="text-[10px] text-slate-400 truncate"></p></div>
-          <button type="button" id="detalheClose" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button>
+      <!-- 3. FRETE PAGO EM TRECHOS & DIRETRIZES -->
+      <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-400">3. Frete em Trechos &amp; Diretrizes</span>
+          <span class="text-[10px] text-slate-400">Caixa Econômica</span>
         </div>
-        <div id="detalheBody" class="qr-subbox rounded-xl p-3 space-y-1 text-xs"></div>
-        <div id="detalheExtras"></div>
-      </div>`;
-      modal.addEventListener('click', e => { if (e.target.id === 'detalheModal') modal.classList.add('hidden'); });
-      document.body.appendChild(modal);
-      modal.querySelector('#detalheClose').addEventListener('click', () => modal.classList.add('hidden'));
-    }
-    modal.querySelector('#detalheTitle').textContent = titulo || 'Detalhe';
-    modal.querySelector('#detalheSub').textContent = subtitulo || '';
-    modal.querySelector('#detalheBody').innerHTML = linhas.map(l =>
-      `<div class="flex justify-between"><span class="text-slate-500">${esc(l.rot)}:</span><strong class="${l.cls || 'text-slate-900 dark:text-white'}">${esc(l.val)}</strong></div>`
-    ).join('');
-    modal.querySelector('#detalheExtras').innerHTML = extras || '';
-    modal.classList.remove('hidden');
-  };
 
-  // ============================================================
-  // ADMIN
-  // ============================================================
-  window.renderAdmin = function() {
-    const hoje = new Date();
-    const mes = hoje.toISOString().slice(0, 7);
-    const [ano, mm] = mes.split('-');
-    const nomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-    document.getElementById('adm-cn-mes').textContent = `${nomes[Number(mm)-1]} ${ano}`;
-    const txsMes = (db.txs || []).filter(t => (t.date || '').startsWith(mes) && t.status === 'paid');
-    const ent = txsMes.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const sai = txsMes.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const res = Math.round((ent - sai) * 100) / 100;
-    document.getElementById('adm-cn-ent').textContent = money(ent);
-    document.getElementById('adm-cn-sai').textContent = money(sai);
-    const resEl = document.getElementById('adm-cn-res');
-    resEl.textContent = money(res);
-    resEl.className = 'text-sm font-black ' + (res >= 0 ? 'text-emerald-600' : 'text-rose-600');
+        <!-- Lançador rápido de trecho -->
+        <div class="p-2.5 rounded-xl bg-[#131b2e] border border-slate-700/70 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="oTrechoValor" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Valor Trecho (R$)</label>
+              <input id="oTrechoValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="oTrechoData" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Data</label>
+              <input id="oTrechoData" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="oTrechoForma" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Forma</label>
+              <select id="oTrechoForma" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <option value="Pix" selected>Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Débito">Débito</option>
+                <option value="Crédito">Crédito</option>
+              </select>
+            </div>
+            <div>
+              <label for="oTrechoPagador" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Quem Pagou</label>
+              <select id="oTrechoPagador" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <option value="Empresa" selected>Empresa (sai da Caixa)</option>
+                <option value="Cliente">Cliente (abate · não sai)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="addFormTrecho()" class="w-full py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 text-xs font-semibold transition cursor-pointer">
+            + Adicionar Trecho de Frete
+          </button>
 
-    const bensTotal = (db.bens || []).reduce((s, b) => s + (Number(b.valor) || 0), 0);
-    const bensEl = document.getElementById('adm-bens-total');
-    if (bensEl) bensEl.textContent = money(bensTotal);
-
-    renderAdmHistorico();
-    renderRanking();
-    renderAdmRelatorio();
-  };
-
-  function renderAdmHistorico() {
-    const el = document.getElementById('adm-historico');
-    if (!el) return;
-    const orders = [...(db.orders || [])].sort((a, b) => String(b.saida || b.date || '').localeCompare(String(a.saida || a.date || '')));
-    if (!orders.length) { el.innerHTML = '<p class="p-6 text-center text-xs text-slate-400">Nenhum pedido.</p>'; return; }
-    el.innerHTML = orders.map(o => {
-      const v = calcOrder(o);
-      const selo = o.isFinalized
-        ? '<span class="text-[9px] font-bold text-emerald-600">Recebido</span>'
-        : '<span class="text-[9px] font-bold text-amber-600">Ativo</span>';
-      return `<div class="p-3 border-b border-slate-100 dark:border-slate-700/50 flex justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${esc(o.pedido)} · ${esc(o.cliente)}</p>
-          <p class="text-[10px] text-slate-400 truncate">${fmtDate(o.saida || o.date)} ${selo}</p>
+          <div id="oTrechosList" class="space-y-1.5 pt-1"></div>
         </div>
-        <span class="text-xs font-black shrink-0 num-align ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span>
-      </div>`;
-    }).join('');
-  }
 
-  function renderRanking() {
-    const el = document.getElementById('adm-ranking');
-    if (!el) return;
-    const map = new Map();
-    (db.orders || []).forEach(o => {
-      const cli = String(o.cliente || '').trim() || '—';
-      const key = cli.toLowerCase();
-      if (!map.has(key)) map.set(key, { nome: cli, fat: 0, lucro: 0, count: 0 });
-      const v = calcOrder(o);
-      const entry = map.get(key);
-      entry.fat += v.fat; entry.lucro += v.lucro; entry.count += 1;
-    });
-    const list = [...map.values()].sort((a, b) => b.lucro - a.lucro);
-    if (!list.length) { el.innerHTML = '<p class="p-6 text-center text-xs text-slate-400">Nenhum cliente ainda.</p>'; return; }
-    el.innerHTML = list.slice(0, 30).map((c, i) => `
-      <div class="p-3 border-b border-slate-100 dark:border-slate-700/50 flex justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${i + 1}. ${esc(c.nome)}</p>
-          <p class="text-[10px] text-slate-400">${c.count} pedido(s) · ${money(c.fat)}</p>
+        <!-- Diretrizes do pedido -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="oFormaPag" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">
+              Pagamento Pedido
+            </label>
+            <select id="oFormaPag" onchange="previewOrder()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Pix" selected>Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Débito">Débito</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+          <div>
+            <label for="oStatusFrete" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">
+              Status do Frete
+            </label>
+            <select id="oStatusFrete" onchange="onFreightStatusChange()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Pendente" selected>Pendente</option>
+              <option value="Pago (Empresa)">Pago (Empresa)</option>
+              <option value="Pago pelo Cliente">Pago pelo Cliente</option>
+              <option value="Isento">Isento</option>
+            </select>
+          </div>
         </div>
-        <span class="text-xs font-black shrink-0 num-align ${c.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(c.lucro)}</span>
+
+        <div class="space-y-2 pt-1 border-t border-slate-700/60">
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-sm text-slate-200">
+              Adiantei a Mercadoria? <span class="text-xs text-slate-400">(sai da Caixa)</span>
+            </span>
+            <input id="oAdiantouMerc" type="checkbox" onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-sm text-slate-200">Frete Pago pelo Cliente? <span class="text-xs text-slate-400">(lucro integral)</span></span>
+            <input id="oFretePagoCliente" type="checkbox" onchange="onFreteClienteCheckChange()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-sm text-slate-200">Pedido Pago pelo Cliente?</span>
+            <input id="oPagoCliente" type="checkbox" onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-sm text-slate-200">Lançar Pedido no Financeiro?</span>
+            <input id="oSyncFin" type="checkbox" checked onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+          </label>
+        </div>
+
+        <!-- Resumo Visual da Matemática -->
+        <div class="rounded-xl bg-[#111827] border border-slate-700/70 p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2 text-slate-300">
+            <span>Custo (<span id="oDescUsd">US$ 0,00</span> × <span id="oDescRate">0,00</span>)</span>
+            <span id="oPrevCusto" class="font-medium text-white shrink-0">R$ 0,00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-300">
+            <span>Margem (<span id="oDescMargemPct">0</span>%)</span>
+            <span id="oPrevMargem" class="font-medium text-indigo-300 shrink-0">+ R$ 0,00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-slate-400">
+            <span>Frete Previsto <span class="text-[10px]">(apenas orçamento)</span></span>
+            <span id="oDescFreteOrc" class="shrink-0">R$ 0,00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-amber-300">
+            <span>Frete Adiantado (Caixa) <span class="text-[10px] text-slate-400">(<span id="oDescEmpCli">R$ 0,00 − R$ 0,00</span>)</span></span>
+            <span id="oPrevFreteLiq" class="font-medium shrink-0">R$ 0,00</span>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="oLabelAReceber" class="font-semibold text-indigo-200">Cobrança / Caixa (Só Margem)</span>
+              <span id="oPrevFat" class="font-bold text-sm text-indigo-300 shrink-0">R$ 0,00</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-200">Lucro Real (Margem − Frete · Histórico)</span>
+              <span id="oPrevLucro" class="font-bold text-sm text-emerald-400 shrink-0">R$ 0,00</span>
+            </div>
+          </div>
+
+          <p class="text-[10px] text-slate-400 leading-snug">
+            Ao finalizar em <strong>Receber</strong>, entra na Caixa o bruto da cobrança e o histórico registra o <strong>Lucro Real</strong> (já abatendo o frete adiantado).
+          </p>
+          <div id="oDescBadges" class="pt-1 flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- 4. CIDADES & SAÍDA -->
+      <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold tracking-wider uppercase text-indigo-400">4. Cidades &amp; Saída</span>
+          <span class="text-[11px] text-slate-400">Mês = Saída</span>
+        </div>
+
+        <div>
+          <label for="oSaida" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+            Data de Saída (Mês do Pedido)
+          </label>
+          <input id="oSaida" type="date" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="oOrigem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+            Cidade de Origem (Postado)
+          </label>
+          <input id="oOrigem" type="text" placeholder="Ex: Ciudad del Este" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="oCidade1" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+              Em Trânsito
+            </label>
+            <input id="oCidade1" type="text" placeholder="Ex: Foz do Iguaçu" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="oCidadeEntrega" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
+              Cidade de Destino
+            </label>
+            <input id="oCidadeEntrega" type="text" placeholder="Ex: São Paulo SP" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- Rodapé proporcional -->
+    <div class="px-4 py-3 border-t border-slate-800 bg-[#131b2e] shrink-0">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+          Cancelar
+        </button>
+        <button id="oSaveBtn" type="submit" form="orderForm" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition whitespace-nowrap cursor-pointer">
+          Salvar Pedido (Em Aberto)
+        </button>
       </div>
-    `).join('');
-  }
+      <p class="mt-2 text-[11px] text-center text-slate-400">
+        Nasce em A Receber · Finaliza só no botão <strong>Receber</strong> quando entregue e pago.
+      </p>
+    </div>
+  </div>
+</div>
 
-  window.renderAdmRelatorio = function() {
-    const invApl = (db.inv || []).reduce((s, i) => s + (Number(i.capital) || 0), 0);
-    const invRet = (db.inv || []).reduce((s, i) => s + (Number(i.aReceber) || 0), 0);
-    const invOpen = Math.max(0, invApl - invRet);
-    document.getElementById('adm-inv-apl').textContent = money(invApl);
-    document.getElementById('adm-inv-ret').textContent = money(invRet);
-    document.getElementById('adm-inv-open').textContent = money(invOpen);
-
-    const invList = document.getElementById('adm-inv-list');
-    if (invList) {
-      if (!(db.inv || []).length) invList.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Nenhum investimento.</p>';
-      else invList.innerHTML = (db.inv || []).map(i => `
-        <div class="flex justify-between items-center gap-2 py-1 border-b border-slate-200/60 dark:border-slate-700/60 last:border-0">
-          <p class="text-xs font-bold truncate">${esc(i.nome)}</p>
-          <span class="text-xs font-black text-emerald-600 shrink-0 num-align">${money(i.capital || 0)}</span>
+<div id="profileModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Configurar Perfil</h3><button type="button" onclick="closeModal('profileModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveProfile(event)" class="p-5 space-y-4"><div><label class="lbl">Nome / Apelido</label><input type="text" id="pName" required placeholder="Seu Nome" class="field"></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold cursor-pointer">Salvar Perfil</button></form></div></div>
+<div id="fechamentoModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 sticky top-0 z-10">
+      <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Fechamento Mensal</h3>
+      <button type="button" onclick="closeModal('fechamentoModal')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <input type="month" id="fechMesSel" onchange="desenhaFechamento()" class="field font-bold">
+      <div id="fechBody"></div>
+    </div>
+  </div>
+</div>
+<div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+      <h3 class="font-bold text-slate-900 dark:text-white text-sm">⚙ Configurações</h3>
+      <button type="button" onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
+    </div>
+    <div class="p-4 space-y-2 num-align">
+      <label class="block w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📥 Importar<input type="file" accept=".json" onchange="importJSON(event);closeModal('settingsModal')" class="hidden"></label>
+      <button type="button" onclick="exportJSON();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📤 Exportar</button>
+      <button type="button" onclick="saveHTML()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">💾 Salvar HTML</button>
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Escala de Fonte</p>
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" onclick="setFontScale('small')" data-font-btn="small" class="py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 dark:border-slate-600 cursor-pointer">A-</button>
+          <button type="button" onclick="setFontScale('medium')" data-font-btn="medium" class="py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 dark:border-slate-600 cursor-pointer">A</button>
+          <button type="button" onclick="setFontScale('large')" data-font-btn="large" class="py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 dark:border-slate-600 cursor-pointer">A+</button>
+          <button type="button" onclick="setFontScale('xl')" data-font-btn="xl" class="py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 dark:border-slate-600 cursor-pointer">A++</button>
         </div>
-      `).join('');
-    }
-
-    const relFilter = document.getElementById('adm-rel-filter');
-    if (relFilter && relFilter.options.length === 1) {
-      relFilter.innerHTML = '<option value="all">Tudo</option><option value="income">Receitas</option><option value="expense">Despesas</option>';
-    }
-    const sel = relFilter?.value || 'all';
-    let txs = (db.txs || []).slice();
-    if (sel === 'income')  txs = txs.filter(t => t.type === 'income');
-    if (sel === 'expense') txs = txs.filter(t => t.type === 'expense');
-    txs.sort((a, b) => String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
-    const relEl = document.getElementById('adm-rel-list');
-    if (!relEl) return;
-    if (!txs.length) { relEl.innerHTML = '<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento.</p>'; return; }
-    relEl.innerHTML = txs.slice(0, 120).map(t => `
-      <div class="p-2.5 border-b border-slate-100 dark:border-slate-700/50 flex justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/30" data-reltxid="${esc(t.id)}">
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${esc(shortenDesc(t.desc))}</p>
-          <p class="text-[10px] text-slate-400 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(t.cat || '')}</p>
-        </div>
-        <span class="text-xs font-black shrink-0 num-align ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-500'}">${t.type === 'income' ? '+' : '−'} ${money(t.amount)}</span>
       </div>
-    `).join('');
-    relEl.querySelectorAll('[data-reltxid]').forEach(el => {
-      el.addEventListener('click', () => openTxDetail(el.dataset.reltxid));
-    });
-  };
-
-  window.setAdmTab = function(tab) {
-    ['pedidos', 'relatorio'].forEach(t => {
-      const el = document.getElementById('adm-tab-' + t);
-      if (el) el.classList.toggle('hidden', t !== tab);
-    });
-    document.querySelectorAll('[data-adm-tab]').forEach(b => {
-      const on = b.dataset.admTab === tab;
-      b.classList.toggle('bg-brand-600', on);
-      b.classList.toggle('text-white', on);
-      b.classList.toggle('bg-slate-100', !on);
-      b.classList.toggle('dark:bg-slate-700', !on);
-      b.classList.toggle('text-slate-700', !on);
-      b.classList.toggle('dark:text-slate-200', !on);
-    });
-    if (tab === 'relatorio') renderAdmRelatorio();
-  };
-
-  // ============================================================
-  // FECHAMENTO MENSAL
-  // ============================================================
-  window.openFechamento = function() {
-    const sel = document.getElementById('fechMesSel');
-    if (sel) { sel.value = todayISO().slice(0, 7); }
-    desenhaFechamento();
-    document.getElementById('fechamentoModal').classList.remove('hidden');
-  };
-
-  window.desenhaFechamento = function() {
-    const mes = document.getElementById('fechMesSel')?.value;
-    const body = document.getElementById('fechBody');
-    if (!body) return;
-    if (!mes) { body.innerHTML = ''; return; }
-    const txsMes = (db.txs || []).filter(t => (t.date || '').startsWith(mes) && t.status === 'paid');
-    const ent = txsMes.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const sai = txsMes.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const res = Math.round((ent - sai) * 100) / 100;
-    const fechado = !!(db.fechamentos && db.fechamentos[mes]);
-    const info = db.fechamentos && db.fechamentos[mes];
-    body.innerHTML = `
-      <div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs num-align">
-        <div class="flex justify-between"><span class="text-slate-500">Entradas:</span><strong class="text-emerald-600">${money(ent)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Saídas:</span><strong class="text-rose-600">${money(sai)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Resultado:</span><strong class="${res >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(res)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Lançamentos:</span><strong>${txsMes.length}</strong></div>
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="resetAllData()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-500/10 cursor-pointer">🧨 Zerar Tudo (senha)</button>
       </div>
-      ${fechado
-        ? `<div class="qr-subbox rounded-xl p-3 text-xs text-center"><p class="font-bold text-amber-600">🔒 Fechado em ${fmtDateTime(info.fechadoEm)}</p><p class="text-[10px] text-slate-400 mt-1">Snapshot: ent ${money(info.entradas || 0)} · sai ${money(info.saidas || 0)} · res ${money(info.resultado || 0)}</p></div>`
-        : `<button type="button" onclick="fecharMes()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar mês ${mes}</button>`}
-    `;
-  };
+    </div>
+  </div>
+</div>
 
-  window.fecharMes = async function() {
-    const mes = document.getElementById('fechMesSel')?.value;
-    if (!mes) return;
-    if (db.fechamentos[mes]) return showToast('Mês já fechado.', false);
-    const ok = await askAppConfirm('Fechar Mês', `Fechar ${mes}? Lançamentos desse mês não poderão ser excluídos (só estornados).`, false);
-    if (!ok) return;
-    const txsMes = (db.txs || []).filter(t => (t.date || '').startsWith(mes) && t.status === 'paid');
-    const ent = txsMes.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const sai = txsMes.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    db.fechamentos[mes] = {
-      entradas: Math.round(ent * 100) / 100,
-      saidas: Math.round(sai * 100) / 100,
-      resultado: Math.round((ent - sai) * 100) / 100,
-      fechadoEm: new Date().toISOString()
-    };
-    persistDB();
-    desenhaFechamento();
-    renderAll();
-    showToast(`Mês ${mes} fechado.`);
-  };
-
-  // ============================================================
-  // BENS
-  // ============================================================
-  window.openBens = async function() {
-    const bens = db.bens || [];
-    const total = bens.reduce((s, b) => s + (Number(b.valor) || 0), 0);
-    const lista = bens.length
-      ? bens.map((b, i) => `${i + 1}. ${b.desc}: ${money(b.valor)}`).join('\n')
-      : 'Nenhum bem cadastrado.';
-    const acao = await askAppPrompt(
-      'Bens & Patrimônio',
-      `Total: ${money(total)}\n\n${lista}\n\n1 = Adicionar\n2 = Remover\n3 = Fechar`,
-      '3'
-    );
-    if (acao === '1') {
-      const desc = await askAppPrompt('Novo Bem', 'Descrição:', '');
-      if (!desc || !desc.trim()) return;
-      const valorTxt = await askAppPrompt('Valor', 'Valor estimado (R$):', '0,00');
-      const valor = toAmount(valorTxt);
-      if (valor <= 0) return showToast('Valor inválido.', false);
-      if (!Array.isArray(db.bens)) db.bens = [];
-      db.bens.push({ id: 'bem_' + Date.now(), desc: desc.trim(), valor });
-      persistDB(); renderAll(); showToast('Bem cadastrado.');
-    } else if (acao === '2') {
-      const idx = await askAppPrompt('Remover Bem', `Qual número?\n${lista}`, '');
-      const i = parseInt(String(idx || '0'), 10) - 1;
-      if (db.bens[i]) {
-        db.bens.splice(i, 1);
-        persistDB(); renderAll(); showToast('Bem removido.');
-      }
-    }
-  };
-
-  // ============================================================
-  // SYNC (ntfy.sh)
-  // ============================================================
-  async function pollQueue() {
-    if (!QUEUE_JSON_URL) return;
-    if (db.prefs && db.prefs.escutaOn === false) return;
+<nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
+  <div class="w-full flex justify-around px-1">
+    <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Busca</span></button>
+    <button type="button" onclick="switchTab('finance')" class="nav-item" id="nav-btn-finance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Finanças</span></button>
+    <button type="button" onclick="switchTab('orders')" class="nav-item" id="nav-btn-orders"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Pedidos</span></button>
+    <button type="button" onclick="switchTab('admin')" class="nav-item" id="nav-btn-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Admin</span></button>
+  </div>
+</nav>
+<div id="fabs-container">
+  <button type="button" id="qrPctFab" onclick="openTetoModal()" class="qr-pct-fab no-print num-align">0%</button>
+  <button type="button" id="btn-open-finance" onclick="switchTab('finance')" class="qr-nav-fab no-print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></button>
+</div>
+<script>
+(function() {
+  'use strict';
+  window.addEventListener('error', function (e) {
     try {
-      const url = QUEUE_JSON_URL + '?poll=1&since=' + (db.queueSync.lastTime || 0);
-      const resp = await fetch(url, { cache: 'no-store' });
-      if (!resp.ok) return;
-      const text = await resp.text();
-      const lines = text.split('\n').filter(Boolean);
-      if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
-      let changed = false;
-      for (const line of lines) {
-        try {
-          const msg = JSON.parse(line);
-          if (!msg.id || db.queueSync.seenIds.includes(msg.id)) continue;
-          db.queueSync.seenIds.push(msg.id);
-          if (db.queueSync.seenIds.length > 500) db.queueSync.seenIds = db.queueSync.seenIds.slice(-500);
-          if (msg.time) db.queueSync.lastTime = Math.max(db.queueSync.lastTime || 0, msg.time);
-          if (msg.event === 'message' && msg.message) {
-            processarNotificacao(msg);
-            changed = true;
-          }
-        } catch (_) {}
-      }
-      if (changed) { persistDB(); renderAll(); }
-      else if (lines.length) persistDB();
-    } catch (_) {}
-  }
-
-  function processarNotificacao(msg) {
-    const body = String(msg.message || '');
-    const title = String(msg.title || 'Banco');
-    const srcKey = title.trim().toLowerCase();
-    if ((db.spamSenders || []).includes(srcKey)) return;
-    const amountMatch = body.match(/R\$\s*([\d.,]+)/) || body.match(/([\d]{1,3}(?:\.[\d]{3})*(?:,\d{2})?|\d+[.,]\d{2})/);
-    if (!amountMatch) return;
-    const amount = toAmount(amountMatch[1]);
-    if (amount <= 0) return;
-    if (!Array.isArray(db.triagem)) db.triagem = [];
-    db.triagem.push({
-      id: msg.id,
-      desc: (title + ' · ' + body).slice(0, 80),
-      amount,
-      sourceApp: title,
-      receivedAt: new Date().toISOString()
-    });
-    showToast(`Nova notificação: ${title} · ${money(amount)}`, false);
-  }
-
-  // ============================================================
-  // PULL-TO-REFRESH
-  // ============================================================
-  function initPTR() {
-    const ptr = document.getElementById('ptr-indicator');
-    if (!ptr) return;
-    let startY = 0, pulling = false;
-    document.addEventListener('touchstart', e => {
-      if (window.scrollY === 0 && e.touches.length === 1) { startY = e.touches[0].clientY; pulling = true; }
-    }, { passive: true });
-    document.addEventListener('touchmove', e => {
-      if (!pulling) return;
-      const dy = e.touches[0].clientY - startY;
-      if (dy > 80 && !ptr.classList.contains('loading')) ptr.classList.add('active');
-    }, { passive: true });
-    document.addEventListener('touchend', () => {
-      if (ptr.classList.contains('active') && !ptr.classList.contains('loading')) {
-        ptr.classList.add('loading');
-        setTimeout(() => {
-          persistDB();
-          renderAll();
-          ptr.classList.remove('active', 'loading');
-          showToast('Atualizado!');
-        }, 800);
-      }
-      pulling = false;
-    }, { passive: true });
-  }
-
-  // ============================================================
-  // BOOTSTRAP
-  // ============================================================
-  function removerSplash() {
-    const splash = document.getElementById('splashR');
-    if (!splash) return;
-    splash.style.opacity = '0';
-    setTimeout(() => splash.remove(), 400);
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    loadDB();
-    renderAll();
-    switchTab('quick');
-    setTimeout(removerSplash, 2200);
-    initPTR();
-    setTimeout(pollQueue, 3000);
-    setInterval(pollQueue, 60000);
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999999;background:#7f1d1d;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap';
+      d.textContent = 'ERRO: ' + (e.message || 'sem mensagem') + ' | linha ' + (e.lineno || '?');
+      document.body.appendChild(d);
+    } catch (x) {}
   });
 
-})();
-</script>
-</body>
-</html>
+  // ===== TRAVA DE PINÇA / ZOOM (iOS + Android) =====
+  document.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('gesturechange', function(e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('gestureend', function(e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', function(e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function(e) {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      const tag = (e.target && e.target.tagName) || '';
+      const inCard = e.target && e.target.closest && e.target.closest('.fin-card-uniform');
+      if (!inCard && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'LABEL'].includes(tag)) {
+        e.preventDefault();
+      }
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  // ===== KERNEL =====
+  const STORAGE_KEY = 'motor_v4_final_v3';
+  const QUEUE_JSON_URL = 'https://ntfy.sh/gestao-beta-2026/json';
+
+  const DEFAULT_DB = {
+    accounts: [
+      { id: 'cash',   name: 'Dinheiro em Caixa', opening: 0, hidden: false, dot: 'bg-emerald-500', color: null },
+      { id: 'caixa',  name: 'Caixa Econômica',   opening: 0, hidden: false, dot: 'bg-blue-600', color: null },
+      { id: 'nubank', name: 'Nubank',            opening: 0, hidden: false, dot: 'bg-purple-600', color: null },
+      { id: 'c6',     name: 'C6 Bank',           opening: 0, hidden: false, dot: 'bg-slate-800', color: null },
+      { id: 'inter',  name: 'Inter',             opening: 0, hidden: false, dot: 'bg-orange-500', color: null }
+    ],
+    cards: [
+      { id: 'card_riachuelo',   name: 'Riachuelo',   limit: 2500, bill: 0, dueDay: 23, history: [], color: null },
+      { id: 'card_neon',        name: 'Neon',        limit: 3500, bill: 0, dueDay: 21, history: [], color: null },
+      { id: 'card_htn',         name: 'HTN',         limit: 4000, bill: 0, dueDay: 25, history: [], color: null },
+      { id: 'card_pernambucana',name: 'Pernambucana',limit: 3000, bill: 0, dueDay: 26, history: [], color: null }
+    ],
+    txs: [],
+    orders: [],
+    clients: [],
+    obs: [],
+    inv: [],
+    bens: [],
+    triagem: [],
+    spamSenders: [],
+    fechamentos: {},
+    profile: { name: 'Meu Perfil' },
+    teto: { limit: 3000, alertLimit: 1800, notified: {} },
+    prefs: { theme: 'dark', font: 'medium' },
+    queueSync: { lastTime: 0, seenIds: [] }
+  };
+
+  const CATEGORIES = {
+    income: {
+      'Receitas': ['Vendas', 'Serviços', 'Receitas Operacionais', 'Receitas Avulsas', 'Outras Receitas'],
+      'Investimento': ['Investimento']
+    },
+    expense: {
+      'Negócio': ['Fornecedores', 'Logística', 'Operação', 'Despesas Operacionais', 'Impostos', 'Marketing', 'Software/Ferramentas', 'Folha de Pagamento', 'Equipamentos'],
+      'Pessoal': ['Gasto', 'Despesas Fixas', 'Aluguel', 'Mercado', 'Casa', 'Saúde', 'Educação', 'Transporte', 'Lazer', 'Assinaturas', 'Cartão de Crédito', 'Vestuário', 'Outros'],
+      'Investimento': ['Investimento']
+    }
+  };
+
+  const COLOR_PRESETS = [
+    { name: 'Riachuelo',   bg: 'linear-gradient(135deg, #0d9488, #22d3ee)', dot: '#14b8a6' },
+    { name: 'Neon',        bg: 'linear-gradient(135deg, #06b6d4, #3b82f6)', dot: '#06b6d4' },
+    { name: 'HTN',         bg: 'linear-gradient(135deg, #059669, #14b8a6)', dot: '#10b981' },
+    { name: 'Pernambucana',bg: 'linear-gradient(135deg, #ca8a04, #f97316)', dot: '#eab308' },
+    { name: 'Caixa',       bg: 'linear-gradient(135deg, #1d4ed8, #3b82f6)', dot: '#2563eb' },
+    { name: 'Nubank',      bg: 'linear-gradient(135deg, #6d28d9, #a855f7)', dot: '#8b5cf6' },
+    { name: 'C6',          bg: 'linear-gradient(135deg, #1e293b, #475569)', dot: '#334155' },
+    { name: 'Inter',       bg: 'linear-gradient(135deg, #ea580c, #fb923c)', dot: '#f97316' },
+    { name: 'Dinheiro',    bg: 'linear-gradient(135deg, #059669, #34d399)', dot: '#10b981' },
+    { name: 'Visa',        bg: 'linear-gradient(135deg, #1e3a8a, #2563eb)', dot: '#1d4ed8' },
+    { name: 'Mastercard',  bg: 'linear-gradient(135deg, #dc2626, #f59e0b)', dot: '#ef4444' },
+    { name: 'Elo',         bg: 'linear-gradient(135deg, #18181b, #eab308)', dot: '#eab308' }
+  ];
+
+  let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+  let currentTab = 'quick';
+  let quickMode = null;
+  let quickCardId = null;
+  let confirmResolver = null;
+  let formTrechos = [];
+  let colorTarget = null;
+  let cardTapTimer = null;
+  let lastAccTap = { id: null, time: 0 };
+  let lastCardTap = { id: null, time: 0 };
+
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const todayISO = () => new Date().toISOString().split('T')[0];
+  const nowLocalDT = () => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const nowLocalTime = () => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const fmtDate = iso => {
+    if (!iso) return '—';
+    const d = String(iso).split('T')[0];
+    return d.split('-').reverse().join('/');
+  };
+  const fmtDateTime = (dateIso, createdAt) => {
+    const d = fmtDate(dateIso || createdAt);
+    const src = createdAt || (String(dateIso || '').includes('T') ? dateIso : '');
+    if (!src) return d;
+    const dt = new Date(src);
+    if (Number.isNaN(dt.getTime())) return d;
+    const pad = n => String(n).padStart(2, '0');
+    return `${d} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  };
+
+  const toAmount = v => {
+    if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0;
+    if (v === null || v === undefined || v === '') return 0;
+    let s = String(v).trim().replace(/[^\d.,-]/g, '');
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const n = parseFloat(s) || 0;
+    return Math.round(n * 100) / 100;
+  };
+  const money = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(n) || 0);
+
+  function shortenDesc(desc) {
+    const s = String(desc || '').trim();
+    if (!s) return 'Lançamento';
+    if (/caixa enviado com sucesso/i.test(s) || /voc[êe] enviou.*pix/i.test(s)) return 'Pix enviado';
+    if (/te enviou.*pix|pix recebido/i.test(s)) return 'Pix recebido';
+    if (s.length > 36) return s.slice(0, 33) + '…';
+    return s;
+  }
+
+  function showToast(msg, ok = true) {
+    try {
+      const box = document.getElementById('appToast');
+      const inner = document.getElementById('appToastInner');
+      const txt = document.getElementById('appToastText');
+      if (!box || !inner || !txt) return;
+      txt.textContent = msg;
+      inner.className = `rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-900 text-white border-emerald-700' : 'bg-rose-900 text-white border-rose-700'}`;
+      box.classList.remove('hidden');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    } catch (e) {}
+  }
+  window.hideToast = () => document.getElementById('appToast')?.classList.add('hidden');
+  window.closeModal = id => document.getElementById(id)?.classList.add('hidden');
+
+  window.askAppConfirm = (title, msg, isDanger = true) => new Promise(res => {
+    confirmResolver = res;
+    document.getElementById('appConfirmTitle').textContent = title;
+    document.getElementById('appConfirmMessage').textContent = msg;
+    document.getElementById('appConfirmOkBtn').className = isDanger
+      ? 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer'
+      : 'flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer';
+    document.getElementById('appConfirmModal').classList.remove('hidden');
+  });
+  window.resolveAppConfirm = r => {
+    document.getElementById('appConfirmModal')?.classList.add('hidden');
+    if (confirmResolver) confirmResolver(r);
+    confirmResolver = null;
+  };
+
+  let promptResolver = null;
+  window.askAppPrompt = (title, msg, defVal = '') => new Promise(res => {
+    promptResolver = res;
+    document.getElementById('appPromptTitle').textContent = title;
+    document.getElementById('appPromptMessage').textContent = msg;
+    const inp = document.getElementById('appPromptInput');
+    inp.value = defVal;
+    document.getElementById('appPromptModal').classList.remove('hidden');
+    setTimeout(() => inp.focus(), 50);
+  });
+  window.resolveAppPrompt = ok => {
+    const val = document.getElementById('appPromptInput')?.value ?? '';
+    document.getElementById('appPromptModal')?.classList.add('hidden');
+    if (promptResolver) promptResolver(ok ? val : null);
+    promptResolver = null;
+  };
+
+  function persistDB() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...JSON.parse(raw) };
+    } catch (e) {}
+    if (!Array.isArray(db.accounts) || !db.accounts.length) db.accounts = JSON.parse(JSON.stringify(DEFAULT_DB.accounts));
+    if (!Array.isArray(db.cards))  db.cards  = JSON.parse(JSON.stringify(DEFAULT_DB.cards));
+    if (!Array.isArray(db.txs))    db.txs    = [];
+    if (!Array.isArray(db.orders)) db.orders = [];
+    if (!Array.isArray(db.clients)) db.clients = [];
+    if (!Array.isArray(db.obs))    db.obs    = [];
+    if (!Array.isArray(db.inv))    db.inv    = [];
+    if (!Array.isArray(db.bens))   db.bens   = [];
+    if (!Array.isArray(db.triagem)) db.triagem = [];
+    if (!Array.isArray(db.spamSenders)) db.spamSenders = [];
+    if (!db.fechamentos || typeof db.fechamentos !== 'object') db.fechamentos = {};
+    if (!db.teto) db.teto = { limit: 3000, alertLimit: 1800, notified: {} };
+    if (db.teto.alertLimit === undefined) db.teto.alertLimit = 1800;
+    if (!db.teto.notified || typeof db.teto.notified !== 'object') db.teto.notified = {};
+    if (!db.profile) db.profile = { name: 'Meu Perfil' };
+    if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
+    if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
+    if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
+    db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
+    applyThemeAndFont();
+  }
+
+  function ensureClient(nome) {
+    const clean = String(nome || '').trim();
+    if (!clean) return null;
+    const key = clean.toLowerCase();
+    let found = (db.clients || []).find(c => String(c.name || '').trim().toLowerCase() === key);
+    if (!found) {
+      found = { id: 'cli_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: clean, createdAt: new Date().toISOString() };
+      db.clients.push(found);
+    }
+    return found;
+  }
+
+  function getAllClientNames() {
+    const map = new Map();
+    (db.clients || []).forEach(c => {
+      const n = String(c.name || '').trim();
+      if (n && !map.has(n.toLowerCase())) map.set(n.toLowerCase(), n);
+    });
+    (db.orders || []).forEach(o => {
+      const n = String(o.cliente || '').trim();
+      if (n && !map.has(n.toLowerCase())) map.set(n.toLowerCase(), n);
+    });
+    return [...map.values()].sort((a, b) => a.localeCompare(b));
+  }
+
+  function calcBal(accountId) {
+    const acc = db.accounts.find(a => a.id === accountId);
+    let bal = acc ? (Number(acc.opening) || 0) : 0;
+    db.txs.forEach(t => {
+      if (t.status === 'pending') return;
+      if (t.accountId === accountId) {
+        if (t.type === 'income')  bal += Number(t.amount) || 0;
+        if (t.type === 'expense') bal -= Number(t.amount) || 0;
+      }
+    });
+    return Math.round(bal * 100) / 100;
+  }
+
+  const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'A Classificar'];
+  const NEGOCIO_CATS = CATEGORIES.expense['Negócio'].concat(['Pró-labore']);
+
+  function sendNotification(title, body) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          if (reg && reg.showNotification) reg.showNotification(title, { body, tag: 'teto-' + todayISO().slice(0, 7) });
+          else new Notification(title, { body });
+        }).catch(() => { try { new Notification(title, { body }); } catch (_) {} });
+      } else {
+        new Notification(title, { body });
+      }
+    } catch (e) { console.warn('notif', e); }
+  }
+  window.checkTetoNotifications = function() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const t = calcTeto();
+    const mes = todayISO().slice(0, 7);
+    if (!db.teto.notified) db.teto.notified = {};
+    if (!db.teto.notified[mes]) db.teto.notified[mes] = { alerta: false, teto: false };
+    const n = db.teto.notified[mes];
+    let changed = false;
+    if (t.consumo >= t.alerta && !n.alerta) {
+      n.alerta = true; changed = true;
+      sendNotification('⚠️ Alerta de gasto', `Passou de ${money(t.alerta)}. Total: ${money(t.consumo)}.`);
+    }
+    if (t.pct >= 100 && !n.teto) {
+      n.teto = true; changed = true;
+      sendNotification('🔴 Teto atingido!', `Consumo de ${money(t.consumo)} atingiu ${money(t.limit)}.`);
+    }
+    if (changed) persistDB();
+  };
+
+  function applyThemeAndFont() {
+    const h = document.documentElement;
+    if (db.prefs.theme === 'light') h.classList.remove('dark'); else h.classList.add('dark');
+    const lbl = document.getElementById('menu-theme-label');
+    if (lbl) lbl.textContent = h.classList.contains('dark') ? 'Modo Claro' : 'Modo Escuro';
+    const f = db.prefs.font || 'medium';
+    h.classList.remove('font-small', 'font-medium', 'font-large', 'font-xl');
+    h.classList.add('font-' + f);
+    document.querySelectorAll('[data-font-btn]').forEach(b => {
+      const active = b.dataset.fontBtn === f;
+      b.classList.toggle('bg-brand-600', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('border-brand-500', active);
+    });
+  }
+
+  window.toggleMenu = e => { if (e) e.stopPropagation(); document.getElementById('menu')?.classList.toggle('hidden'); };
+  window.closeMenu = () => document.getElementById('menu')?.classList.add('hidden');
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#menu') && !e.target.closest('button[onclick*="toggleMenu"]')) closeMenu();
+  });
+
+  window.toggleDarkMode = () => {
+    db.prefs.theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    persistDB(); applyThemeAndFont(); closeMenu();
+  };
+  window.setFontScale = s => {
+    db.prefs.font = s;
+    persistDB(); applyThemeAndFont();
+    showToast('Escala de fonte atualizada.');
+  };
+
+  window.openProfileModal = () => {
+    closeMenu();
+    document.getElementById('pName').value = db.profile?.name || '';
+    document.getElementById('profileModal').classList.remove('hidden');
+  };
+  window.saveProfile = e => {
+    e.preventDefault();
+    db.profile.name = document.getElementById('pName').value.trim() || 'Meu Perfil';
+    persistDB();
+    document.getElementById('menu-user-name').textContent = db.profile.name;
+    closeModal('profileModal');
+    showToast('Perfil atualizado!');
+  };
+
+  window.openSettingsModal = function() {
+    document.getElementById('settingsModal').classList.remove('hidden');
+  };
+
+  window.exportJSON = () => {
+    closeMenu();
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_gestao_${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup exportado!');
+  };
+
+  window.saveHTML = async function() {
+    closeModal('settingsModal');
+    closeMenu();
+    showToast('Salvando HTML...');
+    try {
+      let html;
+      try {
+        const resp = await fetch(window.location.href);
+        html = await resp.text();
+      } catch (_) {
+        html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      }
+      const dbJson = JSON.stringify(db).replace(/<\/script/gi, '<\\/script');
+      const inject = `<script>try{localStorage.setItem('${STORAGE_KEY}',${JSON.stringify(dbJson)})}catch(e){}</` + `script>`;
+      html = html.replace(/<\/body>/i, () => inject + '</body>');
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sistema_${todayISO()}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('HTML salvo com dados!');
+    } catch (e) {
+      showT
