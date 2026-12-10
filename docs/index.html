@@ -69,7 +69,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 #ptr-indicator.active{transform:translateX(-50%) translateY(0)}
 #ptr-indicator.loading svg{animation:spin 1s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
-</style>
+</style>#ptr-indicator,#ptr-indicator.active{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:.45;transition:transform .2s ease,opacity .2s ease}
+#ptr-indicator.loading{opacity:.85}
+#ptr-indicator svg{stroke:#818cf8!important;width:18px!important;height:18px!important}
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
 <div id="splashR"><div class="sq"><div class="s">S</div></div></div>
