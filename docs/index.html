@@ -7,7 +7,8 @@
 <title>Sistema de Gestão Definitivo</title>
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300CFFF'/%3E%3Ctext x='50' y='70' font-family='Arial' font-size='60' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='71' font-family='Inter,Arial,sans-serif' font-size='64' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='71' font-family='Inter,Arial,sans-serif' font-size='64' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 if (typeof tailwind !== "undefined") tailwind.config = {
@@ -81,6 +82,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 .cc-physical::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 52%),linear-gradient(125deg,rgba(255,255,255,.08) 0%,transparent 48%,rgba(0,0,0,.18) 100%);pointer-events:none}
 .cc-physical > *{position:relative;z-index:1}
 #orderModal input,#orderModal select,#orderModal textarea{color-scheme:dark}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),.dark select,.dark textarea,.dark .field,.dark .money-wrap{background-color:#020617!important;color:#f8fafc!important;border-color:#334155!important;color-scheme:dark!important}
+.dark .money-in{background-color:transparent!important;border:0!important;box-shadow:none!important}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,.dark select:focus,.dark textarea:focus,.dark .field:focus{background-color:#000000!important;color:#ffffff!important;border-color:#6366f1!important}
+.dark input::placeholder,.dark textarea::placeholder{color:#64748b!important}
+.dark option{background-color:#020617;color:#f8fafc}
 #orderModal input:-webkit-autofill,#orderModal input:-webkit-autofill:hover,#orderModal input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #222d44 inset!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important;transition:background-color 5000s ease-in-out 0s}
 @media print{body>*:not(#detalheModal){display:none!important}#detalheModal{position:static!important;background:#fff!important;padding:0!important}#detalheModal>div{box-shadow:none!important;border:1px solid #cbd5e1!important;max-height:none!important;background:#fff!important;color:#0f172a!important}#detalheModal .no-print-recibo{display:none!important}}
 /* Offline layout fallback (zero specificity so Tailwind CDN overrides when online) */
@@ -92,6 +98,15 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 :where(.fixed){position:fixed}:where(.sticky){position:sticky}:where(.relative){position:relative}:where(.inset-0){inset:0}:where(.top-0){top:0}:where(.bottom-0){bottom:0}:where(.z-30){z-index:30}:where(.z-40){z-index:40}:where(.z-50){z-index:50}
 :where(.p-3){padding:.75rem}:where(.p-3\.5){padding:.875rem}:where(.p-4){padding:1rem}:where(.p-5){padding:1.25rem}
 :where(.rounded-xl){border-radius:.75rem}:where(.rounded-2xl){border-radius:1rem}:where(.rounded-full){border-radius:9999px}
+:where(.hidden){display:none}:where(.truncate){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:where(.min-w-0){min-width:0}:where(.shrink-0){flex-shrink:0}
+:where(.space-y-2)>:not([hidden])~:not([hidden]){margin-top:.5rem}:where(.space-y-3)>:not([hidden])~:not([hidden]){margin-top:.75rem}:where(.space-y-4)>:not([hidden])~:not([hidden]){margin-top:1rem}
+:where(.p-2){padding:.5rem}:where(.px-3){padding-left:.75rem;padding-right:.75rem}:where(.py-2){padding-top:.5rem;padding-bottom:.5rem}:where(.px-4){padding-left:1rem;padding-right:1rem}:where(.py-2\.5){padding-top:.625rem;padding-bottom:.625rem}
+:where(.mt-1){margin-top:.25rem}:where(.mt-2){margin-top:.5rem}:where(.mt-3){margin-top:.75rem}:where(.mb-2){margin-bottom:.5rem}:where(.mb-3){margin-bottom:.75rem}
+:where(.text-xs){font-size:.75rem;line-height:1rem}:where(.text-sm){font-size:.875rem;line-height:1.25rem}:where(.text-base){font-size:1rem;line-height:1.5rem}:where(.text-lg){font-size:1.125rem;line-height:1.75rem}
+:where(.font-bold){font-weight:700}:where(.font-extrabold){font-weight:800}:where(.font-black){font-weight:900}
+:where(.text-white){color:#fff}:where(.text-slate-400){color:#94a3b8}:where(.text-emerald-500){color:#10b981}:where(.text-rose-500){color:#f43f5e}:where(.text-sky-500){color:#0ea5e9}:where(.text-orange-500){color:#f97316}
+:where(.bg-slate-800){background-color:#1e293b}:where(.bg-slate-900){background-color:#0f172a}:where(.bg-indigo-600){background-color:#4f46e5}:where(.bg-emerald-600){background-color:#059669}
+:where(.border){border-width:1px;border-style:solid}:where(.border-slate-700){border-color:#334155}:where(.overflow-hidden){overflow:hidden}:where(.overflow-y-auto){overflow-y:auto}
 :where(.text-white){color:#fff}:where(.text-xs){font-size:.75rem}:where(.text-sm){font-size:.875rem}:where(.font-bold){font-weight:700}:where(.font-extrabold){font-weight:800}
 :where(.truncate){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:where(.overflow-y-auto){overflow-y:auto}
 </style>
@@ -100,7 +115,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <div id="splashR"><div class="sq"><div class="s">S</div></div></div>
 <div id="ptr-indicator"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg></div>
 <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md no-print animate-in"><div id="appToastInner" class="rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 bg-emerald-900 text-white border-emerald-700"><span id="appToastText">Aviso</span><button type="button" onclick="hideToast()" class="text-slate-300 hover:text-white font-black px-1.5 cursor-pointer">✕</button></div></div>
-<div id="appConfirmModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">CONFIRMAÇÃO</p><h3 id="appConfirmTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Confirmar ação?</h3><p id="appConfirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Deseja prosseguir?</p></div><div class="flex gap-2.5"><button type="button" onclick="resolveAppConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Confirmar</button></div></div></div>
+<div id="appConfirmModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">CONFIRMAÇÃO</p><h3 id="appConfirmTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Confirmar ação?</h3><p id="appConfirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line">Deseja prosseguir?</p></div><div class="flex gap-2.5"><button type="button" onclick="resolveAppConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Confirmar</button></div></div></div>
 <div id="appPromptModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[85] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">ENTRADA</p><h3 id="appPromptTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Informar</h3><p id="appPromptMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line"></p></div><input type="text" id="appPromptInput" class="field font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();resolveAppPrompt(true);}"><div class="flex gap-2.5"><button type="button" onclick="resolveAppPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" onclick="resolveAppPrompt(true)" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold cursor-pointer">OK</button></div></div></div>
 <header class="glass sticky top-0 z-30 shadow-xs no-print">
   <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
@@ -209,14 +224,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       </div>
     </div>
 
-    <div id="fin-investimentos-wrap" class="hidden bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-3.5 num-align space-y-2">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Investimentos</h2>
-        <span class="text-[10px] font-bold text-emerald-600">Ativos</span>
-      </div>
-      <div id="fin-investimentos-list" class="space-y-1.5"></div>
-    </div>
-
     <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
       <div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex flex-wrap justify-between items-center gap-2 bg-white/50 dark:bg-slate-800/50">
         <div>
@@ -272,7 +279,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         <div id="adm-historico" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-96 overflow-y-auto num-align"></div>
       </div>
       <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs overflow-hidden">
-        <div class="p-3.5 border-b border-slate-100 dark:border-slate-700"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ranking de Clientes</h2></div>
+        <div class="p-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2"><h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ranking de Clientes</h2><span class="text-[10px] text-slate-400">Toque p/ detalhes ou excluir</span></div>
         <div id="adm-ranking" class="divide-y divide-slate-100 dark:divide-slate-700/50 max-h-96 overflow-y-auto num-align"></div>
       </div>
     </div>
@@ -976,7 +983,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
 <div id="detalheModal" onclick="if(event.target.id==='detalheModal')this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in">
   <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[88vh] overflow-y-auto">
-    <div class="flex justify-between items-center"><div class="min-w-0"><h3 id="detTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Detalhe</h3><p id="detSub" class="text-[10px] text-slate-500"></p></div><button type="button" onclick="document.getElementById('detalheModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button></div>
+    <div class="flex justify-between items-center no-print-recibo"><div class="min-w-0"><h3 id="detTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Detalhe</h3><p id="detSub" class="text-[10px] text-slate-500"></p></div><button type="button" onclick="document.getElementById('detalheModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button></div>
     <div id="detBody" class="space-y-2 num-align"></div>
   </div>
 </div>
@@ -1204,8 +1211,125 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     promptResolver = null;
   };
 
+  let _uidSeq = 0;
+  function uid(prefix = '') {
+    _uidSeq = (_uidSeq + 1) % 10000;
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return (prefix ? prefix + '_' : '') + crypto.randomUUID().slice(0, 12);
+      }
+    } catch (_) {}
+    return `${prefix ? prefix + '_' : ''}${Date.now()}_${_uidSeq}_${Math.floor(Math.random() * 1000)}`;
+  }
+
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('no-idb'));
+      const req = indexedDB.open('gestao_raiz_idb', 1);
+      req.onupgradeneeded = () => {
+        const idb = req.result;
+        if (!idb.objectStoreNames.contains('state')) idb.createObjectStore('state');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbSave(data) {
+    try {
+      idbOpen().then(idb => {
+        const tx = idb.transaction('state', 'readwrite');
+        tx.objectStore('state').put(data, STORAGE_KEY);
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function idbLoad() {
+    return idbOpen().then(idb => new Promise((resolve) => {
+      try {
+        const tx = idb.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get(STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    })).catch(() => null);
+  }
+
+  function idbClear() {
+    try {
+      idbOpen().then(idb => {
+        const tx = idb.transaction('state', 'readwrite');
+        tx.objectStore('state').delete(STORAGE_KEY);
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
   function persistDB() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    idbSave(db);
+  }
+
+  function migrateDecToNovIfNeeded() {
+    if (db.prefs && db.prefs.migratedNov2026_v1) return;
+    const hasData = (db.orders && db.orders.length > 0) ||
+                    (db.txs && db.txs.length > 0) ||
+                    (db.cards && db.cards.some(c => (Number(c.bill) || 0) > 0)) ||
+                    (db.accounts && db.accounts.some(a => (Number(a.opening) || 0) !== 0));
+
+    if (hasData) {
+      // 1. Move pedidos de dezembro para novembro (30/11/2026) mantendo histórico e clientes
+      (db.orders || []).forEach(o => {
+        ensureClient(o.cliente);
+        const refD = String(o.saida || o.date || '').split('T')[0];
+        if (!refD || refD >= '2026-12-01') {
+          o.date = '2026-11-30';
+          o.saida = '2026-11-30';
+        }
+        if (o.finalizedAt && String(o.finalizedAt) >= '2026-12-01') {
+          o.finalizedAt = '2026-11-30T12:00:00';
+        }
+      });
+
+      // 2. Move lançamentos de dezembro para novembro (30/11/2026)
+      (db.txs || []).forEach(t => {
+        if (!t.date || t.date >= '2026-12-01') {
+          t.date = '2026-11-30';
+        }
+      });
+
+      // 3. Zera faturas de cartões para início limpo em 01/12/2026
+      (db.cards || []).forEach(c => {
+        c.bill = 0;
+        if (Array.isArray(c.history)) c.history.forEach(h => { h.status = 'paid'; });
+      });
+
+      // 4. Zera saldos das contas em 30/11/2026 via ajuste neutro (preservando histórico de novembro)
+      (db.accounts || []).forEach(a => {
+        const bal = calcBal(a.id);
+        if (Math.abs(bal) > 0.005) {
+          db.txs.unshift({
+            id: 'mig_nov26_' + a.id + '_' + Date.now(),
+            type: bal > 0 ? 'expense' : 'income',
+            desc: `Fechamento Novembro (${a.name})`,
+            amount: Math.abs(bal),
+            date: '2026-11-30',
+            createdAt: '2026-11-30T23:59:00',
+            accountId: a.id,
+            cat: 'Ajuste',
+            status: 'paid'
+          });
+        }
+      });
+
+      db.triagem = [];
+      if (db.teto) db.teto.notified = {};
+      if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
+      db.queueSync.lastTime = Math.floor(Date.now() / 1000);
+    }
+
+    if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
+    db.prefs.migratedNov2026_v1 = true;
+    persistDB();
   }
 
   function loadDB() {
@@ -1234,6 +1358,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
     if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
     db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
+    migrateDecToNovIfNeeded();
     applyThemeAndFont();
   }
 
@@ -1273,6 +1398,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       }
     });
     return Math.round(bal * 100) / 100;
+  }
+
+  function checkAccFunds(accountId, amount) {
+    const bal = calcBal(accountId);
+    const acc = db.accounts.find(a => a.id === accountId);
+    const name = acc ? acc.name : accountId;
+    if (bal + 0.005 < amount) {
+      showToast(`Saldo insuficiente em ${name} (disponível: ${money(bal)}).`, false);
+      return false;
+    }
+    return true;
   }
 
   const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'A Classificar'];
@@ -1379,13 +1515,29 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('settingsModal').classList.remove('hidden');
   };
 
-  window.exportJSON = () => {
+  window.exportJSON = async () => {
     closeMenu();
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const fileName = `backup_gestao_${todayISO()}.json`;
+    const jsonStr = JSON.stringify(db, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    try {
+      const file = new File([blob], fileName, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Backup Sistema de Gestão',
+          text: 'Salvar backup no Google Drive'
+        });
+        showToast('Backup enviado!');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `backup_gestao_${todayISO()}.json`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Backup exportado!');
@@ -1404,7 +1556,63 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       }
       const dbJson = JSON.stringify(db).replace(/<\/script/gi, '<\\/script');
-      const inject = `<script>try{localStorage.setItem('${STORAGE_KEY}',${JSON.stringify(dbJson)})}catch(e){}</` + `script>`;
+      const inject = `<!--
+================================================================================
+AS LEIS E AS REGRAS DO SISTEMA RAIZ (OCULTAS NA INTERFACE — ZELADOR L1–L52)
+================================================================================
+A. ESTRUTURA DE DADOS:
+   L1. Único estado (db) em única chave: motor_v4_final_v3.
+   L2. Única gravação: persistDB().
+   L3. Nada é gravado antes do loadDB().
+   L4. Telas não calculam dinheiro sozinhas; todas leem o estado.
+B. CONTAS E DINHEIRO:
+   L5. Caixa Econômica = empresa (PJ), única conta da empresa.
+   L6. Nubank · C6 · Inter · Dinheiro = pessoal.
+   L7. Tudo que sai da Caixa é despesa da empresa (sem saída neutra da Caixa).
+   L8. Transf. pessoal = neutra. Da Caixa p/ qualquer conta = despesa (Pró-labore).
+   L9. Pró-labore é despesa da empresa / salário do dono (bloco separado, fora do teto).
+   L10. Dinheiro (espécie) é pessoal: pgto em espécie retira da Caixa e paga do bolso.
+C. CÁLCULOS E EXCLUSÕES:
+   L11. Lista única de neutros: Ajuste, Transferência, Aporte, Resgate, Fatura de cartão, A Classificar (+ Investimento saída).
+   L12. Lista única usada por todos os cálculos (isNeutroTx).
+   L13. Valor Total = contas + dinheiro + a receber (Bens fora).
+   L14. Mês do pedido = mês da saída.
+   L15. Pedidos do mês e Caixa do mês são números separados.
+D. PEDIDOS:
+   L16. custo = USD * cotação; margem = custo * %; cobrança (v.fat) = adiantouMerc ? custo + margem : margem; lucro = margem - freteLiquido.
+   L17. Frete previsto é orçamento; conta só o pago.
+   L18. Frete em trechos (valor + data + forma), saindo da Caixa.
+   L19. Cliente pagar frete abate o frete pago (nunca negativo).
+   L20. Pedido nasce cadastrado; finaliza só em "Receber" (entregue e pago).
+   L21. Finalizado -> entra na Caixa -> Recibo (refletindo v.fat cobrado) -> histórico (não se exclui).
+   L22. Conta do pedido travada na Caixa.
+E. CARTÕES:
+   L23. Compra no cartão conta no teto na hora; não sai da conta.
+   L24. Pagar fatura é neutro no resultado, reduz saldo da conta que pagou.
+   L25. Fatura herdada entra como despesa única ao pagar e zera.
+   L26. Fatura parcial: restante fica na fatura; pagamento neutro.
+F. TETO:
+   L27. Teto mede consumo pessoal do mês, pago, até hoje.
+   L28. Teto (limite) e Alerta (gatilho, não muda cor).
+   L29. Cores: verde <=74% · amarelo 75–84% · rosa 85–99% · vermelho =100% · roxo >100%.
+   L30. Aviso via sw.js ao bater alerta e teto (1x/mês por nível).
+   L31. Mês fechado congela; próximo começa do zero.
+G. INVESTIMENTO E BENS:
+   L32. Aporte = saída de capital (neutro/ativo laranja). Retorno = capital (neutro) + lucro (verde).
+   L33. Investimento fica fora do caixa, do extrato e do teto até voltar (Administração).
+   L34. Bens não afetam caixa nem Valor Total.
+H. ESCUTA (NOTIFICAÇÕES):
+   L35. Tasker -> ntfy (poll=1, 60s, timeout 12s).
+   L36. Duplicidade: seenIds + janela temporal por data/hora e valor -> repetidos vão para A Classificar (azul) sem afetar saldos.
+   L37–L40. Triagem de propaganda; aprendizado de remetente; origem/direção ambígua -> A Classificar (azul); silenciar retoma de agora.
+I. EXCLUIR E ESTORNAR:
+   L41–L45. Estornar volta à origem; Excluir remove impacto e exige "EXCLUIR"; mês fechado só estorno; Zerar Tudo exige senha 123 + dupla confirmação e reseta queueSync.lastTime para agora.
+J. INTERFACE E PADRÕES:
+   L46–L52. Visual das telas preservado; sempre data e hora; caixas de entrada e seleção em preto no tema escuro (.dark).
+================================================================================
+-->
+<script>try{localStorage.setItem('${STORAGE_KEY}',${JSON.stringify(dbJson)})}catch(e){}</` + `script>`;
+      html = html.replace(/<script>try\{localStorage\.setItem\(['"]motor_v4_final_v3['"][\s\S]*?<\/script>/gi, '');
       html = html.replace(/<\/body>/i, () => inject + '</body>');
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
@@ -1431,7 +1639,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         const parsed = JSON.parse(content);
         let importou = false;
 
-        if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
+        if (Array.isArray(parsed.accounts) && Array.isArray(parsed.cards) && !parsed.cardsConfig && parsed.version !== '2.0') {
+          db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
+          db.cards = parsed.cards.map(c => ({
+            ...c,
+            limit: Number(c.limit) || 0,
+            bill: Number(c.bill) || 0,
+            dueDay: Number(c.dueDay) || 10,
+            history: Array.isArray(c.history) ? c.history : []
+          }));
+          importou = true;
+        } else if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
           db = JSON.parse(JSON.stringify(DEFAULT_DB));
           if (Array.isArray(parsed.cardsConfig)) {
             db.cards = parsed.cardsConfig.map(c => ({
@@ -1481,8 +1699,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         }
 
         if (importou) {
+          if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
+          db.prefs.migratedNov2026_v1 = true;
           persistDB();
           loadDB();
+    try {
+      const hasLS = Boolean(localStorage.getItem(STORAGE_KEY));
+      if (!hasLS) {
+        idbLoad().then(saved => {
+          if (saved && (saved.txs?.length || saved.orders?.length || saved.clients?.length)) {
+            db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...saved };
+            persistDB();
+            renderAll();
+            showToast('Dados recuperados do cofre local (IndexedDB).');
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
           currentTab = 'quick';
           switchTab('quick');
           showToast('Backup importado com sucesso!');
@@ -1507,7 +1740,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (String(senha || '').trim() !== '123') return showToast('Senha incorreta.', false);
     const ok2 = await askAppConfirm('Confirmação Final', 'Última chance. Apagar tudo?');
     if (!ok2) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    idbClear();
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
+    db.prefs.migratedNov2026_v1 = true;
+    db.queueSync = { lastTime: Math.floor(Date.now() / 1000), seenIds: [] };
     persistDB(); renderAll();
     showToast('Sistema zerado.');
   };
@@ -1563,7 +1800,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       chip.classList.add('hidden'); matches.classList.add('hidden'); closeQuickPanel(); return;
     }
 
-    const cardMatch = db.cards.find(c => c.name.toLowerCase() === low.split(/\s+/)[0]);
+    const firstWord = low.split(/\s+/)[0];
+    const cardMatch = db.cards.find(c => c.name.toLowerCase() === firstWord);
+    const isNumericOnly = /^[\d.,]+$/.test(trimmed);
+    let isKeywordMode = true;
+
     if (/^op(\s|$)/.test(low)) {
       chip.textContent = 'Operação'; chip.classList.remove('hidden');
       openQuickPanel('op', trimmed.replace(/^op\s*/i, '').trim() || 'Operação');
@@ -1577,17 +1818,25 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       chip.textContent = 'Lembretes'; chip.classList.remove('hidden'); openQuickPanel('obs');
     } else if (cardMatch) {
       chip.textContent = `Cartão ${cardMatch.name}`; chip.classList.remove('hidden');
-      quickCardId = cardMatch.id; openQuickPanel('card', cardMatch.name);
-    } else {
-      chip.textContent = 'Busca'; chip.classList.remove('hidden'); quickMode = null;
+      quickCardId = cardMatch.id;
+      const cardNotePrefill = trimmed.slice(cardMatch.name.length).trim();
+      openQuickPanel('card', cardMatch.name, cardNotePrefill);
+    } else if (isNumericOnly) {
+      isKeywordMode = false;
+      chip.textContent = 'Busca por Valor'; chip.classList.remove('hidden'); quickMode = null;
       document.getElementById('qrDynamicPanel').classList.add('hidden');
       document.getElementById('qrLatestObsRow').classList.remove('hidden');
+    } else {
+      isKeywordMode = false;
+      chip.textContent = 'Gasto Rápido'; chip.classList.remove('hidden');
+      openQuickPanel('gasto', trimmed);
     }
-    if (!quickMode) {
+
+    if (!isKeywordMode) {
       const mCli = getAllClientNames().filter(n => n.toLowerCase().includes(low)).slice(0, 3);
       const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 4);
       const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
-      const mVal = /^[\d.,]+$/.test(trimmed) ? acharPorValor(trimmed) : [];
+      const mVal = isNumericOnly ? acharPorValor(trimmed) : [];
       const vistos = new Set();
       let html = '';
       mCli.forEach(nome => {
@@ -1606,12 +1855,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       mTx.forEach(t => { html += linhaTx(t); });
       mVal.forEach(t => { html += linhaTx(t); });
       if (html) {
-        html += `<button type="button" data-gasto="${esc(trimmed)}" onclick="openQuickPanel('gasto', this.dataset.gasto)" class="w-full py-2 px-3 mt-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold text-left cursor-pointer">💸 Lançar Gasto: ${esc(trimmed)} ›</button>`;
         matches.innerHTML = html; matches.classList.remove('hidden');
       } else { matches.classList.add('hidden'); }
     } else { matches.classList.add('hidden'); }
   };
-  window.openQuickPanel = function(mode, prefill = '') {
+  window.openQuickPanel = function(mode, prefill = '', extraNote = '') {
     quickMode = mode;
     document.getElementById('qrDynamicPanel').classList.remove('hidden');
     document.getElementById('qrLatestObsRow').classList.add('hidden');
@@ -1619,14 +1867,21 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     if (mode === 'op' || mode === 'cli' || mode === 'gasto') {
       document.getElementById('qrTxPanel').classList.remove('hidden');
-      document.getElementById('qrPanelTag').textContent = mode === 'cli' ? 'RECEBIMENTO' : (mode === 'op' ? 'OPERAÇÃO' : 'DESPESA');
+      document.getElementById('qrPanelTag').textContent = mode === 'cli' ? 'RECEBIMENTO' : (mode === 'op' ? 'OPERAÇÃO' : 'DESPESA / GASTO');
       document.getElementById('qrTxDesc').value = prefill;
+      const qrAccEl = document.getElementById('qrTxAcc');
+      if (qrAccEl) {
+        const allowedAccs = db.accounts.filter(a => !a.hidden && (mode !== 'gasto' || a.id !== 'caixa'));
+        qrAccEl.innerHTML = allowedAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+        if (mode === 'op' && allowedAccs.some(a => a.id === 'caixa')) qrAccEl.value = 'caixa';
+      }
       const btn = document.getElementById('qrTxSubmitBtn');
       btn.className = mode === 'cli' ? 'w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer' : (mode === 'op' ? 'w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer' : 'w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer');
       btn.textContent = mode === 'cli' ? 'Registrar Recebimento' : 'Registrar Saída';
     } else if (mode === 'card') {
       document.getElementById('qrCardPanel').classList.remove('hidden');
       document.getElementById('qrPanelTag').textContent = `CARTÃO · ${prefill.toUpperCase()}`;
+      if (extraNote) document.getElementById('qrCardNote').value = extraNote;
     } else if (mode === 'obs') {
       document.getElementById('qrObsPanel').classList.remove('hidden');
       document.getElementById('qrPanelTag').textContent = 'LEMBRETES'; renderObsList();
@@ -1647,6 +1902,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const amount = toAmount(document.getElementById('qrTxVal').value);
     const acc = document.getElementById('qrTxAcc').value || 'nubank';
     if (!desc || amount <= 0) return showToast('Informe descrição e valor.', false);
+    if (quickMode === 'gasto' && acc === 'caixa') return showToast('Caixa é conta PJ da empresa. Use "op" para custo operacional.', false);
+    if (quickMode !== 'cli' && !checkAccFunds(acc, amount)) return;
 
     let cat = 'Gasto';
     if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
@@ -1699,9 +1956,45 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       (pedidos.length ? pedidos.map(o => {
         const v = calcOrder(o);
         return `<div class="qr-subbox rounded-xl p-2.5 flex justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${esc(o.pedido)}</p><p class="text-[10px] text-slate-500">${fmtDate(o.saida || o.date)}${o.isFinalized ? ' · recebido' : ''}</p></div><span class="font-black shrink-0 ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span></div>`;
-      }).join('') : '<p class="text-slate-400 text-center py-2">Cliente cadastrado sem pedidos (zerado).</p>');
+      }).join('') : '<p class="text-slate-400 text-center py-2">Cliente cadastrado sem pedidos (zerado).</p>') +
+      `<button type="button" data-cliente="${esc(nome)}" onclick="deleteClient(this.dataset.cliente)" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-extrabold cursor-pointer mt-2">🗑️ Excluir Cliente e Histórico</button>`;
 
     m.classList.remove('hidden');
+  };
+
+  window.deleteClient = async function(nome) {
+    const clean = String(nome || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    const clientOrders = (db.orders || []).filter(o => (o.cliente || '').trim().toLowerCase() === key);
+    const ok = await askAppConfirm(
+      'Excluir Cliente',
+      `Tem certeza que deseja excluir "${clean}" e todo o histórico dele?\n${clientOrders.length} pedido(s) e todos os lançamentos vinculados serão apagados permanentemente.`,
+      true
+    );
+    if (!ok) return;
+
+    const orderIds = new Set(clientOrders.map(o => String(o.id)));
+    const pedidoNums = clientOrders.map(o => String(o.pedido || '').trim()).filter(Boolean);
+
+    db.clients = (db.clients || []).filter(c => String(c.name || '').trim().toLowerCase() !== key);
+    db.orders = (db.orders || []).filter(o => (o.cliente || '').trim().toLowerCase() !== key);
+    db.txs = (db.txs || []).filter(t => {
+      if (t.refOrderId && orderIds.has(String(t.refOrderId))) return false;
+      const d = String(t.desc || '');
+      for (const ped of pedidoNums) {
+        const escaped = ped.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`).test(d)) return false;
+      }
+      return true;
+    });
+
+    persistDB();
+    document.getElementById('detalheModal')?.classList.add('hidden');
+    document.getElementById('clientHistModal')?.classList.add('hidden');
+    if (!document.getElementById('fechamentoModal')?.classList.contains('hidden')) desenhaFechamento();
+    renderAll();
+    showToast(`Cliente "${clean}" e todo o histórico excluídos.`);
   };
 
   // ===== FINANÇAS =====
@@ -1715,7 +2008,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (isCurrentMonth && t.date > hoje) return false;
       if (t.accountId === 'caixa') return false;
       if (NEGOCIO_CATS.includes(t.cat)) return false;
-      if (NEUTROS.includes(t.cat) || t.cat === 'Fatura herdada') return false;
+      if (isNeutroTx(t) || t.cat === 'Fatura herdada') return false;
       return true;
     });
   }
@@ -1919,6 +2212,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const accountId = document.getElementById('fAccount').value;
     const status = document.getElementById('fStatus').value;
     if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
+    if (cat === 'Investimento' && accountId === 'caixa') return showToast('Caixa é conta PJ da empresa e não faz investimento pessoal.', false);
+    if (type === 'expense' && status === 'paid' && !checkAccFunds(accountId, amount)) return;
 
     const newTxId = String(Date.now());
     db.txs.unshift({
@@ -1983,6 +2278,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       }
       db.txs.unshift({
         id: String(Date.now()),
+        refEstornoId: tx.id,
         type: tx.type === 'income' ? 'expense' : 'income',
         desc: `Estorno: ${shortenDesc(tx.desc)}`,
         amount: Number(tx.amount) || 0,
@@ -2052,7 +2348,14 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         }
       }
     }
-    db.txs = db.txs.filter(t => String(t.id) !== String(id));
+    if (tx && tx.refEstornoId) {
+      const orig = db.txs.find(t => String(t.id) === String(tx.refEstornoId));
+      if (orig) orig.estornado = false;
+    }
+    db.txs = db.txs.filter(t => String(t.id) !== String(id) && String(t.refEstornoId || '') !== String(id));
+    if (Array.isArray(db.inv)) {
+      db.inv = db.inv.filter(i => String(i.txId || '') !== String(id));
+    }
     persistDB();
     closeModal('deleteTxModal');
     if (!document.getElementById('groupTxModal').classList.contains('hidden')) closeModal('groupTxModal');
@@ -2081,6 +2384,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const amount = toAmount(document.getElementById('tAmount').value);
     if (from === to) return showToast('Escolha contas diferentes.', false);
     if (amount <= 0) return showToast('Valor inválido.', false);
+    if (!checkAccFunds(from, amount)) return;
     const fn = db.accounts.find(a => a.id === from)?.name || from;
     const tn = db.accounts.find(a => a.id === to)?.name || to;
     const now = Date.now(), d = todayISO(), ts = new Date().toISOString();
@@ -2102,7 +2406,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const list = document.getElementById('pending-list');
     const tri = Array.isArray(db.triagem) ? db.triagem : [];
     const pend = db.txs.filter(t => t.status === 'pending');
-    const escutaOn = !(db.prefs && db.prefs.escutaOn === false);
 
     let html = '';
     if (tri.length) {
@@ -2313,6 +2616,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       c.bill = 0;
       if (Array.isArray(c.history)) c.history.forEach(h => h.status = 'paid');
     }
+    if (!checkAccFunds(acc, valor)) return;
     const cat = herdada ? 'Fatura herdada' : (acc === 'caixa' ? 'Pró-labore' : 'Fatura de cartão');
     db.txs.unshift({
       id: String(Date.now()),
@@ -2714,8 +3018,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       freightPayments: formTrechos,
       isFinalized: existing ? Boolean(existing.isFinalized) : false,
       finalizedAt: existing ? (existing.finalizedAt || '') : '',
-      receivableAmount: existing ? (Number(existing.receivableAmount) || 0) : 0
+      receivableAmount: 0
     };
+    payload.receivableAmount = payload.isFinalized ? calcOrder(payload).fat : 0;
 
     if (editId) {
       const idx = db.orders.findIndex(x => String(x.id) === String(editId));
@@ -2856,7 +3161,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   window.openRecibo = function(id) {
     const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
     const v = calcOrder(o);
-    const totalPagar = o.receivableAmount || v.fat;
+    const totalCobrar = v.fat;
     const dataSaida = fmtDate(o.saida || o.date);
     const dataEntrega = o.entrega ? fmtDate(o.entrega) : 'A confirmar';
     const statusLabel = o.isFinalized ? 'Pago / Recebido' : 'Em aberto';
@@ -2873,17 +3178,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           <div class="flex justify-between gap-2"><span class="text-slate-500">Data de Saída</span><span class="font-bold">${esc(dataSaida)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-500">Previsão de Entrega</span><span class="font-bold">${esc(dataEntrega)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-500">Situação</span><span class="font-bold">${statusLabel}</span></div>
-          <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">Valor a Pagar</span><span class="font-black text-emerald-600">${money(totalPagar)}</span></div>
+          <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">Valor da Cobrança</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div>
         </div>
         <button type="button" onclick="window.print()" class="no-print-recibo w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir Recibo</button>
       </div>
-      <div id="recibo-pane-adm" class="hidden space-y-3">
+      <div id="recibo-pane-adm" class="hidden space-y-3 no-print-recibo">
         <div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs">
           <div class="flex justify-between gap-2"><span class="text-slate-500">Custo Mercadoria</span><span class="font-bold">${money(v.inv)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-500">Margem</span><span class="font-bold">${money(v.margem)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-500">Frete Líquido</span><span class="font-bold">${money(v.freteLiquido)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slate-500">Lucro Líquido</span><span class="font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span></div>
-          <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">${o.isFinalized ? 'Total Recebido' : 'Total a Receber'}</span><span class="font-black text-emerald-600">${money(totalPagar)}</span></div>
+          <div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">${o.isFinalized ? 'Total Recebido' : 'Total a Receber'}</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div>
         </div>
         <div class="flex gap-2 no-print-recibo">
           <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir</button>
@@ -2899,15 +3204,23 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
   window.deleteOrder = async function(id) {
     const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
-    if (o.isFinalized) return showToast('Pedido recebido não se exclui — só estorna.', false);
+    if (o.isFinalized) return showToast('Pedido recebido não se exclui — estorne primeiro ou exclua o cliente na Admin.', false);
     const mes = String(o.saida || o.date || '').slice(0, 7);
     if (db.fechamentos && db.fechamentos[mes]) {
       return showToast(`Mês ${mes} fechado — não se exclui.`, false);
     }
-    const r = await askAppPrompt('Excluir Pedido', `Excluir ${o.pedido} · ${o.cliente}?\nSai do faturamento e do lucro.\n\nDigite EXCLUIR para confirmar.`, '');
+    const r = await askAppPrompt('Excluir Pedido', `Cancelar/Excluir ${o.pedido} · ${o.cliente}?\nTodo o histórico e lançamentos desse pedido serão apagados.\n\nDigite EXCLUIR para confirmar.`, '');
     if (String(r || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
+    const ped = String(o.pedido || '').trim();
+    const escapedPed = ped ? ped.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+    const pedRegex = escapedPed ? new RegExp(`(^|[^A-Za-z0-9])${escapedPed}([^A-Za-z0-9]|$)`) : null;
     db.orders = db.orders.filter(x => String(x.id) !== String(id));
-    persistDB(); renderAll(); showToast('Pedido excluído.');
+    db.txs = (db.txs || []).filter(t => {
+      if (String(t.refOrderId || '') === String(id)) return false;
+      if (pedRegex && pedRegex.test(String(t.desc || ''))) return false;
+      return true;
+    });
+    persistDB(); renderAll(); showToast('Pedido e lançamentos vinculados excluídos.');
   };
 
   window.addInvestimento = async function() {
@@ -2926,6 +3239,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       const escolha = await askAppPrompt('Conta de Origem', `Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
       const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
       if (!acc) return showToast('Conta inválida.', false);
+      if (!checkAccFunds(acc.id, capital)) return;
       const txId = String(Date.now());
       db.txs.unshift({ id: txId, type: 'expense', desc: nome.trim(), amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid' });
       db.inv.unshift({ id: newId, txId, nome: nome.trim(), capital, margemPrevista, aReceber: Math.round((capital + margemPrevista) * 100) / 100, status: 'a receber' });
@@ -2957,6 +3271,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const escolha = await askAppPrompt('Conta de Origem', `Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
     const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
     if (!acc) return showToast('Conta inválida.', false);
+    if (!checkAccFunds(acc.id, valor)) return;
     i.capital = Math.round(((Number(i.capital) || 0) + valor) * 100) / 100;
     i.aReceber = Math.round(((Number(i.aReceber) || 0) + valor) * 100) / 100;
     i.status = 'a receber';
@@ -2970,7 +3285,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (vTxt === null) return;
     const valor = toAmount(vTxt);
     if (valor <= 0) return showToast('Valor inválido.', false);
-    const contas = db.accounts.filter(a => !a.hidden);
+    const contas = db.accounts.filter(a => !a.hidden && a.id !== 'caixa');
     const escolha = await askAppPrompt('Conta de Destino', `Entrou em qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
     const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
     if (!acc) return showToast('Conta inválida.', false);
@@ -2982,6 +3297,18 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     i.aReceber = 0;
     i.status = 'recebido';
     persistDB(); renderAll(); showToast('Retorno registrado.');
+  };
+
+  window.deleteInv = async function(id) {
+    const i = (db.inv || []).find(x => String(x.id) === String(id));
+    if (!i) return;
+    const r = await askAppPrompt('Excluir Investimento', `Excluir "${i.nome}" (${money(i.capital)})?\nOs lançamentos vinculados serão removidos e o saldo da conta volta ao normal.\n\nDigite EXCLUIR para confirmar.`, '');
+    if (String(r || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
+    db.inv = (db.inv || []).filter(x => String(x.id) !== String(id));
+    if (i.txId) {
+      db.txs = (db.txs || []).filter(t => String(t.id) !== String(i.txId) && String(t.refEstornoId || '') !== String(i.txId));
+    }
+    persistDB(); renderAll(); showToast('Investimento excluído.');
   };
 
   window.renderOrders = function() {
@@ -3026,17 +3353,27 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
   function renderTxRow(t) {
     const inc = t.type === 'income';
-    const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
-    return `<div onclick="openDetalheTx('${esc(t.id)}')" class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer">
+    const isInvOut = t.cat === 'Investimento' && !inc;
+    const isClassify = t.cat === 'A Classificar' || t.status === 'pending' || t.accountId === 'pending';
+    const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || (t.accountId === 'pending' ? 'A Classificar' : t.accountId);
+    const iconBg = isClassify
+      ? 'bg-sky-500/15 text-sky-500'
+      : (isInvOut ? 'bg-orange-500/15 text-orange-500' : (inc ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'));
+    const valCls = isClassify
+      ? 'text-sky-600 dark:text-sky-400'
+      : (isInvOut ? 'text-orange-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'));
+    const iconChar = isClassify ? '🏷️' : (isInvOut ? '📈' : (inc ? '↙' : '↗'));
+    const signChar = isClassify ? '•' : (isInvOut ? '↗' : (inc ? '+' : '−'));
+    return `<div onclick="openDetalheTx('${esc(t.id)}')" class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer ${isClassify ? 'border-l-2 border-sky-500 bg-sky-500/5' : ''}">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl ${inc ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'} flex items-center justify-center font-bold shrink-0 text-xs">${inc ? '↙' : '↗'}</div>
+        <div class="w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center font-bold shrink-0 text-xs">${iconChar}</div>
         <div class="min-w-0">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(t.desc))}</p>
-          <p class="text-[10px] text-slate-500 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(t.cat || 'Geral')} · ${esc(accName)}${t.status === 'pending' ? ' · Pendente' : ''}</p>
+          <p class="text-xs font-bold ${isClassify ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'} truncate">${esc(shortenDesc(t.desc))}</p>
+          <p class="text-[10px] ${isClassify ? 'text-sky-600/80 dark:text-sky-400/80' : 'text-slate-500'} truncate">${fmtDateTime(t.date, t.createdAt)} · ${isInvOut ? 'Investimento (Ativo)' : esc(t.cat || 'Geral')} · ${esc(accName)}${t.status === 'pending' ? ' · Classificar' : ''}</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <span class="text-xs font-black ${inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${inc ? '+' : '−'} ${money(t.amount)}</span>
+        <span class="text-xs font-black ${valCls}">${signChar} ${money(t.amount)}</span>
         <button type="button" onclick="event.stopPropagation();estornarTx('${esc(t.id)}')" title="Estornar" class="text-[11px] px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:text-indigo-500 cursor-pointer">↩</button>
         <button type="button" onclick="event.stopPropagation();deleteTx('${esc(t.id)}')" title="Excluir" class="text-[11px] px-1.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold cursor-pointer">✕</button>
       </div>
@@ -3140,7 +3477,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }).join('');
 
     const recOrders = (db.orders || []).filter(o => !o.isFinalized).reduce((s, o) => s + calcOrder(o).fat, 0);
-    const recPendingTx = db.txs.filter(t => t.type === 'income' && t.status === 'pending').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const recPendingTx = db.txs.filter(t => t.type === 'income' && t.status === 'pending' && t.cat !== 'A Classificar' && t.accountId !== 'pending').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const rec = Math.round((recOrders + recPendingTx) * 100) / 100;
 
     document.getElementById('fin-receber').textContent = money(rec);
@@ -3153,19 +3490,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('fin-patrimonio').textContent = hide ? 'R$ ••••••' : money(totalBal + rec);
     document.getElementById('btn-patrimonio-eye').textContent = hide ? '🙈' : '👁️';
 
-    const invWrap = document.getElementById('fin-investimentos-wrap');
-    const invList = document.getElementById('fin-investimentos-list');
-    if (invWrap && invList) {
-      const invs = Array.isArray(db.inv) ? db.inv : [];
-      invWrap.classList.toggle('hidden', invs.length === 0);
-      if (invs.length) {
-        invList.innerHTML = invs.map(i => {
-          const lucro = (Number(i.aReceber) || 0) - (Number(i.capital) || 0);
-          return `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(i.nome)}</p><p class="text-[10px] text-slate-500">Capital ${money(i.capital)} · A receber ${money(i.aReceber)}</p></div><span class="font-black ${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${money(lucro)}</span></div>`;
-        }).join('');
-      }
-    }
-
     const f = document.getElementById('fin-filter').value;
     const days = Math.min(45, parseInt(document.getElementById('fin-period')?.value || '30', 10));
     const cutoff = new Date();
@@ -3173,6 +3497,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const cutoffStr = cutoff.toISOString().split('T')[0];
 
     const list = db.txs.filter(t => {
+      if (t.cat === 'Investimento' && t.type === 'expense') return false;
+      if (t.cat === 'Aporte') return false;
       if (f !== 'all' && t.type !== f) return false;
       if (t.date && t.date < cutoffStr) return false;
       return true;
@@ -3293,7 +3619,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     const rank = getRanking();
     document.getElementById('adm-ranking').innerHTML = rank.length
-      ? rank.map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer ${i === 0 ? 'bg-indigo-500/10' : ''}"><div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700'}">${i + 1}</span><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">${c.count} pedido(s) · ${c.meses.size} mês(es) · toque p/ ver</p></div></div><p class="text-xs font-black text-emerald-600 shrink-0">${money(c.lucro)}</p></button>`).join('')
+      ? rank.map((c, i) => `<div class="p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 ${i === 0 ? 'bg-indigo-500/10' : ''}"><button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700'}">${i + 1}</span><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">${c.count} pedido(s) · ${c.meses.size} mês(es) · toque p/ ver</p></div></button><div class="flex items-center gap-2 shrink-0"><p class="text-xs font-black text-emerald-600">${money(c.lucro)}</p><button type="button" data-cliente="${esc(c.name)}" onclick="deleteClient(this.dataset.cliente)" title="Excluir cliente" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-black flex items-center justify-center cursor-pointer">✕</button></div></div>`).join('')
       : '<p class="p-6 text-center text-xs text-slate-400">Sem clientes.</p>';
   }
 
@@ -3316,24 +3642,29 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const apl = inv.reduce((s, i) => s + (Number(i.capital) || 0), 0);
     const open = inv.filter(i => i.status !== 'recebido').reduce((s, i) => s + (Number(i.aReceber) || 0), 0);
     const ret = inv.filter(i => i.status === 'recebido').reduce((s, i) => s + (Number(i.capital) || 0), 0);
-    document.getElementById('adm-inv-apl').textContent = money(apl);
+    const aplEl = document.getElementById('adm-inv-apl');
+    aplEl.textContent = money(apl);
+    aplEl.className = 'text-sm font-black text-orange-500 mt-0.5';
     document.getElementById('adm-inv-ret').textContent = money(ret);
-    document.getElementById('adm-inv-open').textContent = money(open);
+    const openEl = document.getElementById('adm-inv-open');
+    openEl.textContent = money(open);
+    openEl.className = 'text-sm font-black text-orange-500 mt-0.5';
     document.getElementById('adm-inv-list').innerHTML = inv.length
       ? inv.map(i => {
           const margem = Number(i.margemPrevista) || Math.max(0, (Number(i.aReceber) || 0) - (Number(i.capital) || 0));
-          return `<div class="qr-subbox rounded-xl p-3 flex items-center justify-between gap-2">
+          return `<div class="qr-subbox rounded-xl p-3 border-l-4 border-orange-500 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(i.nome)}</p>
-              <p class="text-[10px] text-slate-500 truncate">${esc(i.status || 'a receber')} · Aplicado ${money(i.capital)} · Margem +${money(margem)}</p>
-              <p class="text-[10px] font-bold text-amber-600 truncate">A receber: ${money(i.aReceber)}</p>
+              <p class="text-[10px] text-slate-500 truncate">${esc(i.status || 'a receber')} · <span class="text-orange-500 font-bold">Aplicado ${money(i.capital)}</span> · <span class="text-emerald-500 font-bold">Lucro +${money(margem)}</span></p>
+              <p class="text-[10px] font-bold text-orange-500 truncate">A receber: ${money(i.aReceber)}</p>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
-              <span class="text-xs font-black text-emerald-600">+ ${money(margem)}</span>
+              <span class="text-xs font-black text-emerald-500">+ ${money(margem)}</span>
               <div class="flex gap-1">
                 <button type="button" onclick="editarMargemInv('${esc(i.id)}')" class="text-[10px] bg-slate-200/80 dark:bg-slate-700 font-bold px-2 py-1 rounded-lg cursor-pointer">Margem</button>
                 <button type="button" onclick="aportarInv('${esc(i.id)}')" class="text-[10px] bg-slate-800 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Aportar</button>
                 <button type="button" onclick="retornoInv('${esc(i.id)}')" class="text-[10px] bg-emerald-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Retorno</button>
+                <button type="button" onclick="deleteInv('${esc(i.id)}')" title="Excluir investimento" class="text-[10px] bg-rose-500/15 text-rose-500 font-black px-2 py-1 rounded-lg cursor-pointer">✕</button>
               </div>
             </div>
           </div>`;
@@ -3356,12 +3687,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       ? list.map(t => {
           const inc = t.type === 'income';
           const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
+          const isInvOut = t.cat === 'Investimento' && !inc;
           const neutro = isNeutroTx(t);
-          const badgeCls = neutro
-            ? 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
-            : (inc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400');
-          const icon = neutro ? '⇄' : (inc ? '↙' : '↗');
-          const valCls = neutro ? 'text-slate-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+          const badgeCls = isInvOut
+            ? 'bg-orange-500/15 text-orange-500'
+            : (neutro ? 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : (inc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'));
+          const icon = isInvOut ? '📈' : (neutro ? '⇄' : (inc ? '↙' : '↗'));
+          const valCls = isInvOut ? 'text-orange-500' : (neutro ? 'text-slate-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'));
           return `<button type="button" data-tx="${esc(t.id)}" onclick="openDetalheTx(this.dataset.tx)" class="w-full text-left p-3 hover:bg-indigo-500/10 active:bg-indigo-500/15 transition flex items-center justify-between gap-2.5 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl ${badgeCls} flex items-center justify-center font-black text-xs shrink-0">${icon}</div>
@@ -3546,7 +3878,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         { rot: 'Faturamento total', val: money(fat) },
         { rot: 'Lucro total', val: money(lucro), cls: lucro >= 0 ? 'text-emerald-600' : 'text-rose-600' }
       ],
-      extras: '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-2 mb-1">Meses</p>' + (mesesHtml || '<p class="text-center text-xs text-slate-400 py-2">Sem pedidos ainda (zerado).</p>')
+      extras: '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-2 mb-1">Meses</p>' +
+        (mesesHtml || '<p class="text-center text-xs text-slate-400 py-2">Sem pedidos ainda (zerado).</p>') +
+        `<button type="button" data-cliente="${esc(nome)}" onclick="deleteClient(this.dataset.cliente)" class="w-full mt-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-extrabold cursor-pointer">🗑️ Excluir Cliente e Histórico</button>`
     });
   };
 
@@ -3616,7 +3950,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   // ===== CATEGORIA DETALHE =====
   window.openCatDetalhe = function (ym, cat) {
     const list = db.txs.filter(function (t) {
-      return String(t.date || '').slice(0, 7) === ym && t.type === 'expense' && t.status === 'paid' && (t.cat || 'Outros') === cat;
+      return String(t.date || '').slice(0, 7) === ym && t.accountId === 'caixa' && !isNeutroTx(t) && t.type === 'expense' && t.status === 'paid' && (t.cat || 'Outros') === cat;
     }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     const tot = list.reduce(function (s, t) { return s + Number(t.amount || 0); }, 0);
     const m = document.getElementById('catModal');
@@ -3670,17 +4004,30 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   }
 
   // ===== ESCUTA (ntfy -> app) =====
-  const SCORE_POS_ACTION = /(enviou|enviado|enviada|recebeu|recebido|recebida|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|creditado|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
-  const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|final\s*\d{4})/i;
+  const SCORE_POS_ACTION = /(enviou|enviado|enviada|recebeu|recebemos|recebido|recebida|recebimento|adicionado|adicionada|adicionou|entrou|caiu|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|debitada|creditado|creditada|dep[óo]sito|entrada|reembolso|estorno|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
+  const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|conta|saldo|valor|final\s*\d{4})/i;
   const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\s*R\$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe]|renegocia[çc][ãa]o|oportunidades dispon)/i;
   const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate|corre pro app)/i;
-  const IN_WORDS  = /te enviou|recebeu|recebido|creditado|dep[óo]sito|entrada|reembolso/i;
-  const OUT_WORDS = /voc[êe] enviou|enviado|pagou|pagamento|compra|d[ée]bito|saque/i;
+  const IN_WORDS  = /te enviou|voc[êe] recebeu|recebemos|recebeu|recebido|recebida|recebimento|valor adicionado|dinheiro adicionado|adicionado|adicionada|adicionou|creditado|creditada|dep[óo]sito|entrada|entrou na|caiu na|reembolso|estorno|pix recebido|transfer[êe]ncia recebida/i;
+  const OUT_WORDS = /voc[êe] enviou|enviado|enviada|transfer[êe]ncia enviada|pix enviado|saiu da|pagou|pagamento efetuado|pagamento realizado|compra|d[ée]bito|debitado|debitada|saque/i;
 
-  window.processPaymentNotification = function(rawText, sourceApp = '', msgId = '') {
+  function toLocalISODate(ms) {
+    const d = new Date(ms);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  window.processPaymentNotification = function(rawText, sourceApp = '', msgId = '', eventTimeSec = 0) {
     try {
       const raw = String(rawText || '').trim();
       if (!raw || raw.startsWith('%')) return;
+
+      const eventTimeMs = eventTimeSec ? Number(eventTimeSec) * 1000 : Date.now();
+      const eventDateISO = toLocalISODate(eventTimeMs);
+      const eventIsoStr = new Date(eventTimeMs).toISOString();
+      const normRaw = raw.toLowerCase().replace(/\s+/g, ' ').trim();
 
       if (msgId && db.queueSync.seenIds.includes(String(msgId))) return;
 
@@ -3690,6 +4037,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (amount <= 0) return;
 
       const src = String(sourceApp || '').trim().toLowerCase();
+      const rawLow = raw.toLowerCase();
       if (src && Array.isArray(db.spamSenders) && db.spamSenders.includes(src)) return;
 
       let accountId = null, cardId = null;
@@ -3702,7 +4050,18 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (src.includes('gabba') || src.includes('caixa')) accountId = 'caixa';
       else if (src.includes('c6')) accountId = 'c6';
       else if (src.includes('inter')) accountId = 'inter';
-      else if (src.includes('nubank') || src.includes('com.nu.')) accountId = 'nubank';
+      else if (src.includes('nubank') || src.includes('com.nu.') || /\bnu\b/.test(src)) accountId = 'nubank';
+
+      if (!cardId && !accountId) {
+        if (rawLow.includes('riachuelo')) cardId = 'card_riachuelo';
+        else if (rawLow.includes('neon')) cardId = 'card_neon';
+        else if (rawLow.includes('htn')) cardId = 'card_htn';
+        else if (rawLow.includes('pernambucana')) cardId = 'card_pernambucana';
+        else if (rawLow.includes('nubank') || rawLow.includes('nuconta') || /\bnu\b/.test(rawLow)) accountId = 'nubank';
+        else if (rawLow.includes('caixa')) accountId = 'caixa';
+        else if (rawLow.includes('c6')) accountId = 'c6';
+        else if (rawLow.includes('inter')) accountId = 'inter';
+      }
 
       const isOfficial = Boolean(cardId || accountId);
       let notifScore = 0;
@@ -3712,54 +4071,71 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       if (SCORE_NEG_OFFER.test(raw)) notifScore -= 4;
       if (SCORE_NEG_PROMO.test(raw)) notifScore -= 3;
 
-      if (notifScore <= 0) {
+      const markSeen = () => {
         if (msgId) {
-          db.queueSync.seenIds.push(String(msgId));
-          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
-          persistDB();
+          if (!db.queueSync.seenIds.includes(String(msgId))) db.queueSync.seenIds.push(String(msgId));
+          if (db.queueSync.seenIds.length > 500) db.queueSync.seenIds = db.queueSync.seenIds.slice(-500);
         }
+      };
+
+      if (notifScore <= 0) {
+        markSeen();
+        persistDB();
         return;
       }
 
       if (notifScore < 4) {
-        if (msgId) {
-          db.queueSync.seenIds.push(String(msgId));
-          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
-        }
+        markSeen();
         if (!Array.isArray(db.triagem)) db.triagem = [];
-        db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: new Date().toISOString() });
-        if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
+        const dupTri = db.triagem.some(x => {
+          const tMs = x.createdAt ? new Date(x.createdAt).getTime() : 0;
+          return (x.desc || '').toLowerCase() === raw.slice(0, 60).toLowerCase() && Math.abs(eventTimeMs - tMs) < 15 * 60 * 1000;
+        });
+        if (!dupTri) {
+          db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: eventIsoStr });
+          if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
+        }
         persistDB(); renderAll();
         return;
       }
 
       const targetAccountId = cardId || accountId || 'pending';
-      const isTriagem = targetAccountId === 'pending';
+      let isTriagem = targetAccountId === 'pending';
 
-      let type = 'expense';
-      if (/te enviou/i.test(raw)) type = 'income';
-      else if (OUT_WORDS.test(raw)) type = 'expense';
-      else if (IN_WORDS.test(raw)) type = 'income';
-
-      if (!isTriagem) {
-        const now = Date.now();
-        const isDup = db.txs.some(t => {
-          if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
-          if ((t.type || 'expense') !== type) return false;
-          if ((t.accountId || '') !== targetAccountId) return false;
-          const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date(t.date + 'T12:00:00').getTime();
-          return (now - txTime) < 3000;
-        });
-        if (isDup) return;
+      const hasIn = IN_WORDS.test(raw);
+      const hasOut = OUT_WORDS.test(raw);
+      let type = null;
+      if (hasIn && !hasOut) type = 'income';
+      else if (hasOut && !hasIn) type = 'expense';
+      else if (hasIn && hasOut) {
+        // Ex: "Pagamento recebido" ou "Transferência recebida" -> entrada vence
+        if (/recebeu|recebido|recebida|adicionado|adicionada|creditado|creditada|estorno|reembolso/i.test(raw)) type = 'income';
+        else type = 'expense';
+      } else {
+        // Formato diferente / ambíguo -> entra como A Classificar (azul) sem afetar o saldo até o usuário classificar
+        type = 'expense';
+        isTriagem = true;
       }
 
-      if (msgId) {
-        db.queueSync.seenIds.push(String(msgId));
-        if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
-      }
+      // Se já existe valor semelhante no mesmo horário/conta, envia para A Classificar (azul) sem afetar o saldo
+      const isDup = db.txs.some(t => {
+        if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
+        if ((t.accountId || '') !== targetAccountId && t.accountId !== 'pending') return false;
+        const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date((t.date || eventDateISO) + 'T12:00:00').getTime();
+        const diffMs = Math.abs(eventTimeMs - txTime);
+        if (diffMs < 15 * 60 * 1000) return true;
+        const normTx = String(t.rawNotif || t.desc || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        if (normTx && normTx === normRaw && diffMs < 60 * 60 * 1000) return true;
+        return false;
+      });
+
+      markSeen();
+
+      if (isDup) isTriagem = true;
 
       let desc = raw.length > 60 ? raw.substring(0, 60) + '...' : raw;
       desc = desc.replace(/\s+/g, ' ').trim();
+      if (isDup && !desc.startsWith('[Repetido]')) desc = `[Repetido] ${desc}`;
 
       let cat = 'A Classificar';
       if (!isTriagem) {
@@ -3767,17 +4143,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         if (accountId === 'caixa' && type === 'expense') cat = 'Operação';
       }
 
-      const txId = String(Date.now());
+      const txId = String(Date.now()) + '_' + Math.floor(Math.random() * 1000);
 
       db.txs.unshift({
-        id: txId, type, desc, amount, date: todayISO(),
-        accountId: targetAccountId,
+        id: txId, type, desc, rawNotif: raw, amount, date: eventDateISO,
+        accountId: isTriagem ? 'pending' : targetAccountId,
         cat, status: isTriagem ? 'pending' : 'paid',
-        createdAt: new Date().toISOString(),
+        createdAt: eventIsoStr,
         sourceApp: sourceApp
       });
 
-      if (cardId) {
+      if (cardId && !isTriagem) {
         const card = db.cards.find(c => c.id === cardId);
         if (card) {
           card.bill = Math.round((card.bill + amount) * 100) / 100;
@@ -3830,7 +4206,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         const rawText = parts.slice(1).join('|').trim();
         if (rawText) {
           const beforeLen = db.txs.length + (db.triagem ? db.triagem.length : 0);
-          processPaymentNotification(rawText, sourceApp, ev.id || `${ev.time}_${rawText}`);
+          processPaymentNotification(rawText, sourceApp, ev.id || `${ev.time}_${rawText}`, ev.time);
           const afterLen = db.txs.length + (db.triagem ? db.triagem.length : 0);
           if (afterLen > beforeLen) processed++;
         }
@@ -3935,10 +4311,15 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     syncQueueHistory();
     setInterval(syncQueueHistory, 60000);
 
-    // L47: Menu (⋮) contém apenas Perfil · Tema · Configurações (⚙); controle de escuta fica em Contas a Pagar.
-
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        if (reg && reg.update) reg.update().catch(() => {});
+        try {
+          if ('caches' in window && navigator.onLine !== false) {
+            caches.open('gestao-raiz-offline-v1').then((c) => c.add(window.location.href).catch(() => {})).catch(() => {});
+          }
+        } catch (_) {}
+      }).catch(() => {});
     }
 
     try {
