@@ -1234,7 +1234,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }).join('') : '<p class="p-8 text-center text-sm text-slate-400">Sem lançamentos.</p>';
   };
     
-  function renderAdminOld() {
+    function renderAdmin() {
     let fat = 0, lucro = 0;
     const cm = {};
     db.orders.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; const k = o.cliente || 'Cliente'; if (!cm[k]) cm[k] = { name: k, count: 0, lucro: 0, fat: 0 }; cm[k].count++; cm[k].lucro += v.lucro; cm[k].fat += v.fat; });
