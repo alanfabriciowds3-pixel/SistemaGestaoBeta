@@ -1211,8 +1211,62 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     promptResolver = null;
   };
 
+  let _uidSeq = 0;
+  function uid(prefix = '') {
+    _uidSeq = (_uidSeq + 1) % 10000;
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return (prefix ? prefix + '_' : '') + crypto.randomUUID().slice(0, 12);
+      }
+    } catch (_) {}
+    return `${prefix ? prefix + '_' : ''}${Date.now()}_${_uidSeq}_${Math.floor(Math.random() * 1000)}`;
+  }
+
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('no-idb'));
+      const req = indexedDB.open('gestao_raiz_idb', 1);
+      req.onupgradeneeded = () => {
+        const idb = req.result;
+        if (!idb.objectStoreNames.contains('state')) idb.createObjectStore('state');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbSave(data) {
+    try {
+      idbOpen().then(idb => {
+        const tx = idb.transaction('state', 'readwrite');
+        tx.objectStore('state').put(data, STORAGE_KEY);
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function idbLoad() {
+    return idbOpen().then(idb => new Promise((resolve) => {
+      try {
+        const tx = idb.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get(STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    })).catch(() => null);
+  }
+
+  function idbClear() {
+    try {
+      idbOpen().then(idb => {
+        const tx = idb.transaction('state', 'readwrite');
+        tx.objectStore('state').delete(STORAGE_KEY);
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
   function persistDB() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    idbSave(db);
   }
 
   function migrateDecToNovIfNeeded() {
@@ -1461,13 +1515,29 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('settingsModal').classList.remove('hidden');
   };
 
-  window.exportJSON = () => {
+  window.exportJSON = async () => {
     closeMenu();
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const fileName = `backup_gestao_${todayISO()}.json`;
+    const jsonStr = JSON.stringify(db, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    try {
+      const file = new File([blob], fileName, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Backup Sistema de Gestão',
+          text: 'Salvar backup no Google Drive'
+        });
+        showToast('Backup enviado!');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `backup_gestao_${todayISO()}.json`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Backup exportado!');
@@ -1633,6 +1703,19 @@ J. INTERFACE E PADRÕES:
           db.prefs.migratedNov2026_v1 = true;
           persistDB();
           loadDB();
+    try {
+      const hasLS = Boolean(localStorage.getItem(STORAGE_KEY));
+      if (!hasLS) {
+        idbLoad().then(saved => {
+          if (saved && (saved.txs?.length || saved.orders?.length || saved.clients?.length)) {
+            db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...saved };
+            persistDB();
+            renderAll();
+            showToast('Dados recuperados do cofre local (IndexedDB).');
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
           currentTab = 'quick';
           switchTab('quick');
           showToast('Backup importado com sucesso!');
@@ -1658,6 +1741,7 @@ J. INTERFACE E PADRÕES:
     const ok2 = await askAppConfirm('Confirmação Final', 'Última chance. Apagar tudo?');
     if (!ok2) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    idbClear();
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
     db.prefs.migratedNov2026_v1 = true;
     db.queueSync = { lastTime: Math.floor(Date.now() / 1000), seenIds: [] };
@@ -3920,11 +4004,11 @@ J. INTERFACE E PADRÕES:
   }
 
   // ===== ESCUTA (ntfy -> app) =====
-  const SCORE_POS_ACTION = /(enviou|enviado|enviada|recebeu|recebido|recebida|recebimento|adicionado|adicionada|adicionou|entrou|caiu|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|debitada|creditado|creditada|dep[óo]sito|entrada|reembolso|estorno|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
+  const SCORE_POS_ACTION = /(enviou|enviado|enviada|recebeu|recebemos|recebido|recebida|recebimento|adicionado|adicionada|adicionou|entrou|caiu|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|debitada|creditado|creditada|dep[óo]sito|entrada|reembolso|estorno|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
   const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|conta|saldo|valor|final\s*\d{4})/i;
   const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\s*R\$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe]|renegocia[çc][ãa]o|oportunidades dispon)/i;
   const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate|corre pro app)/i;
-  const IN_WORDS  = /te enviou|voc[êe] recebeu|recebeu|recebido|recebida|recebimento|valor adicionado|dinheiro adicionado|adicionado|adicionada|adicionou|creditado|creditada|dep[óo]sito|entrada|entrou na|caiu na|reembolso|estorno|pix recebido|transfer[êe]ncia recebida/i;
+  const IN_WORDS  = /te enviou|voc[êe] recebeu|recebemos|recebeu|recebido|recebida|recebimento|valor adicionado|dinheiro adicionado|adicionado|adicionada|adicionou|creditado|creditada|dep[óo]sito|entrada|entrou na|caiu na|reembolso|estorno|pix recebido|transfer[êe]ncia recebida/i;
   const OUT_WORDS = /voc[êe] enviou|enviado|enviada|transfer[êe]ncia enviada|pix enviado|saiu da|pagou|pagamento efetuado|pagamento realizado|compra|d[ée]bito|debitado|debitada|saque/i;
 
   function toLocalISODate(ms) {
