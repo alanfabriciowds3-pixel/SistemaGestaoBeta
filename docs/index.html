@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <!-- ===== TRECHO 00 — CABEÇALHO E ESTILO ===== -->
 <html lang="pt-BR" class="scroll-smooth dark font-medium">
@@ -1341,4 +1342,2370 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       URL.revokeObjectURL(url);
       showToast('HTML salvo com dados!');
     } catch (e) {
-      showT
+      showToast('Erro ao salvar HTML.', false);
+    }
+  };
+
+  window.importJSON = e => {
+    closeMenu();
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const content = ev.target.result;
+        const parsed = JSON.parse(content);
+        let importou = false;
+
+        if (parsed.version === '2.0' || parsed.cardsConfig || parsed.teto) {
+          db = JSON.parse(JSON.stringify(DEFAULT_DB));
+          if (Array.isArray(parsed.cardsConfig)) {
+            db.cards = parsed.cardsConfig.map(c => ({
+              id: c.id, name: c.name, limit: Number(c.limit) || 0, bill: Number(c.currentBill) || 0,
+              dueDay: Number(c.dueDay) || 10, history: Array.isArray(c.history) ? c.history : [], color: c.color || null
+            }));
+            importou = true;
+          }
+          if (Array.isArray(parsed.txs)) {
+            db.txs = parsed.txs.map(t => ({
+              id: t.id || String(Date.now() + Math.random()),
+              type: t.type === 'income' || t.type === 'transfer_in' ? 'income' : 'expense',
+              desc: t.desc || 'Lançamento', amount: Number(t.amount) || 0,
+              date: t.date || todayISO(), accountId: t.accountId || 'nubank',
+              cat: t.cat || 'Gasto', status: t.status === 'pending' ? 'pending' : 'paid',
+              refId: t.refId || '', paidFrom: t.paidFrom || null,
+              paymentMethod: t.paymentMethod || '', sourceApp: t.sourceApp || '',
+              createdAt: t.createdAt || (t.date ? t.date + 'T12:00:00' : new Date().toISOString())
+            }));
+            importou = true;
+          }
+          if (Array.isArray(parsed.orders)) {
+            db.orders = parsed.orders.map(o => ({
+              id: o.id || String(Date.now()), pedido: o.pedido || 'S/N', cliente: o.cliente || 'Cliente',
+              valorUSD: Number(o.valorUSD) || 0, cotacao: Number(o.cotacao) || 0,
+              margem: Number(o.margem) || 0, frete: Number(o.frete) || 0,
+              freteCliente: Number(o.freteCliente) || 0,
+              date: (o.saida || todayISO()).split('T')[0], saida: o.saida || todayISO(),
+              pagoMerc: o.pagoMerc !== false, pagoFrete: o.pagoFrete !== false, syncFin: o.syncFin !== false,
+              freightPayments: Array.isArray(o.freightPayments) ? o.freightPayments : [],
+              receivableAmount: Number(o.receivableAmount) || 0, isFinalized: Boolean(o.isFinalized),
+              finalizedAt: o.finalizedAt || '', clienteRecebeu: o.clienteRecebeu || '',
+              driveLink: o.driveLink || '', cidadeOrigem: o.cidadeOrigem || '',
+              transportadora: o.transportadora || '', subiuTransp: o.subiuTransp || '',
+              cidade1: o.cidade1 || '', cidade1Hora: o.cidade1Hora || '',
+              cidade2: o.cidade2 || '', cidade2Hora: o.cidade2Hora || ''
+            }));
+            importou = true;
+          }
+          if (Array.isArray(parsed.clients)) db.clients = parsed.clients;
+          if (Array.isArray(parsed.obs)) db.obs = parsed.obs;
+          if (parsed.profile?.name) db.profile = parsed.profile;
+          if (parsed.teto) db.teto = { limit: Number(parsed.teto.limit) || 3000, alertLimit: Number(parsed.teto.alertLimit) || 1800, notified: parsed.teto.notified || {} };
+        } else if (parsed.accounts && parsed.txs) {
+          db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
+          importou = true;
+        }
+
+        if (importou) {
+          persistDB();
+          loadDB();
+          currentTab = 'quick';
+          switchTab('quick');
+          showToast('Backup importado com sucesso!');
+        } else {
+          showToast('Formato de arquivo não reconhecido.', false);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao importar: ' + err.message, false);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  window.resetAllData = async () => {
+    closeMenu();
+    closeModal('settingsModal');
+    const ok = await askAppConfirm('Zerar Tudo', 'Isso vai apagar TODOS os dados. Continuar?');
+    if (!ok) return;
+    const senha = await askAppPrompt('Confirmação', 'Digite a senha de confirmação:', '');
+    if (String(senha || '').trim() !== '123') return showToast('Senha incorreta.', false);
+    const ok2 = await askAppConfirm('Confirmação Final', 'Última chance. Apagar tudo?');
+    if (!ok2) return;
+    db = JSON.parse(JSON.stringify(DEFAULT_DB));
+    persistDB(); renderAll();
+    showToast('Sistema zerado.');
+  };
+
+  const TAB_ICONS = {
+    quick:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 7.5a3.5 3.5 0 0 0-3.5 3.5"></path><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"></line></svg>',
+    finance: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+    orders:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
+    admin:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
+  };
+
+  window.switchTab = function(tab) {
+    currentTab = tab;
+    document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+    document.getElementById('view-' + tab)?.classList.remove('hidden');
+
+    const titles = { quick: 'Busca Rápida', orders: 'Pedidos', finance: 'Painel Financeiro', admin: 'Administração' };
+    const subs = { quick: 'Busca · Operação · Cliente · Cartão · Despesa', orders: 'Gestão de vendas e lucro', finance: 'Contas · Cartões · Extrato', admin: 'Relatórios e Desempenho' };
+    document.getElementById('header-title').textContent = titles[tab] || titles.quick;
+    document.getElementById('header-subtitle').textContent = subs[tab] || subs.quick;
+    document.getElementById('header-tab-icon-slot').innerHTML = TAB_ICONS[tab] || TAB_ICONS.quick;
+
+    const fabs = document.getElementById('fabs-container');
+    const nav = document.getElementById('bottom-nav');
+    if (tab === 'quick') {
+      fabs?.classList.remove('hidden');
+      nav?.classList.remove('show');
+    } else {
+      fabs?.classList.add('hidden');
+      nav?.classList.add('show');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-btn-' + tab)?.classList.add('active');
+    }
+    renderAll();
+  };
+
+  // ===== BUSCA =====
+  function acharPorValor(texto) {
+    const num = toAmount(texto);
+    if (!num) return [];
+    return db.txs.filter(t => Math.abs((Number(t.amount) || 0) - num) < 0.005).slice(0, 4);
+  }
+
+  window.handleQuickInput = function() {
+    const raw = document.getElementById('qrBuscaInput').value;
+    const trimmed = raw.trim();
+    const low = trimmed.toLowerCase();
+    document.getElementById('qrClearBtn').classList.toggle('hidden', !raw);
+    const chip = document.getElementById('qrModeChip');
+    const matches = document.getElementById('qrSearchMatches');
+
+    if (!trimmed) {
+      chip.classList.add('hidden'); matches.classList.add('hidden'); closeQuickPanel(); return;
+    }
+
+    const cardMatch = db.cards.find(c => c.name.toLowerCase() === low.split(/\s+/)[0]);
+    if (/^op(\s|$)/.test(low)) {
+      chip.textContent = 'Operação'; chip.classList.remove('hidden');
+      openQuickPanel('op', trimmed.replace(/^op\s*/i, '').trim() || 'Operação');
+    } else if (/^(cli|cliente)(\s|$)/.test(low)) {
+      chip.textContent = 'Cliente'; chip.classList.remove('hidden');
+      openQuickPanel('cli', trimmed.replace(/^(cli|cliente)\s*/i, '').trim() || 'Recebimento Cliente');
+    } else if (/^(gasto|despesa)(\s|$)/.test(low)) {
+      chip.textContent = 'Despesa'; chip.classList.remove('hidden');
+      openQuickPanel('gasto', trimmed.replace(/^(gasto|despesa)\s*/i, '').trim() || 'Despesa Rápida');
+    } else if (/^(obs|anotacao)(\s|$)/.test(low)) {
+      chip.textContent = 'Lembretes'; chip.classList.remove('hidden'); openQuickPanel('obs');
+    } else if (cardMatch) {
+      chip.textContent = `Cartão ${cardMatch.name}`; chip.classList.remove('hidden');
+      quickCardId = cardMatch.id; openQuickPanel('card', cardMatch.name);
+    } else {
+      chip.textContent = 'Busca'; chip.classList.remove('hidden'); quickMode = null;
+      document.getElementById('qrDynamicPanel').classList.add('hidden');
+      document.getElementById('qrLatestObsRow').classList.remove('hidden');
+    }
+    if (!quickMode) {
+      const mCli = getAllClientNames().filter(n => n.toLowerCase().includes(low)).slice(0, 3);
+      const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 4);
+      const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
+      const mVal = /^[\d.,]+$/.test(trimmed) ? acharPorValor(trimmed) : [];
+      const vistos = new Set();
+      let html = '';
+      mCli.forEach(nome => {
+        html += `<div class="w-full px-2.5 py-1.5 rounded-xl bg-brand-600/15 border border-brand-500/30 flex justify-between items-center gap-2 text-[11px]"><button type="button" data-cliente="${esc(nome)}" onclick="openClientHist(this.dataset.cliente)" class="text-left font-extrabold text-brand-700 dark:text-indigo-300 truncate flex-1 cursor-pointer">👤 ${esc(nome)}</button><button type="button" data-cliente="${esc(nome)}" onclick="openOrderModal(null, this.dataset.cliente)" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[10px] font-extrabold shrink-0 cursor-pointer">Lançar</button></div>`;
+      });
+      mOrd.forEach(o => {
+        const v = calcOrder(o);
+        html += `<button type="button" onclick="switchTab('orders')" class="w-full text-left px-2.5 py-1.5 rounded-xl qr-subbox flex justify-between items-center text-[11px] cursor-pointer"><span class="truncate"><strong>${esc(o.pedido)}</strong> · ${esc(o.cliente)}</span><span class="font-extrabold text-emerald-500 shrink-0">${money(v.lucro)}</span></button>`;
+      });
+      const linhaTx = t => {
+        if (vistos.has(String(t.id))) return '';
+        vistos.add(String(t.id));
+        const inc = t.type === 'income';
+        return `<button type="button" onclick="switchTab('finance')" class="w-full text-left px-2.5 py-1.5 rounded-xl qr-subbox flex justify-between items-center text-[11px] cursor-pointer"><span class="truncate">${esc(shortenDesc(t.desc))}</span><span class="font-extrabold ${inc ? 'text-emerald-500' : 'text-rose-500'} shrink-0">${inc ? '+' : '-'} ${money(t.amount)}</span></button>`;
+      };
+      mTx.forEach(t => { html += linhaTx(t); });
+      mVal.forEach(t => { html += linhaTx(t); });
+      if (html) {
+        html += `<button type="button" data-gasto="${esc(trimmed)}" onclick="openQuickPanel('gasto', this.dataset.gasto)" class="w-full py-2 px-3 mt-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold text-left cursor-pointer">💸 Lançar Gasto: ${esc(trimmed)} ›</button>`;
+        matches.innerHTML = html; matches.classList.remove('hidden');
+      } else { matches.classList.add('hidden'); }
+    } else { matches.classList.add('hidden'); }
+  };
+  window.openQuickPanel = function(mode, prefill = '') {
+    quickMode = mode;
+    document.getElementById('qrDynamicPanel').classList.remove('hidden');
+    document.getElementById('qrLatestObsRow').classList.add('hidden');
+    ['qrTxPanel', 'qrCardPanel', 'qrObsPanel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+    if (mode === 'op' || mode === 'cli' || mode === 'gasto') {
+      document.getElementById('qrTxPanel').classList.remove('hidden');
+      document.getElementById('qrPanelTag').textContent = mode === 'cli' ? 'RECEBIMENTO' : (mode === 'op' ? 'OPERAÇÃO' : 'DESPESA');
+      document.getElementById('qrTxDesc').value = prefill;
+      const btn = document.getElementById('qrTxSubmitBtn');
+      btn.className = mode === 'cli' ? 'w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer' : (mode === 'op' ? 'w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer' : 'w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer');
+      btn.textContent = mode === 'cli' ? 'Registrar Recebimento' : 'Registrar Saída';
+    } else if (mode === 'card') {
+      document.getElementById('qrCardPanel').classList.remove('hidden');
+      document.getElementById('qrPanelTag').textContent = `CARTÃO · ${prefill.toUpperCase()}`;
+    } else if (mode === 'obs') {
+      document.getElementById('qrObsPanel').classList.remove('hidden');
+      document.getElementById('qrPanelTag').textContent = 'LEMBRETES'; renderObsList();
+    }
+  };
+
+  window.closeQuickPanel = function() {
+    quickMode = null;
+    document.getElementById('qrDynamicPanel').classList.add('hidden');
+    document.getElementById('qrLatestObsRow').classList.remove('hidden');
+    document.getElementById('qrBuscaInput').value = '';
+    document.getElementById('qrClearBtn').classList.add('hidden');
+    document.getElementById('qrModeChip').classList.add('hidden');
+  };
+  window.clearQuickSearch = function() { closeQuickPanel(); };
+  window.confirmQuickTx = function() {
+    const desc = document.getElementById('qrTxDesc').value.trim();
+    const amount = toAmount(document.getElementById('qrTxVal').value);
+    const acc = document.getElementById('qrTxAcc').value || 'nubank';
+    if (!desc || amount <= 0) return showToast('Informe descrição e valor.', false);
+
+    let cat = 'Gasto';
+    if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
+    db.txs.unshift({ id: String(Date.now()), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid' });
+    document.getElementById('qrTxVal').value = '';
+    persistDB(); renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
+  };
+  window.confirmQuickCard = function() {
+    const card = db.cards.find(c => c.id === quickCardId);
+    const note = document.getElementById('qrCardNote').value.trim();
+    const val = toAmount(document.getElementById('qrCardVal').value);
+    if (!card || !note || val <= 0) return showToast('Preencha compra e valor.', false);
+    if (val > (card.limit - card.bill)) return showToast('Limite insuficiente!', false);
+    card.bill = Math.round((card.bill + val) * 100) / 100;
+    if (!Array.isArray(card.history)) card.history = [];
+    card.history.unshift({ id: String(Date.now()), note, amount: val, createdAt: new Date().toISOString(), status: 'open' });
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${card.name}: ${note}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: card.id, cat: 'Cartão de Crédito', status: 'paid' });
+
+    document.getElementById('qrCardNote').value = '';
+    document.getElementById('qrCardVal').value = '';
+    persistDB(); renderAll(); clearQuickSearch(); showToast(`${money(val)} lançado no ${card.name}!`);
+  };
+  window.saveObs = function() {
+    const txt = document.getElementById('qrObsInput').value.trim();
+    if (!txt) return showToast('Escreva um lembrete.', false);
+    db.obs.unshift({ id: String(Date.now()), text: txt, createdAt: new Date().toISOString() });
+    document.getElementById('qrObsInput').value = '';
+    persistDB(); renderObsList(); renderAll(); showToast('Lembrete salvo!');
+  };
+  window.deleteObs = function(id) { db.obs = db.obs.filter(o => o.id !== id); persistDB(); renderObsList(); renderAll(); };
+  window.removeLatestObs = function() { if (!db.obs.length) return; db.obs.shift(); persistDB(); renderObsList(); renderAll(); showToast('Lembrete removido.'); };
+  function renderObsList() {
+    const list = document.getElementById('qrObsList');
+    if (!list) return;
+    if (!db.obs.length) { list.innerHTML = '<p class="text-[11px] text-center text-slate-400 py-2">Nenhum lembrete.</p>'; return; }
+    list.innerHTML = db.obs.map(o => `<div class="qr-subbox rounded-lg p-2 flex justify-between items-start gap-2 text-[11px]"><span class="break-words">${esc(o.text)}</span><button type="button" onclick="deleteObs('${esc(o.id)}')" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button></div>`).join('');
+  }
+
+  window.openClientHist = function(nome) {
+    const pedidos = db.orders.filter(o => (o.cliente || '').trim().toLowerCase() === String(nome).trim().toLowerCase());
+    let fat = 0, lucro = 0, frete = 0;
+    pedidos.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; frete += v.freteLiquido; });
+    let m = document.getElementById('clientHistModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'clientHistModal';
+      m.className = 'fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4';
+      m.innerHTML = '<div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 num-align max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 id="clientHistTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Cliente</h3><button type="button" id="clientHistClose" class="text-slate-400 text-xl font-bold px-1 cursor-pointer">×</button></div><div id="clientHistBody" class="space-y-1.5 text-xs"></div></div>';
+      m.onclick = ev => { if (ev.target.id === 'clientHistModal') m.classList.add('hidden'); };
+      document.body.appendChild(m);
+      m.querySelector('#clientHistClose').onclick = () => m.classList.add('hidden');
+    }
+
+    m.querySelector('#clientHistTitle').textContent = nome;
+    m.querySelector('#clientHistBody').innerHTML =
+      `<div class="qr-subbox rounded-xl p-3 space-y-1"><div class="flex justify-between"><span class="text-slate-500">Pedidos:</span><strong>${pedidos.length}</strong></div><div class="flex justify-between"><span class="text-slate-500">Faturamento:</span><strong>${money(fat)}</strong></div><div class="flex justify-between"><span class="text-slate-500">Frete líquido:</span><strong>${money(frete)}</strong></div><div class="flex justify-between"><span class="text-slate-500">Lucro:</span><strong class="${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(lucro)}</strong></div></div>` +
+      `<button type="button" data-cliente="${esc(nome)}" onclick="document.getElementById('clientHistModal').classList.add('hidden');openOrderModal(null, this.dataset.cliente)" class="w-full py-2 rounded-xl bg-brand-600 text-white text-xs font-extrabold cursor-pointer">+ Lançar Pedido para ${esc(nome)}</button>` +
+      (pedidos.length ? pedidos.map(o => {
+        const v = calcOrder(o);
+        return `<div class="qr-subbox rounded-xl p-2.5 flex justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${esc(o.pedido)}</p><p class="text-[10px] text-slate-500">${fmtDate(o.saida || o.date)}${o.isFinalized ? ' · recebido' : ''}</p></div><span class="font-black shrink-0 ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span></div>`;
+      }).join('') : '<p class="text-slate-400 text-center py-2">Cliente cadastrado sem pedidos (zerado).</p>');
+
+    m.classList.remove('hidden');
+  };
+
+  // ===== FINANÇAS =====
+  function getTetoTxs(ym) {
+    const mes = ym || todayISO().slice(0, 7);
+    const hoje = todayISO();
+    const isCurrentMonth = mes === hoje.slice(0, 7);
+    return db.txs.filter(t => {
+      if (t.status !== 'paid' || t.type !== 'expense') return false;
+      if (!(t.date || '').startsWith(mes)) return false;
+      if (isCurrentMonth && t.date > hoje) return false;
+      if (t.accountId === 'caixa') return false;
+      if (NEGOCIO_CATS.includes(t.cat)) return false;
+      if (NEUTROS.includes(t.cat) || t.cat === 'Fatura herdada') return false;
+      return true;
+    });
+  }
+
+  window.calcTeto = function(ym) {
+    const mes = ym || todayISO().slice(0, 7);
+    const limit = Number(db.teto?.limit) || 3000;
+    const alerta = Number(db.teto?.alertLimit) || 1800;
+    const itens = getTetoTxs(mes);
+    const consumo = itens.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const consumoR = Math.round(consumo * 100) / 100;
+    const restante = Math.round((limit - consumoR) * 100) / 100;
+    const pct = limit > 0 ? (consumoR / limit) * 100 : 0;
+    const noTeto = Math.abs(consumoR - limit) < 0.005;
+    let cor = '#10b981', faixa = 'verde';
+    if (noTeto) { cor = '#ef4444'; faixa = 'vermelho'; }
+    else if (pct > 100) { cor = '#8b5cf6'; faixa = 'roxo'; }
+    else if (pct >= 85) { cor = '#ec4899'; faixa = 'rosa'; }
+    else if (pct >= 75) { cor = '#f59e0b'; faixa = 'amarelo'; }
+    return { mes, limit, alerta, consumo: consumoR, restante, pct: Math.round(pct), cor, faixa, noTeto, alertou: consumoR >= alerta, itens };
+  };
+
+  window.renderTetoModal = function(ym) {
+    const t = calcTeto(ym);
+    document.getElementById('tetoLimitDisplay').textContent = money(t.limit);
+    document.getElementById('tetoAlertDisplay').textContent = money(t.alerta);
+    document.getElementById('tetoConsumedDisplay').textContent = money(t.consumo);
+    document.getElementById('tetoRemDisplay').textContent = money(t.restante);
+    document.getElementById('tetoRemDisplay').className = t.restante < 0 ? 'text-rose-500' : 'text-emerald-500';
+    const pctEl = document.getElementById('tetoPctDisplay');
+    if (pctEl) {
+      pctEl.textContent = t.pct + '%';
+      pctEl.style.color = t.cor;
+    }
+    const bar = document.getElementById('tetoBar');
+    bar.className = 'h-full rounded-full transition-all';
+    bar.style.background = t.cor;
+    bar.style.width = Math.min(100, Math.max(0, t.pct)) + '%';
+
+    const countEl = document.getElementById('tetoChartCount');
+    if (countEl) countEl.textContent = `${t.itens.length} gasto(s)`;
+
+    const byCat = {};
+    t.itens.forEach(x => {
+      const k = x.cat || 'Gasto';
+      byCat[k] = (byCat[k] || 0) + (Number(x.amount) || 0);
+    });
+    const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const chartBox = document.getElementById('tetoChartBars');
+    if (chartBox) {
+      if (!cats.length) {
+        chartBox.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Sem gastos pessoais registrados neste mês.</p>';
+      } else {
+        const maxVal = Math.max(t.consumo, 1);
+        const palette = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
+        chartBox.innerHTML = cats.map(([cat, val], idx) => {
+          const w = Math.min(100, Math.round((val / maxVal) * 100));
+          const pctTeto = t.limit > 0 ? Math.round((val / t.limit) * 100) : 0;
+          const color = palette[idx % palette.length];
+          return `<div class="space-y-1">
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="font-bold text-slate-700 dark:text-slate-200 truncate">${esc(cat)}</span>
+              <span class="font-black text-slate-900 dark:text-white shrink-0">${money(val)} <span class="text-[10px] font-semibold text-slate-400">(${pctTeto}%)</span></span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700/70 h-2 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${w}%;background:${color}"></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    const listBox = document.getElementById('tetoTxList');
+    if (listBox) {
+      listBox.innerHTML = t.itens.length
+        ? t.itens.map(x => {
+            const accName = db.accounts.find(a => a.id === x.accountId)?.name || db.cards.find(c => c.id === x.accountId)?.name || x.accountId;
+            return `<div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0 text-[11px]">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(x.desc))}</p>
+                <p class="text-[10px] text-slate-400 truncate">${fmtDate(x.date)} · ${esc(x.cat || 'Gasto')} · ${esc(accName)}</p>
+              </div>
+              <span class="font-black text-rose-500 shrink-0">${money(x.amount)}</span>
+            </div>`;
+          }).join('')
+        : '<p class="text-[11px] text-slate-400 text-center py-2">Nenhum lançamento pessoal neste mês.</p>';
+    }
+  };
+
+  window.openTetoModal = function() {
+    const sel = document.getElementById('tetoMesSel');
+    const curYm = todayISO().slice(0, 7);
+    if (sel) {
+      const meses = new Set([curYm]);
+      db.txs.forEach(t => {
+        const y = String(t.date || '').slice(0, 7);
+        if (y.length === 7) meses.add(y);
+      });
+      const sorted = [...meses].sort().reverse();
+      sel.innerHTML = sorted.map(y => `<option value="${y}">${y.slice(5, 7)}/${y.slice(0, 4)}</option>`).join('');
+      sel.value = curYm;
+    }
+    renderTetoModal(sel ? sel.value : curYm);
+    document.getElementById('tetoModal').classList.remove('hidden');
+  };
+  window.editTetoLimit = async function() {
+    const novo = await askAppPrompt('Teto de Gasto', 'Teto mensal de consumo pessoal (R$):', String(db.teto?.limit || 3000));
+    if (!novo) return;
+    const v = toAmount(novo);
+    if (v > 0) { db.teto.limit = v; persistDB(); openTetoModal(); renderAll(); showToast('Teto atualizado!'); }
+  };
+  window.editTetoAlerta = async function() {
+    const novo = await askAppPrompt('Aviso de Gasto', 'Avisar quando o consumo passar de (R$):', String(db.teto?.alertLimit || 1800));
+    if (!novo) return;
+    const v = toAmount(novo);
+    if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
+  };
+
+  window.showFinanceInfo = function(kind) {
+    if (kind === 'total') {
+      showToast('Valor Total: soma todas as contas + dinheiro em caixa + a receber. Bens não entram.');
+    } else {
+      showToast('A Receber: valores em aberto de clientes/pedidos. Baixa conforme os pagamentos entram.');
+    }
+  };
+
+  function populateFinCategories(tp) {
+    const sel = document.getElementById('fCategory');
+    if (!sel) return;
+    const groups = CATEGORIES[tp] || CATEGORIES.expense;
+    sel.innerHTML = Object.keys(groups).map(grp =>
+      `<optgroup label="${esc(grp)}">${groups[grp].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`
+    ).join('');
+  }
+
+  window.openFinModal = function() {
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fAmount').value = '';
+    document.getElementById('fDate').value = todayISO();
+    document.getElementById('fStatus').value = 'paid';
+    setFinType('expense');
+    document.getElementById('finModal').classList.remove('hidden');
+  };
+
+  window.setFinType = function(tp) {
+    document.getElementById('fType').value = tp;
+    populateFinCategories(tp);
+    const bI = document.getElementById('btn-type-income'), bE = document.getElementById('btn-type-expense');
+    if (tp === 'income') {
+      bI.className = 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-pointer';
+      bE.className = 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-500 cursor-pointer';
+    } else {
+      bE.className = 'py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 cursor-pointer';
+      bI.className = 'py-2.5 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-500 cursor-pointer';
+    }
+  };
+
+  window.saveFinTx = function(e) {
+    e.preventDefault();
+    const type = document.getElementById('fType').value;
+    const desc = document.getElementById('fDesc').value.trim();
+    const cat = document.getElementById('fCategory').value;
+    const amount = toAmount(document.getElementById('fAmount').value);
+    const date = document.getElementById('fDate').value || todayISO();
+    const accountId = document.getElementById('fAccount').value;
+    const status = document.getElementById('fStatus').value;
+    if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
+
+    db.txs.unshift({
+      id: String(Date.now()),
+      type,
+      desc,
+      amount,
+      date,
+      dueDate: status === 'pending' ? date : undefined,
+      createdAt: new Date().toISOString(),
+      accountId,
+      cat: cat || (type === 'income' ? 'Outras Receitas' : 'Gasto'),
+      status
+    });
+    persistDB(); closeModal('finModal'); renderAll(); showToast('Lançamento salvo!');
+  };
+
+  window.estornarTx = function(id) {
+    const tx = db.txs.find(t => String(t.id) === String(id));
+    if (!tx) return;
+    if (tx.estornado) return showToast('Este lançamento já foi estornado.', false);
+
+    if (tx.refOrderId) {
+      const ord = db.orders.find(o => String(o.id) === String(tx.refOrderId));
+      if (ord && ord.isFinalized) {
+        askAppConfirm(
+          'Estornar Pedido Pago',
+          `Estornar "${ord.pedido} · ${ord.cliente}" (${money(tx.amount)})? O valor sai da Caixa/Extrato e o pedido volta para Em Aberto na aba Pedidos.`,
+          false
+        ).then(ok => {
+          if (ok) reverterPedidoParaAberto(ord, tx);
+        });
+        return;
+      }
+    }
+
+    askAppConfirm(
+      'Estornar Lançamento',
+      `Lançar estorno de "${shortenDesc(tx.desc)}" (${money(tx.amount)}) na data de hoje?`,
+      false
+    ).then(ok => {
+      if (!ok) return;
+      tx.estornado = true;
+      const card = db.cards.find(c => c.id === tx.accountId);
+      if (card && tx.type === 'expense') {
+        card.bill = Math.max(0, Math.round((Number(card.bill || 0) - (Number(tx.amount) || 0)) * 100) / 100);
+        if (Array.isArray(card.history)) {
+          card.history = card.history.filter(h => String(h.id) !== String(tx.id));
+        }
+      }
+      db.txs.unshift({
+        id: String(Date.now()),
+        type: tx.type === 'income' ? 'expense' : 'income',
+        desc: `Estorno: ${shortenDesc(tx.desc)}`,
+        amount: Number(tx.amount) || 0,
+        date: todayISO(),
+        createdAt: new Date().toISOString(),
+        accountId: tx.accountId,
+        cat: 'Ajuste',
+        status: 'paid'
+      });
+      persistDB(); renderAll();
+      document.getElementById('detalheModal')?.classList.add('hidden');
+      if (!document.getElementById('groupTxModal').classList.contains('hidden')) closeModal('groupTxModal');
+      showToast('Lançamento estornado!');
+    });
+  };
+
+  window.deleteTx = function(id) {
+    const tx = db.txs.find(t => String(t.id) === String(id));
+    if (!tx) return;
+    const conta = db.accounts.find(a => a.id === tx.accountId)?.name || db.cards.find(c => c.id === tx.accountId)?.name || tx.accountId;
+    const mes = (tx.date || '').slice(0, 7);
+    const fechado = !!(db.fechamentos && db.fechamentos[mes]);
+
+    if (fechado) {
+      askAppConfirm(
+        `Mês ${mes} Fechado`,
+        `O mês está fechado. Deseja estornar "${shortenDesc(tx.desc)}" (${money(tx.amount)}) hoje sem alterar o mês fechado?`,
+        false
+      ).then(ok => {
+        if (!ok) return;
+        db.txs.unshift({
+          id: String(Date.now()),
+          type: tx.type === 'income' ? 'expense' : 'income',
+          desc: `Estorno: ${shortenDesc(tx.desc)}`,
+          amount: Number(tx.amount) || 0,
+          date: todayISO(),
+          createdAt: new Date().toISOString(),
+          accountId: tx.accountId,
+          cat: 'Ajuste',
+          status: 'paid'
+        });
+        persistDB(); renderAll(); showToast('Estornado.');
+      });
+      return;
+    }
+
+    const impacto = `${tx.type === 'income' ? 'Sai' : 'Volta'} ${money(tx.amount)} no saldo de ${conta}` +
+      (NEUTROS.includes(tx.cat) ? ' · não altera o resultado (neutro).' : ' · altera o resultado.');
+    document.getElementById('dtxId').value = tx.id;
+    document.getElementById('dtxTitle').textContent = `Excluir "${shortenDesc(tx.desc)}" (${money(tx.amount)})?`;
+    document.getElementById('dtxImpact').textContent = impacto;
+    document.getElementById('dtxConfirmInput').value = '';
+    document.getElementById('deleteTxModal').classList.remove('hidden');
+  };
+
+  window.confirmDeleteTx = function() {
+    const id = document.getElementById('dtxId').value;
+    const typed = document.getElementById('dtxConfirmInput').value.trim().toUpperCase();
+    if (typed !== 'EXCLUIR') return showToast('Digite EXCLUIR para confirmar.', false);
+    const tx = db.txs.find(t => String(t.id) === String(id));
+    if (tx) {
+      const card = db.cards.find(c => c.id === tx.accountId);
+      if (card && tx.type === 'expense') {
+        card.bill = Math.max(0, Math.round((Number(card.bill || 0) - (Number(tx.amount) || 0)) * 100) / 100);
+        if (Array.isArray(card.history)) {
+          card.history = card.history.filter(h => String(h.id) !== String(tx.id));
+        }
+      }
+    }
+    db.txs = db.txs.filter(t => String(t.id) !== String(id));
+    persistDB();
+    closeModal('deleteTxModal');
+    if (!document.getElementById('groupTxModal').classList.contains('hidden')) closeModal('groupTxModal');
+    renderAll();
+    showToast('Lançamento excluído.');
+  };
+
+  window.updateTransferHint = function() {
+    const from = document.getElementById('tFrom')?.value;
+    document.getElementById('tTransferHint')?.classList.toggle('hidden', from !== 'caixa');
+  };
+
+  window.openTransferModal = function() {
+    const opts = db.accounts.filter(a => !a.hidden).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    document.getElementById('tFrom').innerHTML = opts;
+    document.getElementById('tTo').innerHTML = opts;
+    if (db.accounts.length > 1) document.getElementById('tTo').value = db.accounts[1].id;
+    document.getElementById('tAmount').value = '';
+    updateTransferHint();
+    document.getElementById('transferModal').classList.remove('hidden');
+  };
+
+  window.saveTransfer = function(e) {
+    e.preventDefault();
+    const from = document.getElementById('tFrom').value, to = document.getElementById('tTo').value;
+    const amount = toAmount(document.getElementById('tAmount').value);
+    if (from === to) return showToast('Escolha contas diferentes.', false);
+    if (amount <= 0) return showToast('Valor inválido.', false);
+    const fn = db.accounts.find(a => a.id === from)?.name || from;
+    const tn = db.accounts.find(a => a.id === to)?.name || to;
+    const now = Date.now(), d = todayISO(), ts = new Date().toISOString();
+
+    if (from === 'caixa') {
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Retirada p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Pró-labore', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Entrada de ${fn}`, amount, date: d, createdAt: ts, accountId: to,   cat: 'Transferência', status: 'paid' });
+    } else if (to === 'caixa') {
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Envio p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Aporte de ${fn}`, amount, date: d, createdAt: ts, accountId: to,   cat: 'Aporte', status: 'paid' });
+    } else {
+      db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: now + '_in',  type: 'income',  desc: `Transf. de ${fn}`, amount, date: d, createdAt: ts, accountId: to,   cat: 'Transferência', status: 'paid' });
+    }
+    persistDB(); closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
+  };
+
+  window.openPendingModal = function() {
+    const list = document.getElementById('pending-list');
+    const tri = Array.isArray(db.triagem) ? db.triagem : [];
+    const pend = db.txs.filter(t => t.status === 'pending');
+    const escutaOn = !(db.prefs && db.prefs.escutaOn === false);
+
+    let html = '';
+    if (tri.length) {
+      html += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Triagem · propaganda</p>';
+      html += tri.map(x => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[11px] font-bold truncate">${esc(x.desc)}</p><p class="text-[10px] text-slate-500 truncate">${esc(x.sourceApp || 'remetente não identificado')}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="lancarTriagem('${esc(x.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Lançar</button><button type="button" onclick="ignorarTriagem('${esc(x.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Ignorar</button></div></div>`).join('');
+      html += '<div class="h-px bg-slate-200 dark:bg-slate-700 my-2"></div>';
+    }
+
+    if (!pend.length) {
+      html += '<p class="text-center text-sm text-slate-400 py-6">Nenhuma conta pendente.</p>';
+    } else {
+      html += pend.map(t => {
+        const triagem = (t.accountId || '') === 'pending';
+        const accName = db.accounts.find(a => a.id === t.accountId)?.name || 'A Classificar';
+        const venc = t.dueDate || t.date;
+        const botao = triagem
+          ? `<div class="flex gap-1 shrink-0"><button type="button" onclick="classificarTx('${esc(t.id)}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1.5 rounded-lg cursor-pointer">Classificar</button><button type="button" onclick="marcarSpamTx('${esc(t.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1.5 rounded-lg cursor-pointer">Lixo</button></div>`
+          : `<button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">Baixar</button>`;
+        return `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">Venc: ${fmtDate(venc)} · ${esc(accName)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span>${botao}</div></div>`;
+      }).join('');
+    }
+
+    html += `<div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2"><span class="text-[10px] font-bold ${escutaOn ? 'text-emerald-600' : 'text-rose-600'}">Escuta ${escutaOn ? 'ligada' : 'silenciada'}</span><button type="button" onclick="toggleEscuta()" class="text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg ${escutaOn ? 'bg-rose-500/15 text-rose-600' : 'bg-emerald-600 text-white'} cursor-pointer">${escutaOn ? 'Silenciar escuta' : 'Religar escuta'}</button></div>`;
+
+    list.innerHTML = html;
+    document.getElementById('pendingModal').classList.remove('hidden');
+  };
+
+  window.toggleEscuta = function() {
+    const on = !(db.prefs && db.prefs.escutaOn === false);
+    db.prefs.escutaOn = !on;
+    if (!on) db.queueSync.lastTime = Math.floor(Date.now() / 1000);
+    persistDB(); openPendingModal(); renderAll();
+    showToast(db.prefs.escutaOn ? 'Escuta religada — contando de agora.' : 'Escuta silenciada.');
+  };
+
+  window.ignorarTriagem = function(id) {
+    const item = (db.triagem || []).find(x => String(x.id) === String(id));
+    if (item && item.sourceApp) {
+      const srcKey = String(item.sourceApp).trim().toLowerCase();
+      if (srcKey && !db.spamSenders.includes(srcKey)) db.spamSenders.push(srcKey);
+    }
+    db.triagem = (db.triagem || []).filter(x => String(x.id) !== String(id));
+    persistDB(); openPendingModal(); showToast('Propaganda ignorada e remetente bloqueado.');
+  };
+
+  window.marcarSpamTx = function(id) {
+    const t = db.txs.find(x => String(x.id) === String(id));
+    if (t && t.sourceApp) {
+      const srcKey = String(t.sourceApp).trim().toLowerCase();
+      if (srcKey && !db.spamSenders.includes(srcKey)) db.spamSenders.push(srcKey);
+    }
+    db.txs = db.txs.filter(x => String(x.id) !== String(id));
+    persistDB(); openPendingModal(); renderAll(); showToast('Marcado como lixo.');
+  };
+
+  window.lancarTriagem = async function(id) {
+    const x = (db.triagem || []).find(i => String(i.id) === String(id)); if (!x) return;
+    const contas = db.accounts.filter(a => !a.hidden);
+    const lista = contas.map((a, i) => `${i + 1} = ${a.name}`).join('\n');
+    const valorTxt = await askAppPrompt('Lançar Triagem', `Lançar "${x.desc}"\nValor (R$):`, '0,00');
+    if (valorTxt === null) return;
+    const valor = toAmount(valorTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const escolha = await askAppPrompt('Escolher Conta', lista, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Gasto', status: 'paid' });
+    db.triagem = (db.triagem || []).filter(i => String(i.id) !== String(id));
+    persistDB(); openPendingModal(); renderAll(); showToast('Lançado.');
+  };
+
+  window.classificarTx = async function(id) {
+    const t = db.txs.find(x => String(x.id) === String(id)); if (!t) return;
+    const contas = db.accounts.filter(a => !a.hidden);
+    const lista = contas.map((a, i) => `${i + 1} = ${a.name}`).join('\n');
+    const escolha = await askAppPrompt('Classificar Lançamento', `"${t.desc}" (${money(t.amount)})\n\n${lista}`, '1');
+    if (escolha === null) return;
+    const idx = parseInt(String(escolha).trim(), 10) - 1;
+    const acc = contas[idx];
+    if (!acc) return showToast('Conta inválida.', false);
+    const catTxt = await askAppPrompt('Categoria', '1 = Gasto\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', t.type === 'income' ? '4' : '1');
+    const cats = { '1': 'Gasto', '2': 'Operação', '3': 'Vendas', '4': 'Outras Receitas', '5': 'Transferência' };
+    const cat = cats[String(catTxt || '').trim()] || (t.type === 'income' ? 'Outras Receitas' : 'Gasto');
+    t.accountId = acc.id;
+    t.cat = cat;
+    t.status = 'paid';
+    t.date = todayISO();
+    persistDB(); renderAll();
+    if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
+    showToast(`Classificado em ${acc.name}.`);
+  };
+
+  window.settleTx = function(id) {
+    const tx = db.txs.find(t => String(t.id) === String(id)); if (!tx) return;
+    if ((tx.accountId || '') === 'pending') return classificarTx(id);
+    const accName = db.accounts.find(a => a.id === tx.accountId)?.name || tx.accountId;
+    document.getElementById('bxTxId').value = tx.id;
+    document.getElementById('bxDesc').textContent = tx.desc;
+    document.getElementById('bxAcc').textContent = accName;
+    document.getElementById('bxVal').textContent = money(tx.amount);
+    document.getElementById('baixarModal').classList.remove('hidden');
+  };
+
+  window.confirmBaixarTx = function() {
+    const id = document.getElementById('bxTxId').value;
+    const forma = document.getElementById('bxForma').value || 'Pix';
+    const tx = db.txs.find(t => String(t.id) === String(id));
+    if (!tx) return;
+    tx.status = 'paid';
+    tx.date = todayISO();
+    tx.paymentMethod = forma;
+    persistDB();
+    closeModal('baixarModal');
+    renderAll();
+    if (!document.getElementById('pendingModal').classList.contains('hidden')) openPendingModal();
+    showToast(`Conta baixada (${forma})!`);
+  };
+
+  // ===== CARTÕES DE CRÉDITO =====
+  window.handleCardTap = function(id) {
+    const now = Date.now();
+    if (lastCardTap.id === id && (now - lastCardTap.time) < 320) {
+      clearTimeout(cardTapTimer);
+      lastCardTap = { id: null, time: 0 };
+      openCardHistoryModal(id);
+    } else {
+      lastCardTap = { id, time: now };
+      clearTimeout(cardTapTimer);
+      cardTapTimer = setTimeout(() => {
+        openCardModal(id);
+        lastCardTap = { id: null, time: 0 };
+      }, 280);
+    }
+  };
+
+  window.openCardModal = function(id) {
+    const c = db.cards.find(x => x.id === id); if (!c) return;
+    document.getElementById('cardEditId').value = c.id;
+    document.getElementById('cardModalTitle').textContent = `Cartão · ${c.name}`;
+    document.getElementById('cardDetLimit').textContent = money(c.limit);
+    document.getElementById('cardDetDue').textContent = `Dia ${c.dueDay || 10}`;
+    document.getElementById('cardDetBill').textContent = money(c.bill);
+    document.getElementById('cardDetAvail').textContent = money(Math.max(0, c.limit - c.bill));
+    document.getElementById('cardPayVal').value = (Number(c.bill) || 0).toFixed(2).replace('.', ',');
+    document.getElementById('cardPayAcc').innerHTML = db.accounts.filter(a => !a.hidden).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    document.getElementById('cardPayInherited').checked = false;
+    document.getElementById('cardModal').classList.remove('hidden');
+  };
+
+  window.openCardHistoryModal = function(id) {
+    const c = db.cards.find(x => x.id === id); if (!c) return;
+    document.getElementById('chTitle').textContent = c.name;
+    const lista = Array.isArray(c.history) ? c.history : [];
+    document.getElementById('chBody').innerHTML = lista.length
+      ? lista.map(h => `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(h.note || 'Compra')}</p><p class="text-[10px] text-slate-500">${fmtDate(h.createdAt)} · ${h.status === 'paid' ? 'Paga' : 'Em aberto'}</p></div><span class="font-black text-purple-500 shrink-0">${money(h.amount)}</span></div>`).join('')
+      : '<p class="text-center text-xs text-slate-400 py-4">Nenhuma compra registrada neste cartão.</p>';
+    document.getElementById('cardHistoryModal').classList.remove('hidden');
+  };
+
+  window.openEditCardModal = function(id) {
+    const c = db.cards.find(x => x.id === id); if (!c) return;
+    document.getElementById('ecId').value = c.id;
+    document.getElementById('ecName').value = c.name;
+    document.getElementById('ecLimit').value = (Number(c.limit) || 0).toFixed(2).replace('.', ',');
+    document.getElementById('ecDue').value = Number(c.dueDay) || 10;
+    document.getElementById('ecBill').value = (Number(c.bill) || 0).toFixed(2).replace('.', ',');
+    document.getElementById('editCardModal').classList.remove('hidden');
+  };
+
+  window.saveEditCard = function(e) {
+    e.preventDefault();
+    const id = document.getElementById('ecId').value;
+    const c = db.cards.find(x => x.id === id); if (!c) return;
+    const lim = toAmount(document.getElementById('ecLimit').value);
+    const due = Math.min(31, Math.max(1, parseInt(document.getElementById('ecDue').value, 10) || 10));
+    const bill = Math.max(0, toAmount(document.getElementById('ecBill').value));
+    if (lim <= 0) return showToast('Limite inválido.', false);
+    c.limit = lim;
+    c.dueDay = due;
+    c.bill = bill;
+    persistDB();
+    closeModal('editCardModal');
+    renderAll();
+    showToast('Cartão atualizado!');
+  };
+
+  window.payCardBill = function() {
+    const id = document.getElementById('cardEditId').value;
+    const c = db.cards.find(x => x.id === id);
+    const acc = document.getElementById('cardPayAcc').value;
+    if (!c || c.bill <= 0) return showToast('Fatura já está zerada.', false);
+    const rawVal = toAmount(document.getElementById('cardPayVal').value);
+    const val = rawVal > 0 ? Math.min(rawVal, c.bill) : c.bill;
+    if (val <= 0) return showToast('Valor inválido.', false);
+    const herdada = document.getElementById('cardPayInherited').checked;
+    c.bill = Math.max(0, Math.round((c.bill - val) * 100) / 100);
+    if (c.bill <= 0.005) {
+      c.bill = 0;
+      if (Array.isArray(c.history)) c.history.forEach(h => h.status = 'paid');
+    }
+    const cat = herdada ? 'Fatura herdada' : (acc === 'caixa' ? 'Pró-labore' : 'Fatura de cartão');
+    db.txs.unshift({
+      id: String(Date.now()),
+      type: 'expense',
+      desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`,
+      amount: val,
+      date: todayISO(),
+      createdAt: new Date().toISOString(),
+      accountId: acc,
+      cat,
+      status: 'paid'
+    });
+    persistDB(); closeModal('cardModal'); renderAll(); showToast(c.bill === 0 ? 'Fatura quitada!' : `Pago ${money(val)} · resta ${money(c.bill)}`);
+  };
+
+  // ===== CONTAS: 2x TOQUE EXTRATO + 1x ✏️ AJUSTE + 🎨 COR =====
+  window.handleAccountTap = function(id) {
+    const now = Date.now();
+    if (lastAccTap.id === id && (now - lastAccTap.time) < 420) {
+      lastAccTap = { id: null, time: 0 };
+      openAccountStatement(id);
+    } else {
+      lastAccTap = { id, time: now };
+    }
+  };
+
+  window.openAccountStatement = function(id) {
+    lastAccTap = { id: null, time: 0 };
+    const acc = db.accounts.find(a => a.id === id); if (!acc) return;
+    document.getElementById('asTitle').textContent = acc.name;
+    document.getElementById('asBalance').textContent = money(calcBal(id));
+    const list = db.txs.filter(t => t.accountId === id && t.status !== 'pending');
+    const ins = list.filter(t => t.type === 'income');
+    const outs = list.filter(t => t.type === 'expense');
+    const inTot = ins.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const outTot = outs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    document.getElementById('asInTotal').textContent = money(inTot);
+    document.getElementById('asOutTotal').textContent = money(outTot);
+
+    const rowHtml = (t, isIn) => `<div class="qr-subbox rounded-lg px-2.5 py-2 flex justify-between items-center gap-2 text-[11px]"><div class="min-w-0"><p class="font-bold truncate">${esc(shortenDesc(t.desc))}</p><p class="text-[10px] text-slate-500">${fmtDateTime(t.date, t.createdAt)} · ${esc(t.cat || 'Geral')}</p></div><span class="font-black ${isIn ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${isIn ? '+' : '−'} ${money(t.amount)}</span></div>`;
+    document.getElementById('asInList').innerHTML = ins.length ? ins.map(t => rowHtml(t, true)).join('') : '<p class="text-[11px] text-slate-400 py-1">Sem entradas.</p>';
+    document.getElementById('asOutList').innerHTML = outs.length ? outs.map(t => rowHtml(t, false)).join('') : '<p class="text-[11px] text-slate-400 py-1">Sem saídas.</p>';
+    document.getElementById('accountStatementModal').classList.remove('hidden');
+  };
+
+  window.openColorModal = function(kind, id) {
+    colorTarget = { kind, id };
+    const item = kind === 'account' ? db.accounts.find(a => a.id === id) : db.cards.find(c => c.id === id);
+    if (!item) return;
+    document.getElementById('cmTitle').textContent = item.name;
+    document.getElementById('cmFreeColor').value = item.color?.free || '#4f46e5';
+    document.getElementById('cmPresets').innerHTML = COLOR_PRESETS.map((p, idx) =>
+      `<button type="button" onclick="applyPresetColor(${idx})" class="p-2 rounded-xl text-[11px] font-extrabold text-white shadow-xs cursor-pointer truncate" style="background:${p.bg}">${esc(p.name)}</button>`
+    ).join('');
+    document.getElementById('colorModal').classList.remove('hidden');
+  };
+
+  window.applyFreeColor = function() {
+    if (!colorTarget) return;
+    const hex = document.getElementById('cmFreeColor').value;
+    const item = colorTarget.kind === 'account'
+      ? db.accounts.find(a => a.id === colorTarget.id)
+      : db.cards.find(c => c.id === colorTarget.id);
+    if (!item) return;
+    item.color = { bg: hex, dot: hex, free: hex };
+    persistDB(); renderFinance(); showToast('Cor aplicada!');
+  };
+
+  window.applyPresetColor = function(idx) {
+    if (!colorTarget) return;
+    const p = COLOR_PRESETS[idx]; if (!p) return;
+    const item = colorTarget.kind === 'account'
+      ? db.accounts.find(a => a.id === colorTarget.id)
+      : db.cards.find(c => c.id === colorTarget.id);
+    if (!item) return;
+    item.color = { bg: p.bg, dot: p.dot };
+    persistDB(); renderFinance(); showToast(`Cor ${p.name} aplicada!`);
+  };
+
+  window.resetCardColor = function() {
+    if (!colorTarget) return;
+    const item = colorTarget.kind === 'account'
+      ? db.accounts.find(a => a.id === colorTarget.id)
+      : db.cards.find(c => c.id === colorTarget.id);
+    if (!item) return;
+    item.color = null;
+    persistDB(); renderFinance(); showToast('Cor restaurada para o padrão.');
+  };
+
+  window.editAccountOpening = function(id) {
+    const acc = db.accounts.find(a => a.id === id); if (!acc) return;
+    const cur = calcBal(id);
+    document.getElementById('editBalAccId').value = id;
+    document.getElementById('editBalTitle').textContent = `Ajustar Saldo · ${acc.name}`;
+    document.getElementById('editBalCurrent').textContent = money(cur);
+    document.getElementById('editBalNew').value = cur.toFixed(2).replace('.', ',');
+    document.getElementById('editBalanceModal').classList.remove('hidden');
+  };
+  window.saveEditBalance = function(e) {
+    e.preventDefault();
+    const id = document.getElementById('editBalAccId').value, acc = db.accounts.find(a => a.id === id); if (!acc) return;
+    const cur = calcBal(id), target = toAmount(document.getElementById('editBalNew').value), diff = Math.round((target - cur) * 100) / 100;
+    if (Math.abs(diff) > 0.005) {
+      db.txs.unshift({ id: String(Date.now()), type: diff > 0 ? 'income' : 'expense', desc: `Ajuste de Saldo (${acc.name})`, amount: Math.abs(diff), date: todayISO(), createdAt: new Date().toISOString(), accountId: id, cat: 'Ajuste', status: 'paid' });
+      persistDB(); renderAll(); showToast('Saldo atualizado!');
+    }
+    closeModal('editBalanceModal');
+  };
+  window.togglePatrimonioEye = function() {
+    db.isPatrimonioHidden = !db.isPatrimonioHidden;
+    db.prefs.hidePatrimonio = db.isPatrimonioHidden;
+    persistDB(); renderFinance();
+  };
+
+  // ===== PEDIDOS & CADASTRO DO CLIENTE =====
+  function calcOrder(o) {
+    const inv = Math.round(((Number(o.valorUSD) || 0) * (Number(o.cotacao) || 0)) * 100) / 100;
+    const margem = Math.round((inv * ((Number(o.margem) || 0) / 100)) * 100) / 100;
+    const adiantouMerc = o.adiantouMerc === undefined ? true : Boolean(o.adiantouMerc);
+    const fat = adiantouMerc ? Math.round((inv + margem) * 100) / 100 : margem;
+    const fretePrevisto = Number(o.frete) || 0;
+    const pagos = Array.isArray(o.freightPayments) ? o.freightPayments : [];
+    const freteEmpresa = pagos
+      .filter(p => (p.quemPagou ? p.quemPagou === 'Empresa' : (p.forma || '') !== 'Cliente'))
+      .reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const freteClienteTrecho = pagos
+      .filter(p => (p.quemPagou ? p.quemPagou === 'Cliente' : (p.forma || '') === 'Cliente'))
+      .reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const freteCliente = Math.round(((Number(o.freteCliente) || 0) + freteClienteTrecho) * 100) / 100;
+    const clientePagouTudo = Boolean(o.fretePagoCliente) || o.statusFrete === 'Pago pelo Cliente';
+    const freteLiquido = clientePagouTudo ? 0 : Math.max(0, Math.round((freteEmpresa - freteCliente) * 100) / 100);
+    const lucro = Math.round((margem - freteLiquido) * 100) / 100;
+    return { inv, margem, fat, adiantouMerc, fretePrevisto, fretePago: freteEmpresa, freteEmpresa, freteCliente, clientePagouTudo, freteLiquido, lucro };
+  }
+
+  function renderFormTrechos() {
+    const box = document.getElementById('oTrechosList');
+    if (!box) return;
+    if (!formTrechos.length) {
+      box.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-1">Nenhum trecho lançado ainda.</p>';
+      return;
+    }
+    box.innerHTML = formTrechos.map((t, idx) => {
+      const pagador = t.quemPagou || ((t.forma === 'Cliente') ? 'Cliente' : 'Empresa');
+      const isEmp = pagador === 'Empresa';
+      const tagCls = isEmp
+        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#1c263b] border border-slate-700/60 text-xs">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-semibold text-white">${money(t.valor)}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] border ${tagCls}">${esc(pagador)}</span>
+            <span class="text-[10px] text-slate-400">${esc(t.forma || 'Pix')} · ${esc(t.data || '')}</span>
+          </div>
+        </div>
+        <button type="button" onclick="removeFormTrecho(${idx})" class="text-slate-400 hover:text-rose-400 px-1.5 py-0.5 text-xs font-bold shrink-0 cursor-pointer">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  window.addFormTrecho = function() {
+    const valEl = document.getElementById('oTrechoValor');
+    const dataEl = document.getElementById('oTrechoData');
+    const formaEl = document.getElementById('oTrechoForma');
+    const pagadorEl = document.getElementById('oTrechoPagador');
+    const valor = toAmount(valEl ? valEl.value : 0);
+    if (valor <= 0) return showToast('Informe um valor maior que zero para o trecho.', false);
+    const data = (dataEl && dataEl.value) ? dataEl.value : todayISO();
+    const forma = (formaEl && formaEl.value) ? formaEl.value : 'Pix';
+    const quemPagou = (pagadorEl && pagadorEl.value) ? pagadorEl.value : 'Empresa';
+    formTrechos.push({
+      id: String(Date.now()) + '_' + formTrechos.length,
+      valor,
+      data,
+      forma,
+      quemPagou,
+      synced: false
+    });
+    if (valEl) valEl.value = '';
+    renderFormTrechos();
+    previewOrder();
+  };
+
+  window.removeFormTrecho = function(idx) {
+    formTrechos.splice(idx, 1);
+    renderFormTrechos();
+    previewOrder();
+  };
+
+  window.onFreteClienteCheckChange = function() {
+    const chk = document.getElementById('oFretePagoCliente');
+    const st = document.getElementById('oStatusFrete');
+    if (chk && st) {
+      if (chk.checked) st.value = 'Pago pelo Cliente';
+      else if (st.value === 'Pago pelo Cliente') st.value = 'Pago (Empresa)';
+    }
+    previewOrder();
+  };
+
+  window.onFreightStatusChange = function() {
+    const chk = document.getElementById('oFretePagoCliente');
+    const st = document.getElementById('oStatusFrete');
+    if (chk && st) {
+      chk.checked = (st.value === 'Pago pelo Cliente');
+    }
+    previewOrder();
+  };
+
+  window.openOrderModal = function(editId = null, prefillCliente = '') {
+    const dlCli = document.getElementById('clientesDatalist');
+    if (dlCli) dlCli.innerHTML = getAllClientNames().map(n => `<option value="${esc(n)}">`).join('');
+
+    document.getElementById('oEditId').value = editId || '';
+    ['oCliente', 'oUSD', 'oCot', 'oMargem', 'oFrete', 'oTrechoValor', 'oOrigem', 'oCidade1', 'oCidadeEntrega'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    document.getElementById('oTrechoData').value = todayISO();
+    document.getElementById('oTrechoForma').value = 'Pix';
+    document.getElementById('oTrechoPagador').value = 'Empresa';
+    document.getElementById('oSaida').value = todayISO();
+    document.getElementById('oFormaPag').value = 'Pix';
+    document.getElementById('oStatusFrete').value = 'Pendente';
+    document.getElementById('oAdiantouMerc').checked = false;
+    document.getElementById('oFretePagoCliente').checked = false;
+    document.getElementById('oPagoCliente').checked = false;
+    document.getElementById('oSyncFin').checked = true;
+    formTrechos = [];
+
+    const badgeEl = document.getElementById('oStatusBadge');
+    const saveBtn = document.getElementById('oSaveBtn');
+
+    if (editId) {
+      const o = db.orders.find(x => String(x.id) === String(editId));
+      if (o) {
+        document.getElementById('orderModalTitle').textContent = `Editar · ${o.pedido || o.cliente}`;
+        if (badgeEl) badgeEl.textContent = o.isFinalized ? 'Recebido' : 'EM ABERTO';
+        if (saveBtn) saveBtn.textContent = o.isFinalized ? 'Salvar Alterações' : 'Salvar Pedido (Em Aberto)';
+        document.getElementById('oCliente').value = o.cliente || '';
+        document.getElementById('oUSD').value = o.valorUSD || '';
+        document.getElementById('oCot').value = o.cotacao || '';
+        document.getElementById('oMargem').value = o.margem || '';
+        document.getElementById('oFrete').value = o.frete || '';
+        document.getElementById('oSaida').value = (o.saida || o.date || todayISO()).split('T')[0];
+        document.getElementById('oOrigem').value = o.cidadeOrigem || '';
+        document.getElementById('oCidade1').value = o.cidade1 || '';
+        document.getElementById('oCidadeEntrega').value = o.cidade2 || '';
+        document.getElementById('oFormaPag').value = o.formaPag || 'Pix';
+        document.getElementById('oStatusFrete').value = o.statusFrete || 'Pendente';
+        document.getElementById('oAdiantouMerc').checked = o.adiantouMerc === undefined ? true : Boolean(o.adiantouMerc);
+        document.getElementById('oFretePagoCliente').checked = Boolean(o.fretePagoCliente) || o.statusFrete === 'Pago pelo Cliente';
+        document.getElementById('oPagoCliente').checked = Boolean(o.pagoMerc);
+        document.getElementById('oSyncFin').checked = o.syncFin !== false;
+        formTrechos = Array.isArray(o.freightPayments) ? JSON.parse(JSON.stringify(o.freightPayments)) : [];
+      }
+    } else {
+      document.getElementById('orderModalTitle').textContent = 'Cadastro do Pedido';
+      if (badgeEl) badgeEl.textContent = 'Nasce EM ABERTO';
+      if (saveBtn) saveBtn.textContent = 'Salvar Pedido (Em Aberto)';
+      if (prefillCliente) document.getElementById('oCliente').value = prefillCliente;
+    }
+
+    renderFormTrechos();
+    previewOrder();
+    document.getElementById('orderModal').classList.remove('hidden');
+  };
+
+  window.previewOrder = function() {
+    const usd = toAmount(document.getElementById('oUSD').value);
+    const rate = toAmount(document.getElementById('oCot').value);
+    const margin = toAmount(document.getElementById('oMargem').value);
+    const freteOrc = toAmount(document.getElementById('oFrete').value);
+    const adiantouMerc = document.getElementById('oAdiantouMerc').checked;
+    const fretePagoCliente = document.getElementById('oFretePagoCliente').checked;
+    const pagoCliente = document.getElementById('oPagoCliente').checked;
+    const syncFin = document.getElementById('oSyncFin').checked;
+    const formaPag = document.getElementById('oFormaPag').value;
+    const statusFrete = document.getElementById('oStatusFrete').value;
+
+    const v = calcOrder({
+      valorUSD: usd,
+      cotacao: rate,
+      margem: margin,
+      frete: freteOrc,
+      adiantouMerc,
+      fretePagoCliente,
+      statusFrete,
+      freightPayments: formTrechos
+    });
+
+    document.getElementById('oValorBrl').value = money(v.inv);
+    document.getElementById('oTotalFinal').value = money(v.fat);
+    document.getElementById('oTotalPreview').textContent = 'A Receber: ' + money(v.fat);
+
+    document.getElementById('oDescUsd').textContent = 'US$ ' + usd.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('oDescRate').textContent = rate.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('oPrevCusto').textContent = money(v.inv);
+    document.getElementById('oDescMargemPct').textContent = margin;
+    document.getElementById('oPrevMargem').textContent = '+ ' + money(v.margem);
+    document.getElementById('oDescFreteOrc').textContent = money(v.fretePrevisto);
+
+    if (v.clientePagouTudo) {
+      document.getElementById('oDescEmpCli').textContent = 'Pago pelo cliente · lucro integral';
+      document.getElementById('oPrevFreteLiq').textContent = 'R$ 0,00';
+    } else {
+      document.getElementById('oDescEmpCli').textContent = `${money(v.freteEmpresa)} − ${money(v.freteCliente)}`;
+      document.getElementById('oPrevFreteLiq').textContent = money(v.freteLiquido);
+    }
+
+    document.getElementById('oLabelAReceber').textContent = adiantouMerc
+      ? 'Cobrança / Caixa (Custo + Margem)'
+      : 'Cobrança / Caixa (Só Margem)';
+    document.getElementById('oPrevFat').textContent = money(v.fat);
+    document.getElementById('oPrevLucro').textContent = money(v.lucro);
+
+    const b = (txt, cls) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${cls}">${esc(txt)}</span>`;
+    const badges = [
+      b('Conta: Caixa Econômica', 'bg-slate-800 text-indigo-300 border-slate-700'),
+      b(`${formaPag} · Frete ${statusFrete}`, 'bg-slate-800 text-slate-300 border-slate-700')
+    ];
+    if (adiantouMerc) badges.push(b('Mercadoria adiantada (Caixa)', 'bg-amber-500/10 text-amber-300 border-amber-500/30'));
+    if (pagoCliente) badges.push(b('Pago pelo cliente', 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'));
+    else badges.push(b('Em A Receber', 'bg-rose-500/10 text-rose-300 border-rose-500/30'));
+    if (syncFin) badges.push(b('Lançar no Financeiro', 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30'));
+    document.getElementById('oDescBadges').innerHTML = badges.join('');
+  };
+
+  window.saveOrder = function(e) {
+    e.preventDefault();
+    const cliente = document.getElementById('oCliente').value.trim() || 'Cliente';
+    ensureClient(cliente);
+
+    const editId = document.getElementById('oEditId').value;
+    const existing = editId ? db.orders.find(x => String(x.id) === String(editId)) : null;
+    const saidaDate = document.getElementById('oSaida').value.trim() || todayISO();
+    const syncFin = document.getElementById('oSyncFin').checked;
+    const adiantouMerc = document.getElementById('oAdiantouMerc').checked;
+    const fretePagoCliente = document.getElementById('oFretePagoCliente').checked;
+    const pagoMerc = document.getElementById('oPagoCliente').checked;
+    const formaPag = document.getElementById('oFormaPag').value || 'Pix';
+    const statusFrete = document.getElementById('oStatusFrete').value || 'Pendente';
+    const pedidoNum = existing?.pedido || ('PED-' + String(db.orders.length + 1).padStart(3, '0'));
+
+    const valorUSD = toAmount(document.getElementById('oUSD').value);
+    const cotacao = toAmount(document.getElementById('oCot').value);
+    const margem = toAmount(document.getElementById('oMargem').value);
+    const frete = toAmount(document.getElementById('oFrete').value);
+    const custo = Math.round((valorUSD * cotacao) * 100) / 100;
+
+    const registrarSaidaEmpresa = (valor, data, forma, descBase, cat) => {
+      if (valor <= 0) return;
+      const ts = new Date().toISOString();
+      const uid = String(Date.now()) + '_' + Math.floor(Math.random() * 10000);
+      if (forma === 'Dinheiro') {
+        db.txs.unshift({ id: uid + '_cx', type: 'expense', desc: `Retirada espécie: ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid' });
+        db.txs.unshift({ id: uid + '_in', type: 'income',  desc: `Espécie p/ ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid' });
+        db.txs.unshift({ id: uid + '_out', type: 'expense', desc: `${descBase} (Dinheiro)`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat, status: 'paid' });
+      } else {
+        db.txs.unshift({ id: uid, type: 'expense', desc: `${descBase} (${forma})`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid' });
+      }
+    };
+
+    formTrechos.forEach(tr => {
+      if (!tr.synced) {
+        tr.synced = true;
+        if (syncFin && (tr.quemPagou || 'Empresa') === 'Empresa') {
+          registrarSaidaEmpresa(Number(tr.valor) || 0, tr.data || saidaDate, tr.forma || 'Pix', `Frete ${pedidoNum}`, 'Logística');
+        }
+      }
+    });
+
+    let adiantouSynced = Boolean(existing?.adiantouSynced);
+    if (adiantouMerc && !adiantouSynced && syncFin && custo > 0) {
+      registrarSaidaEmpresa(custo, saidaDate, formaPag, `Adiant. Mercadoria ${pedidoNum}`, 'Operação');
+      adiantouSynced = true;
+    }
+
+    const payload = {
+      ...(existing || {}),
+      id: editId || String(Date.now()),
+      pedido: pedidoNum,
+      cliente,
+      valorUSD,
+      cotacao,
+      margem,
+      frete,
+      freteCliente: Number(existing?.freteCliente) || 0,
+      date: saidaDate,
+      saida: saidaDate,
+      cidadeOrigem: document.getElementById('oOrigem').value.trim(),
+      cidade1: document.getElementById('oCidade1').value.trim(),
+      cidade2: document.getElementById('oCidadeEntrega').value.trim(),
+      formaPag,
+      statusFrete,
+      adiantouMerc,
+      adiantouSynced,
+      fretePagoCliente,
+      pagoFrete: statusFrete !== 'Pendente',
+      pagoMerc,
+      syncFin,
+      freightPayments: formTrechos,
+      isFinalized: existing ? Boolean(existing.isFinalized) : false,
+      finalizedAt: existing ? (existing.finalizedAt || '') : '',
+      receivableAmount: existing ? (Number(existing.receivableAmount) || 0) : 0
+    };
+
+    if (editId) {
+      const idx = db.orders.findIndex(x => String(x.id) === String(editId));
+      if (idx >= 0) db.orders[idx] = payload;
+      else db.orders.unshift(payload);
+    } else {
+      db.orders.unshift(payload);
+    }
+
+    persistDB();
+    closeModal('orderModal');
+    renderAll();
+    showToast(editId ? `Pedido "${pedidoNum}" atualizado!` : `Pedido de "${cliente}" salvo EM ABERTO!`);
+  };
+
+  window.addFrete = async function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Pedido já recebido.', false);
+    const valorTxt = await askAppPrompt('Frete Pago', `Frete pago do pedido ${o.pedido} (R$):`, '0,00');
+    if (valorTxt === null) return;
+    const valor = toAmount(valorTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const formaTxt = await askAppPrompt('Forma de Pagamento', 'Sai da Caixa:\n1 = Dinheiro\n2 = Pix\n3 = Débito\n4 = Crédito\n5 = O cliente pagou', '2');
+    const mapa = { '1': 'Dinheiro', '2': 'Pix', '3': 'Débito', '4': 'Crédito', '5': 'Cliente' };
+    const forma = mapa[String(formaTxt || '').trim()] || 'Pix';
+    if (!Array.isArray(o.freightPayments)) o.freightPayments = [];
+    o.freightPayments.push({ id: String(Date.now()), valor, data: todayISO(), forma, synced: true });
+    if (forma === 'Dinheiro') {
+      const ts = new Date().toISOString();
+      const uid = String(Date.now()) + '_frete';
+      db.txs.unshift({ id: uid + '_cx', type: 'expense', desc: `Retirada espécie: Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'caixa', cat: 'Logística', status: 'paid' });
+      db.txs.unshift({ id: uid + '_in', type: 'income',  desc: `Espécie p/ Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid' });
+      db.txs.unshift({ id: uid + '_out', type: 'expense', desc: `Frete ${o.pedido} (Dinheiro)`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Logística', status: 'paid' });
+    } else if (forma !== 'Cliente') {
+      db.txs.unshift({ id: String(Date.now()) + '_frete', type: 'expense', desc: `Frete ${o.pedido} (${forma})`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Logística', status: 'paid' });
+    }
+    persistDB(); renderAll(); showToast(`Frete registrado (${forma}).`);
+  };
+
+  window.receberPedido = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Este pedido já foi recebido.', false);
+    if (o.pagoMerc === false) return showToast('Não pode finalizar pedido não pago. Edite e marque como pago.', false);
+    const v = calcOrder(o);
+    askAppConfirm(
+      'Receber Pedido',
+      `Receber ${money(v.fat)} do pedido ${o.pedido} · ${o.cliente}? Entra na Caixa Econômica como Vendas.`,
+      false
+    ).then(ok => {
+      if (!ok) return;
+      o.isFinalized = true; o.finalizedAt = new Date().toISOString(); o.receivableAmount = v.fat;
+      db.txs.unshift({ id: String(Date.now()), type: 'income', desc: `Recebimento ${o.pedido} · ${o.cliente}`, amount: v.fat, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Vendas', status: 'paid', refOrderId: o.id });
+      persistDB(); renderAll(); showToast('Pedido recebido!');
+    });
+  };
+
+  function reverterPedidoParaAberto(o, fromTx = null) {
+    const v = calcOrder(o);
+    const recTxs = db.txs.filter(t => String(t.refOrderId || '') === String(o.id) && t.type === 'income' && !t.estornado);
+    if (fromTx && !recTxs.some(t => String(t.id) === String(fromTx.id))) recTxs.push(fromTx);
+    const val = recTxs.length
+      ? recTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0)
+      : (Number(o.receivableAmount) || v.fat);
+
+    const anyClosed = recTxs.some(t => {
+      const mes = String(t.date || '').slice(0, 7);
+      return Boolean(db.fechamentos && db.fechamentos[mes]);
+    });
+
+    if (anyClosed) {
+      recTxs.forEach(t => { t.estornado = true; });
+      db.txs.unshift({
+        id: String(Date.now()),
+        type: 'expense',
+        desc: `Estorno ${o.pedido} · ${o.cliente}`,
+        amount: val,
+        date: todayISO(),
+        createdAt: new Date().toISOString(),
+        accountId: 'caixa',
+        cat: 'Ajuste',
+        status: 'paid'
+      });
+    } else if (recTxs.length) {
+      const removeIds = new Set(recTxs.map(t => String(t.id)));
+      db.txs = db.txs.filter(t => !removeIds.has(String(t.id)));
+    } else if (val > 0) {
+      db.txs.unshift({
+        id: String(Date.now()),
+        type: 'expense',
+        desc: `Estorno ${o.pedido} · ${o.cliente}`,
+        amount: val,
+        date: todayISO(),
+        createdAt: new Date().toISOString(),
+        accountId: 'caixa',
+        cat: 'Ajuste',
+        status: 'paid'
+      });
+    }
+
+    o.isFinalized = false;
+    o.finalizedAt = '';
+    o.receivableAmount = 0;
+    o.pagoMerc = false;
+
+    persistDB();
+    renderAll();
+    document.getElementById('detalheModal')?.classList.add('hidden');
+    if (!document.getElementById('groupTxModal').classList.contains('hidden')) closeModal('groupTxModal');
+    showToast(`Pedido ${o.pedido} estornado: valor devolvido e pedido voltou para Em Aberto.`);
+  }
+
+  window.estornarPedido = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o || !o.isFinalized) return;
+    const v = calcOrder(o);
+    const val = Number(o.receivableAmount) || v.fat;
+    askAppConfirm(
+      'Estornar Pedido',
+      `Estornar ${money(val)} de ${o.pedido} · ${o.cliente}? O dinheiro sai da Caixa/Extrato e o pedido volta para Em Aberto na aba Pedidos.`,
+      false
+    ).then(ok => {
+      if (ok) reverterPedidoParaAberto(o);
+    });
+  };
+
+  window.openRecibo = function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    const v = calcOrder(o);
+    openDetalhe({
+      titulo: `Recibo · #${o.pedido}`,
+      subtitulo: `${o.cliente} · ${fmtDateTime(o.finalizedAt || o.saida || o.date)}`,
+      linhas: [
+        { rot: 'Custo Mercadoria', val: money(v.inv) },
+        { rot: 'Margem', val: money(v.margem) },
+        { rot: 'Frete Líquido', val: money(v.freteLiquido) },
+        { rot: 'Lucro Líquido', val: money(v.lucro), cls: v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600' },
+        { rot: 'Total Recebido', val: money(o.receivableAmount || v.fat), cls: 'text-emerald-600' }
+      ],
+      extras: `<button type="button" onclick="estornarPedido('${esc(o.id)}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">↩ Estornar p/ A Receber</button>`
+    });
+  };
+
+  window.deleteOrder = async function(id) {
+    const o = db.orders.find(x => String(x.id) === String(id)); if (!o) return;
+    if (o.isFinalized) return showToast('Pedido recebido não se exclui — só estorna.', false);
+    const mes = String(o.saida || o.date || '').slice(0, 7);
+    if (db.fechamentos && db.fechamentos[mes]) {
+      return showToast(`Mês ${mes} fechado — não se exclui.`, false);
+    }
+    const r = await askAppPrompt('Excluir Pedido', `Excluir ${o.pedido} · ${o.cliente}?\nSai do faturamento e do lucro.\n\nDigite EXCLUIR para confirmar.`, '');
+    if (String(r || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
+    db.orders = db.orders.filter(x => String(x.id) !== String(id));
+    persistDB(); renderAll(); showToast('Pedido excluído.');
+  };
+
+  function renderInvestimentos() {
+    const box = document.getElementById('invBox');
+    if (!box) return;
+    if (!Array.isArray(db.inv)) db.inv = [];
+    box.innerHTML = '<div class="flex items-center justify-between mb-1.5"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Investimentos</p><button type="button" onclick="addInvestimento()" class="text-[10px] bg-brand-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">+ Investimento</button></div>' +
+      (db.inv.length ? db.inv.map(i => {
+        const lucro = (Number(i.aReceber) || 0) - (Number(i.capital) || 0);
+        return `<div class="qr-subbox rounded-xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(i.nome)}</p><p class="text-[10px] text-slate-500">${esc(i.status || '')} · capital ${money(i.capital)} · a receber ${money(i.aReceber)}</p></div><div class="text-right shrink-0"><p class="text-xs font-black ${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(lucro)}</p><div class="flex gap-1 mt-1"><button type="button" onclick="aportarInv('${esc(i.id)}')" class="text-[10px] bg-slate-800 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Aportar</button><button type="button" onclick="retornoInv('${esc(i.id)}')" class="text-[10px] bg-emerald-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Retorno</button></div></div></div>`;
+      }).join('') : '<p class="text-xs text-slate-400">Nenhum investimento.</p>');
+  }
+
+  window.addInvestimento = async function() {
+    const nome = await askAppPrompt('Novo Investimento', 'Nome do investimento:', '');
+    if (!nome || !nome.trim()) return;
+    if (!Array.isArray(db.inv)) db.inv = [];
+    db.inv.push({ id: 'inv_' + Date.now(), nome: nome.trim(), capital: 0, aReceber: 0, status: 'ativo' });
+    persistDB(); renderAll(); showToast('Investimento criado.');
+  };
+
+  window.aportarInv = async function(id) {
+    const i = (db.inv || []).find(x => x.id === id); if (!i) return;
+    const vTxt = await askAppPrompt('Aporte', `Aporte em ${i.nome} (R$):`, '0,00');
+    if (vTxt === null) return;
+    const valor = toAmount(vTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const contas = db.accounts.filter(a => !a.hidden && a.id !== 'caixa');
+    const escolha = await askAppPrompt('Conta de Origem', `Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    i.capital = Math.round(((Number(i.capital) || 0) + valor) * 100) / 100;
+    i.aReceber = Math.round(((Number(i.aReceber) || 0) + valor) * 100) / 100;
+    i.status = 'a receber';
+    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Aporte', status: 'paid' });
+    persistDB(); renderAll(); showToast('Aporte registrado (neutro).');
+  };
+
+  window.retornoInv = async function(id) {
+    const i = (db.inv || []).find(x => x.id === id); if (!i) return;
+    const vTxt = await askAppPrompt('Retorno', `Quanto voltou de ${i.nome} (R$)?`, String(i.aReceber || '0,00'));
+    if (vTxt === null) return;
+    const valor = toAmount(vTxt);
+    if (valor <= 0) return showToast('Valor inválido.', false);
+    const contas = db.accounts.filter(a => !a.hidden);
+    const escolha = await askAppPrompt('Conta de Destino', `Entrou em qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
+    const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
+    if (!acc) return showToast('Conta inválida.', false);
+    const capital = Math.min(valor, Number(i.capital) || 0);
+    const lucro = Math.round((valor - capital) * 100) / 100;
+    if (capital > 0) db.txs.unshift({ id: String(Date.now()) + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Resgate', status: 'paid' });
+    if (lucro > 0) db.txs.unshift({ id: String(Date.now()) + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid' });
+    i.capital = Math.round(((Number(i.capital) || 0) - capital) * 100) / 100;
+    i.aReceber = 0;
+    i.status = 'recebido';
+    persistDB(); renderAll(); showToast('Retorno registrado.');
+  };
+
+  window.renderOrders = function() {
+    const view = document.getElementById('view-orders');
+    if (view && !document.getElementById('invBox')) {
+      const b = document.createElement('div');
+      b.id = 'invBox';
+      b.className = 'bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-3.5 num-align';
+      const lista = document.getElementById('ord-list');
+      if (lista && lista.parentElement && lista.parentElement.parentElement) {
+        lista.parentElement.parentElement.insertAdjacentElement('afterend', b);
+      } else {
+        view.appendChild(b);
+      }
+    }
+    renderInvestimentos();
+
+    let inv = 0, fat = 0, lucro = 0;
+    db.orders.forEach(o => { const v = calcOrder(o); inv += v.inv; fat += v.fat; lucro += v.lucro; });
+    document.getElementById('ord-count').textContent = db.orders.length;
+    document.getElementById('ord-inv').textContent = money(inv);
+    document.getElementById('ord-fat').textContent = money(fat);
+    document.getElementById('ord-profit').textContent = money(lucro);
+    const q = (document.getElementById('ord-search').value || '').toLowerCase().trim();
+    const list = db.orders
+      .filter(o => !q || (o.pedido || '').toLowerCase().includes(q) || (o.cliente || '').toLowerCase().includes(q) || (o.prodDesc || '').toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => Number(Boolean(a.isFinalized)) - Number(Boolean(b.isFinalized)));
+
+    document.getElementById('ord-list').innerHTML = list.length ? list.map(o => {
+      const v = calcOrder(o);
+      const selo = o.isFinalized
+        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">Recebido</span>'
+        : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">Ativo</span>';
+      const acoes = o.isFinalized
+        ? `<button type="button" onclick="openRecibo('${esc(o.id)}')" class="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold px-2 py-1 rounded-lg cursor-pointer">🧾 Recibo</button>`
+        : `<button type="button" onclick="openOrderModal('${esc(o.id)}')" class="text-[10px] bg-slate-200/80 dark:bg-slate-700 font-bold px-2 py-1 rounded-lg cursor-pointer">Editar</button><button type="button" onclick="addFrete('${esc(o.id)}')" class="text-[10px] bg-slate-200/80 dark:bg-slate-700 font-bold px-2 py-1 rounded-lg cursor-pointer">+ Frete</button><button type="button" onclick="receberPedido('${esc(o.id)}')" class="text-[10px] bg-emerald-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer">Receber</button><button type="button" onclick="deleteOrder('${esc(o.id)}')" class="text-xs bg-rose-500/15 text-rose-500 font-bold px-2 py-1 rounded-lg cursor-pointer">✕</button>`;
+      return `<div class="p-4 space-y-1.5"><div class="flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${esc(o.pedido)} · ${esc(o.cliente)}</p><p class="text-[11px] text-slate-500 truncate">${fmtDate(o.saida || o.date)}${o.prodDesc ? ' · ' + esc(o.prodDesc) : ''} · Fat: ${money(v.fat)}</p></div><div class="flex items-center gap-2 shrink-0">${selo}</div></div><div class="flex justify-between items-center gap-2"><span class="text-[10px] text-slate-500">Frete líq: ${money(v.freteLiquido)} · est ${money(v.fretePrevisto)}</span><div class="flex items-center gap-1.5 shrink-0">${acoes}</div></div><div class="flex justify-between items-center"><span class="text-[11px] font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Lucro ${money(v.lucro)}</span><span class="text-[10px] text-slate-400">custo ${money(v.inv)}${o.pagoMerc === false ? ' · NÃO PAGO' : ''}</span></div></div>`;
+    }).join('') : '<p class="p-10 text-center text-sm text-slate-400">Nenhum pedido encontrado.</p>';
+  };
+
+  // ===== FINANÇAS RENDER =====
+  function getCardStyle(id) {
+    if (id === 'cash') return 'from-emerald-600 to-emerald-400';
+    if (id === 'caixa') return 'from-blue-700 to-blue-500';
+    if (id === 'nubank') return 'from-purple-700 to-purple-500';
+    if (id === 'c6') return 'from-slate-800 to-slate-600';
+    if (id === 'inter') return 'from-orange-600 to-orange-400';
+    if (id === 'card_riachuelo') return 'from-teal-500 to-cyan-400';
+    if (id === 'card_neon') return 'from-cyan-500 to-blue-500';
+    if (id === 'card_htn') return 'from-emerald-600 to-teal-500';
+    if (id === 'card_pernambucana') return 'from-yellow-600 to-orange-500';
+    return 'from-slate-700 to-slate-500';
+  }
+
+  function renderTxRow(t) {
+    const inc = t.type === 'income';
+    const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
+    return `<div onclick="openDetalheTx('${esc(t.id)}')" class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl ${inc ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'} flex items-center justify-center font-bold shrink-0 text-xs">${inc ? '↙' : '↗'}</div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(t.desc))}</p>
+          <p class="text-[10px] text-slate-500 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(t.cat || 'Geral')} · ${esc(accName)}${t.status === 'pending' ? ' · Pendente' : ''}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-xs font-black ${inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${inc ? '+' : '−'} ${money(t.amount)}</span>
+        <button type="button" onclick="event.stopPropagation();estornarTx('${esc(t.id)}')" title="Estornar" class="text-[11px] px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:text-indigo-500 cursor-pointer">↩</button>
+        <button type="button" onclick="event.stopPropagation();deleteTx('${esc(t.id)}')" title="Excluir" class="text-[11px] px-1.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold cursor-pointer">✕</button>
+      </div>
+    </div>`;
+  }
+
+  window.openGroupTxModal = function(dateKey, catKey) {
+    const f = document.getElementById('fin-filter')?.value || 'all';
+    const items = db.txs.filter(t => {
+      if ((t.date || '') !== dateKey) return false;
+      if ((t.cat || 'Geral') !== catKey) return false;
+      if (f !== 'all' && t.type !== f) return false;
+      return true;
+    });
+    document.getElementById('gtxTitle').textContent = `${catKey} · ${fmtDate(dateKey)}`;
+    document.getElementById('gtxSub').textContent = `${items.length} lançamento(s)`;
+    document.getElementById('gtxList').innerHTML = items.map(renderTxRow).join('');
+    document.getElementById('groupTxModal').classList.remove('hidden');
+  };
+
+  window.renderFinance = function() {
+    const accountOrder = ['cash', 'caixa', 'nubank', 'c6', 'inter'];
+    const orderedAccounts = db.accounts
+      .filter(a => !a.hidden)
+      .slice()
+      .sort((a, b) => {
+        const ia = accountOrder.indexOf(a.id);
+        const ib = accountOrder.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+    let totalBal = 0;
+    document.getElementById('accounts-container').innerHTML = orderedAccounts.map(a => {
+      const b = calcBal(a.id);
+      totalBal += b;
+      const customBg = a.color?.bg ? `style="background:${esc(a.color.bg)}"` : '';
+      const gradClass = a.color?.bg ? '' : `bg-gradient-to-br ${getCardStyle(a.id)}`;
+      const dotStyle = a.color?.dot ? `style="background:${esc(a.color.dot)}"` : '';
+      const dotClass = a.color?.dot ? '' : (a.dot || 'bg-white/60');
+      return `<div onclick="handleAccountTap('${esc(a.id)}')" ondblclick="openAccountStatement('${esc(a.id)}')" class="fin-card-uniform ${gradClass} p-3.5 rounded-2xl shadow-md cursor-pointer transition hover:shadow-lg text-white" ${customBg}>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full ${dotClass} border border-white/60 shrink-0" ${dotStyle}></span>
+            <span class="text-xs font-bold truncate">${esc(a.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="event.stopPropagation();openColorModal('account','${esc(a.id)}')" class="text-xs opacity-85 hover:opacity-100 cursor-pointer" title="Cor">🎨</button>
+            <button type="button" onclick="event.stopPropagation();editAccountOpening('${esc(a.id)}')" class="text-xs opacity-85 hover:opacity-100 cursor-pointer" title="Ajustar saldo">✏️</button>
+          </div>
+        </div>
+        <div class="mt-2">
+          <p class="card-num-boost font-black text-white">${money(b)}</p>
+          <p class="text-[10px] text-white/80 mt-0.5">2x toque p/ extrato</p>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('cards-container').innerHTML = db.cards.map(c => {
+      const lim = Number(c.limit) || 0, bill = Number(c.bill) || 0, avail = Math.max(0, lim - bill);
+      const pct = lim > 0 ? Math.min(100, (bill / lim) * 100) : 0;
+      const customBg = c.color?.bg ? `style="background:${esc(c.color.bg)}"` : '';
+      const gradClass = c.color?.bg ? '' : `bg-gradient-to-br ${getCardStyle(c.id)}`;
+      return `<div onclick="handleCardTap('${esc(c.id)}')" class="fin-card-uniform ${gradClass} p-3.5 rounded-2xl shadow-md cursor-pointer transition hover:shadow-lg text-white" ${customBg}>
+        <div class="flex justify-between items-center gap-1">
+          <span class="text-xs font-extrabold truncate">${esc(c.name)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="event.stopPropagation();openColorModal('card','${esc(c.id)}')" class="text-xs opacity-85 hover:opacity-100 cursor-pointer" title="Cor">🎨</button>
+            <button type="button" onclick="event.stopPropagation();openEditCardModal('${esc(c.id)}')" class="text-xs opacity-85 hover:opacity-100 cursor-pointer" title="Ajustar cartão">✏️</button>
+          </div>
+        </div>
+        <div class="my-1">
+          <p class="text-[10px] text-white/80">Disponível: <b class="font-bold text-white">${money(avail)}</b></p>
+          <p class="text-sm font-black text-white">Fatura: ${money(bill)}</p>
+        </div>
+        <div class="w-full bg-black/25 h-1.5 rounded-full overflow-hidden"><div class="bg-white h-full rounded-full" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+    const recOrders = (db.orders || []).filter(o => !o.isFinalized).reduce((s, o) => s + calcOrder(o).fat, 0);
+    const recPendingTx = db.txs.filter(t => t.type === 'income' && t.status === 'pending').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const rec = Math.round((recOrders + recPendingTx) * 100) / 100;
+
+    document.getElementById('fin-receber').textContent = money(rec);
+    const recCard = document.getElementById('fin-receber-card');
+    if (recCard) {
+      recCard.classList.toggle('opacity-40', rec < 0.005);
+    }
+
+    const hide = Boolean(db.isPatrimonioHidden);
+    document.getElementById('fin-patrimonio').textContent = hide ? 'R$ ••••••' : money(totalBal + rec);
+    document.getElementById('btn-patrimonio-eye').textContent = hide ? '🙈' : '👁️';
+
+    const invWrap = document.getElementById('fin-investimentos-wrap');
+    const invList = document.getElementById('fin-investimentos-list');
+    if (invWrap && invList) {
+      const invs = Array.isArray(db.inv) ? db.inv : [];
+      invWrap.classList.toggle('hidden', invs.length === 0);
+      if (invs.length) {
+        invList.innerHTML = invs.map(i => {
+          const lucro = (Number(i.aReceber) || 0) - (Number(i.capital) || 0);
+          return `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(i.nome)}</p><p class="text-[10px] text-slate-500">Capital ${money(i.capital)} · A receber ${money(i.aReceber)}</p></div><span class="font-black ${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${money(lucro)}</span></div>`;
+        }).join('');
+      }
+    }
+
+    const f = document.getElementById('fin-filter').value;
+    const days = Math.min(45, parseInt(document.getElementById('fin-period')?.value || '30', 10));
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+    const cutoffStr = cutoff.toISOString().split('T')[0];
+
+    const list = db.txs.filter(t => {
+      if (f !== 'all' && t.type !== f) return false;
+      if (t.date && t.date < cutoffStr) return false;
+      return true;
+    });
+
+    if (!list.length) {
+      document.getElementById('fin-list').innerHTML = `<p class="p-8 text-center text-sm text-slate-400">Sem lançamentos nos últimos ${days} dias.</p>`;
+      return;
+    }
+
+    const groups = [];
+    const groupMap = new Map();
+    list.forEach(t => {
+      const dKey = t.date || todayISO();
+      const cKey = t.cat || 'Geral';
+      const key = `${dKey}__${cKey}`;
+      if (!groupMap.has(key)) {
+        const g = { date: dKey, cat: cKey, items: [], net: 0 };
+        groupMap.set(key, g);
+        groups.push(g);
+      }
+      const g = groupMap.get(key);
+      g.items.push(t);
+      g.net += t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0);
+    });
+
+    document.getElementById('fin-list').innerHTML = groups.map(g => {
+      if (g.items.length === 1) return renderTxRow(g.items[0]);
+      const isPos = g.net >= 0;
+      const absTot = Math.abs(g.net);
+      return `<button type="button" onclick="openGroupTxModal('${esc(g.date)}','${esc(g.cat)}')" class="w-full text-left p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(g.cat)} · ${g.items.length} lançamentos</p>
+          <p class="text-[10px] text-slate-500">${fmtDate(g.date)} · toque para detalhes</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs font-black ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isPos ? '+' : '−'} ${money(absTot)}</span>
+          <span class="text-slate-400 text-xs font-black">›</span>
+        </div>
+      </button>`;
+    }).join('');
+  };
+
+  // ===== ADMINISTRAÇÃO =====
+  window.admTab = window.admTab || 'pedidos';
+
+  window.calcNegocioMes = function(ym) {
+    ym = ym || todayISO().slice(0, 7);
+    const c = db.txs.filter(t => t.accountId === 'caixa' && t.status !== 'pending' && String(t.date || '').slice(0, 7) === ym);
+    const ent = c.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const sai = c.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    return { ent: Math.round(ent * 100) / 100, sai: Math.round(sai * 100) / 100, res: Math.round((ent - sai) * 100) / 100 };
+  };
+
+  window.calcAReceber = function() {
+    return (db.orders || []).filter(o => !o.isFinalized).map(o => ({ o, v: calcOrder(o) }));
+  };
+
+  window.getRanking = function(ym) {
+    const cm = {};
+    if (!ym) {
+      (db.clients || []).forEach(cl => {
+        const name = String(cl.name || '').trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!cm[key]) cm[key] = { name, count: 0, lucro: 0, fat: 0, meses: new Set() };
+      });
+    }
+    (db.orders || []).forEach(o => {
+      if (ym && String(o.saida || o.date || '').slice(0, 7) !== ym) return;
+      const v = calcOrder(o);
+      const name = (o.cliente || 'Cliente').trim();
+      const key = name.toLowerCase();
+      if (!cm[key]) cm[key] = { name, count: 0, lucro: 0, fat: 0, meses: new Set() };
+      cm[key].count++; cm[key].lucro += v.lucro; cm[key].fat += v.fat;
+      cm[key].meses.add(String(o.saida || o.date || '').slice(0, 7));
+    });
+    return Object.values(cm).sort((a, b) => b.lucro - a.lucro || a.name.localeCompare(b.name));
+  };
+
+  function renderAdmin() {
+    const view = document.getElementById('view-admin'); if (!view) return;
+
+    const ym = todayISO().slice(0, 7);
+    const cn = calcNegocioMes(ym);
+    document.getElementById('adm-cn-mes').textContent = ym.slice(5, 7) + '/' + ym.slice(0, 4);
+    document.getElementById('adm-cn-ent').textContent = money(cn.ent);
+    document.getElementById('adm-cn-sai').textContent = money(cn.sai);
+    const resEl = document.getElementById('adm-cn-res');
+    resEl.textContent = money(cn.res);
+    resEl.className = 'text-sm font-black num-align ' + (cn.res >= 0 ? 'text-emerald-600' : 'text-rose-600');
+
+    const bensTot = (db.bens || []).reduce((s, b) => s + (Number(b.valor) || 0), 0);
+    const bensEl = document.getElementById('adm-bens-total');
+    if (bensEl) bensEl.textContent = money(bensTot);
+
+    document.querySelectorAll('[data-adm-tab]').forEach(b => {
+      const on = b.dataset.admTab === window.admTab;
+      b.className = 'py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ' + (on ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300');
+    });
+    document.getElementById('adm-tab-pedidos').classList.toggle('hidden', window.admTab !== 'pedidos');
+    document.getElementById('adm-tab-relatorio').classList.toggle('hidden', window.admTab !== 'relatorio');
+
+    if (window.admTab === 'pedidos') renderAdmPedidos();
+    else renderAdmRelatorio();
+  }
+  window.renderAdmin = renderAdmin;
+
+  function renderAdmPedidos() {
+    const list = (db.orders || []).slice().sort((a, b) => String(b.saida || b.date || '').localeCompare(String(a.saida || a.date || '')));
+    document.getElementById('adm-historico').innerHTML = list.length
+      ? list.map(o => {
+          const v = calcOrder(o);
+          const st = o.isFinalized ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">RECEBIDO</span>' : '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600">ABERTO</span>';
+          return `<button type="button" data-pedido="${esc(o.id)}" onclick="openDetalhePedido(this.dataset.pedido)" class="w-full text-left p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">#${esc(o.pedido)} · ${esc(o.cliente)}</p><p class="text-[10px] text-slate-500 mt-0.5">${fmtDate(o.saida || o.date)} ${st}</p></div><div class="text-right shrink-0"><p class="text-xs font-black text-slate-900 dark:text-white">Fat ${money(v.fat)}</p><p class="text-[10px] text-slate-500">Inv ${money(v.inv)}</p><p class="text-[10px] font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Lucro ${money(v.lucro)}</p></div></button>`;
+        }).join('')
+      : '<p class="p-6 text-center text-xs text-slate-400">Nenhum pedido.</p>';
+
+    const rank = getRanking();
+    document.getElementById('adm-ranking').innerHTML = rank.length
+      ? rank.map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer ${i === 0 ? 'bg-indigo-500/10' : ''}"><div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700'}">${i + 1}</span><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">${c.count} pedido(s) · ${c.meses.size} mês(es) · toque p/ ver</p></div></div><p class="text-xs font-black text-emerald-600 shrink-0">${money(c.lucro)}</p></button>`).join('')
+      : '<p class="p-6 text-center text-xs text-slate-400">Sem clientes.</p>';
+  }
+
+  function renderAdmRelatorio() {
+    const inv = db.inv || [];
+    const apl = inv.reduce((s, i) => s + (Number(i.capital) || 0), 0);
+    const open = inv.filter(i => i.status === 'a receber').reduce((s, i) => s + (Number(i.aReceber) || 0), 0);
+    const ret = Math.max(0, apl - open);
+    document.getElementById('adm-inv-apl').textContent = money(apl);
+    document.getElementById('adm-inv-ret').textContent = money(ret);
+    document.getElementById('adm-inv-open').textContent = money(open);
+    document.getElementById('adm-inv-list').innerHTML = inv.length
+      ? inv.map(i => {
+          const lucro = (Number(i.aReceber) || 0) - (Number(i.capital) || 0);
+          return `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(i.nome)}</p><p class="text-[10px] text-slate-500">${esc(i.status || '')} · capital ${money(i.capital)} · a receber ${money(i.aReceber)}</p></div><p class="text-xs font-black ${lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${money(lucro)}</p></div>`;
+        }).join('')
+      : '<p class="text-center text-xs text-slate-400 py-2">Nenhum investimento.</p>';
+
+    const filtro = document.getElementById('adm-rel-filter');
+    const meses = new Set([...db.txs.map(t => String(t.date || '').slice(0, 7)).filter(y => y.length === 7), todayISO().slice(0, 7)]);
+    const mesesArr = [...meses].sort().reverse();
+    const cur = filtro.value;
+    filtro.innerHTML = '<option value="all">Tudo</option>' + mesesArr.map(y => `<option value="${y}">${y.slice(5, 7)}/${y.slice(0, 4)}</option>`).join('');
+    if ([...filtro.options].some(o => o.value === cur)) filtro.value = cur;
+
+    const sel = filtro.value;
+    const list = (db.txs || []).filter(t => {
+      if (sel !== 'all' && String(t.date || '').slice(0, 7) !== sel) return false;
+      return true;
+    }).slice(0, 300);
+    document.getElementById('adm-rel-list').innerHTML = list.length
+      ? list.map(t => {
+          const inc = t.type === 'income';
+          const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
+          const neutro = NEUTROS.includes(t.cat);
+          const badgeCls = neutro
+            ? 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+            : (inc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400');
+          const icon = neutro ? '⇄' : (inc ? '↙' : '↗');
+          const valCls = neutro ? 'text-slate-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+          return `<button type="button" data-tx="${esc(t.id)}" onclick="openDetalheTx(this.dataset.tx)" class="w-full text-left p-3 hover:bg-indigo-500/10 active:bg-indigo-500/15 transition flex items-center justify-between gap-2.5 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${badgeCls} flex items-center justify-center font-black text-xs shrink-0">${icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-black ${valCls}">${inc ? '+' : '−'} ${money(t.amount)}</p>
+                <p class="text-[11px] font-bold text-slate-800 dark:text-slate-200 truncate">${esc(t.desc)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(accName)} · ${esc(t.cat || '')}</p>
+              </div>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold shrink-0">Ver ›</span>
+          </button>`;
+        }).join('')
+      : '<p class="p-6 text-center text-xs text-slate-400">Sem lançamentos.</p>';
+  }
+
+  window.calcFechamento = function(ym) {
+    const doMes = t => String(t.date || '').slice(0, 7) === ym;
+    let recBruta = 0, frete = 0, lucroPed = 0, nPed = 0;
+    (db.orders || []).forEach(o => {
+      if (String(o.saida || o.date || '').slice(0, 7) !== ym) return;
+      const v = calcOrder(o);
+      recBruta += v.fat; frete += Number(v.freteLiquido || 0); lucroPed += v.lucro; nPed++;
+    });
+    const cat = {};
+    let despOp = 0, retiradaDono = 0;
+    db.txs.forEach(t => {
+      if (!doMes(t) || t.type !== 'expense' || t.status !== 'paid') return;
+      if (t.accountId !== 'caixa') return;
+      const catL = String(t.cat || '').toLowerCase();
+      if (catL.indexOf('pró-labore') === 0 || catL.indexOf('pro-labore') === 0 || catL.indexOf('prolabore') === 0 || catL.indexOf('retirada') === 0) {
+        retiradaDono += Number(t.amount || 0); return;
+      }
+      if (NEUTROS.includes(t.cat)) return;
+      const val = Number(t.amount || 0);
+      despOp += val;
+      const k = t.cat || 'Outros';
+      if (!cat[k]) cat[k] = { n: 0, v: 0 };
+      cat[k].n++; cat[k].v += val;
+    });
+    const recLiq = Math.round((recBruta - frete) * 100) / 100;
+    const lucro = Math.round((recLiq - despOp) * 100) / 100;
+    const margem = recLiq > 0 ? Math.round((lucro / recLiq) * 1000) / 10 : 0;
+    return { recBruta, frete, recLiq, despOp, lucro, margem, cat, nPed, lucroPed, retiradaDono: Math.round(retiradaDono * 100) / 100 };
+  };
+
+  window.fecharMes = function(ym) {
+    askAppConfirm('Fechar Mês', `Congelar o mês ${ym.slice(5, 7)}/${ym.slice(0, 4)}? Lançamentos desse mês não poderão mais ser excluídos, apenas estornados.`, false).then(ok => {
+      if (!ok) return;
+      if (!db.fechamentos) db.fechamentos = {};
+      db.fechamentos[ym] = { closedAt: new Date().toISOString(), resumo: calcFechamento(ym) };
+      persistDB(); desenhaFechamento(); showToast('Mês fechado!');
+    });
+  };
+
+  window.openFechamento = function() {
+    const ms = new Set([todayISO().slice(0, 7)]);
+    db.txs.forEach(t => { const y = String(t.date || '').slice(0, 7); if (y.length === 7) ms.add(y); });
+    (db.orders || []).forEach(o => { const y = String(o.saida || o.date || '').slice(0, 7); if (y.length === 7) ms.add(y); });
+    const msArr = [...ms].sort().reverse();
+    const sel = document.getElementById('fechMesSel');
+    if (sel) sel.value = msArr[0] || todayISO().slice(0, 7);
+    desenhaFechamento();
+    document.getElementById('fechamentoModal').classList.remove('hidden');
+  };
+
+  window.desenhaFechamento = function() {
+    const el = document.getElementById('fechMesSel');
+    const ym = el ? el.value : todayISO().slice(0, 7);
+    const f = calcFechamento(ym);
+    const bd = document.getElementById('fechBody');
+    if (!bd) return;
+    const mesTxt = ym.slice(5, 7) + '/' + ym.slice(0, 4);
+    const semMov = f.nPed === 0 && f.despOp === 0 && f.retiradaDono === 0;
+    const fechado = !!(db.fechamentos && db.fechamentos[ym]);
+    const L = (rot, val, cls) => `<div class="flex justify-between"><span class="${cls || 'text-slate-500'}">${rot}</span><span class="font-black num-align">${money(val)}</span></div>`;
+
+    let h = fechado
+      ? `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-between"><span>🔒 Mês ${mesTxt} fechado</span><span class="text-[10px]">somente estorno</span></div>`
+      : `<button type="button" onclick="fecharMes('${esc(ym)}')" class="w-full mb-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar Mês ${mesTxt}</button>`;
+    if (semMov) {
+      h += `<p class="text-center text-xs font-bold text-amber-600 py-6">Sem movimento em ${mesTxt}.</p>`;
+    } else {
+      h += `<div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs num-align">`;
+      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 mb-1">Resultado do Negócio · ${mesTxt}</p>`;
+      h += L('Receita Bruta', f.recBruta);
+      h += L('(−) Frete', f.frete);
+      h += L('(=) Receita Líquida', f.recLiq, 'font-bold text-slate-700 dark:text-slate-200');
+      h += L('(−) Despesas Operacionais', f.despOp);
+      h += `<div class="flex justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700"><span class="font-bold">(=) Lucro Líquido</span><span class="font-black num-align ${f.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(f.lucro)}</span></div>`;
+      h += `<div class="flex justify-between"><span class="text-slate-500">Margem</span><span class="font-bold num-align">${f.margem}%</span></div>`;
+      h += `</div>`;
+
+      const cats = Object.keys(f.cat).sort((a, b) => f.cat[b].v - f.cat[a].v);
+      if (cats.length) {
+        h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 mt-4 mb-1.5">Despesas do Mês · toque para detalhar</p>`;
+        h += `<div class="space-y-1.5 text-xs num-align">`;
+        h += cats.map(k => `<button type="button" data-ym="${esc(ym)}" data-cat="${esc(k)}" onclick="openCatDetalhe(this.dataset.ym,this.dataset.cat)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/20 active:scale-[0.99] transition cursor-pointer"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span><span class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(k)}</span><span class="px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold shrink-0">${f.cat[k].n}</span></div><div class="flex items-center gap-1.5 shrink-0"><span class="font-black text-rose-500">${money(f.cat[k].v)}</span><span class="text-indigo-500 font-black text-sm">›</span></div></button>`).join('');
+        h += `</div>`;
+      }
+
+      if (db.cards.length) {
+        h += `<div class="qr-subbox rounded-xl p-3 mt-4 space-y-1.5 text-[11px] num-align">`;
+        h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-500 mb-1">Cartão de Crédito · informativo</p>`;
+        h += db.cards.map(c => {
+          const lim = Number(c.limit || 0), bill = Number(c.bill || 0);
+          const pct = lim > 0 ? Math.round((bill / lim) * 100) : 0;
+          const disp = Math.max(0, lim - bill);
+          return `<div class="flex justify-between gap-2 py-1 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0"><span class="font-semibold">${esc(c.name)}</span><span class="text-right"><b>${money(bill)}</b> / ${money(lim)} · ${pct}%<br><span class="text-slate-400">disp ${money(disp)}</span></span></div>`;
+        }).join('');
+        h += `</div>`;
+      }
+
+      const teto = calcTeto(ym);
+      h += `<div class="qr-subbox rounded-xl p-3 mt-3 space-y-1 text-[11px] num-align">`;
+      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pessoal · fora do negócio</p>`;
+      h += `<div class="flex justify-between"><span class="text-slate-500">Cartão + outras</span><span class="font-bold">${money(teto.consumo)}</span></div><div class="flex justify-between"><span class="text-slate-500">Teto consumido</span><span class="font-bold">${money(teto.consumo)} de ${money(teto.limit)}</span></div>`;
+      h += `</div>`;
+
+      if (f.retiradaDono > 0) {
+        h += `<div class="qr-subbox rounded-xl p-3 mt-3 text-[11px] num-align">`;
+        h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-500 mb-1">Retirada do Dono · Pró-labore</p>`;
+        h += `<div class="flex justify-between"><span class="text-slate-500">Separado das despesas operacionais</span><span class="font-black text-slate-900 dark:text-white">${money(f.retiradaDono)}</span></div>`;
+        h += `</div>`;
+      }
+
+      const rank = getRanking(ym);
+      if (rank.length) {
+        h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 mt-4 mb-1.5">Ranking do Mês · toque para abrir</p><div class="space-y-1.5 text-xs num-align">`;
+        h += rank.slice(0, 8).map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl qr-subbox hover:bg-indigo-500/10 transition cursor-pointer"><span class="font-semibold truncate"><b class="text-indigo-500 mr-1.5">${i + 1}.</b>${esc(c.name)}</span><div class="flex items-center gap-1.5 shrink-0"><span class="font-black text-emerald-600">${money(c.lucro)}</span><span class="text-slate-400 font-black">›</span></div></button>`).join('');
+        h += `</div>`;
+      }
+    }
+    bd.innerHTML = h;
+  };
+
+  // ===== Detalhe unificado =====
+  window.openDetalhe = function({ titulo, subtitulo, linhas, extras }) {
+    let m = document.getElementById('detalheModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'detalheModal';
+      m.className = 'hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 animate-in';
+      m.onclick = ev => { if (ev.target.id === 'detalheModal') m.classList.add('hidden'); };
+      m.innerHTML = '<div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[88vh] overflow-y-auto"><div class="flex justify-between items-center"><div class="min-w-0"><h3 id="detTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Detalhe</h3><p id="detSub" class="text-[10px] text-slate-500"></p></div><button type="button" onclick="document.getElementById(\'detalheModal\').classList.add(\'hidden\')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button></div><div id="detBody" class="space-y-2 num-align"></div></div>';
+      document.body.appendChild(m);
+    }
+    m.querySelector('#detTitle').textContent = titulo || 'Detalhe';
+    m.querySelector('#detSub').textContent = subtitulo || '';
+    let html = '';
+    if (Array.isArray(linhas) && linhas.length) {
+      html += '<div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs">' + linhas.map(l => `<div class="flex justify-between gap-2"><span class="text-slate-500">${esc(l.rot)}</span><span class="font-bold ${l.cls || ''}">${esc(l.val)}</span></div>`).join('') + '</div>';
+    }
+    if (extras) html += extras;
+    m.querySelector('#detBody').innerHTML = html;
+    m.classList.remove('hidden');
+  };
+
+  window.openDetalhePedido = function(id) {
+    const o = (db.orders || []).find(x => String(x.id) === String(id)); if (!o) return;
+    const v = calcOrder(o);
+    openDetalhe({
+      titulo: `#${o.pedido} · ${o.cliente}`,
+      subtitulo: `${fmtDate(o.saida || o.date)} · ${o.isFinalized ? 'recebido' : 'em aberto'}`,
+      linhas: [
+        { rot: 'Custo (inv)', val: money(v.inv) },
+        { rot: 'Faturamento', val: money(v.fat) },
+        { rot: 'Frete líquido', val: money(v.freteLiquido) },
+        { rot: 'Lucro', val: money(v.lucro), cls: v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600' }
+      ]
+    });
+  };
+
+  window.openDetalheCliente = function(nome) {
+    const pedidos = (db.orders || []).filter(o => (o.cliente || '').trim().toLowerCase() === String(nome).trim().toLowerCase());
+    const meses = {};
+    let fat = 0, lucro = 0;
+    pedidos.forEach(o => {
+      const v = calcOrder(o);
+      fat += v.fat; lucro += v.lucro;
+      const ym = String(o.saida || o.date || '').slice(0, 7);
+      if (!meses[ym]) meses[ym] = { n: 0, lucro: 0, fat: 0 };
+      meses[ym].n++; meses[ym].lucro += v.lucro; meses[ym].fat += v.fat;
+    });
+    const mesesHtml = Object.keys(meses).sort().reverse().map(ym => `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center gap-2 text-[11px]"><div><b>${ym.slice(5, 7)}/${ym.slice(0, 4)}</b> · ${meses[ym].n} pedido(s)</div><div class="text-right"><div class="font-bold">${money(meses[ym].fat)}</div><div class="font-black ${meses[ym].lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(meses[ym].lucro)}</div></div></div>`).join('');
+    openDetalhe({
+      titulo: nome,
+      subtitulo: `${pedidos.length} pedido(s)`,
+      linhas: [
+        { rot: 'Faturamento total', val: money(fat) },
+        { rot: 'Lucro total', val: money(lucro), cls: lucro >= 0 ? 'text-emerald-600' : 'text-rose-600' }
+      ],
+      extras: '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mt-2 mb-1">Meses</p>' + (mesesHtml || '<p class="text-center text-xs text-slate-400 py-2">Sem pedidos ainda (zerado).</p>')
+    });
+  };
+
+  window.openDetalheTx = function(id) {
+    const t = (db.txs || []).find(x => String(x.id) === String(id)); if (!t) return;
+    const inc = t.type === 'income';
+    const accName = db.accounts.find(a => a.id === t.accountId)?.name || db.cards.find(c => c.id === t.accountId)?.name || t.accountId;
+    const btnEstornar = t.estornado
+      ? '<p class="text-center text-[11px] font-bold text-amber-500 pt-1">Lançamento já estornado</p>'
+      : `<button type="button" onclick="estornarTx('${esc(t.id)}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">↩ Estornar</button>`;
+    openDetalhe({
+      titulo: t.desc || 'Lançamento',
+      subtitulo: `${fmtDateTime(t.date, t.createdAt)} · ${t.status === 'pending' ? 'pendente' : 'pago'}`,
+      linhas: [
+        { rot: 'Entrou', val: inc ? money(t.amount) : '—', cls: 'text-emerald-600' },
+        { rot: 'Saiu', val: !inc ? money(t.amount) : '—', cls: 'text-rose-600' },
+        { rot: 'Resultado', val: (inc ? '+' : '−') + ' ' + money(t.amount), cls: inc ? 'text-emerald-600' : 'text-rose-600' },
+        { rot: 'Conta', val: accName },
+        { rot: 'Categoria', val: t.cat || '—' }
+      ],
+      extras: btnEstornar
+    });
+  };
+
+  window.setAdmTab = function(t) {
+    window.admTab = t;
+    renderAdmin();
+  };
+
+  // ===== BENS =====
+  window.openBens = function () {
+    if (!db.bens) db.bens = [];
+    let m = document.getElementById('bensModal');
+    if (!m) { m = document.createElement('div'); m.id = 'bensModal'; document.body.appendChild(m); }
+    const b = db.bens;
+    const tot = b.reduce(function (s, x) { return s + Number(x.valor || 0); }, 0);
+    const it = b.map(function (x) {
+      return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/60"><div class="min-w-0">' +
+        '<p class="text-xs font-bold truncate text-slate-800 dark:text-white">' + esc(x.desc) + '</p><p class="text-[10px] text-slate-500">' + esc(x.cat || 'Geral') + '</p></div>' +
+        '<div class="flex items-center gap-2"><span class="text-xs font-black num-align">' + money(x.valor) + '</span>' +
+        '<button type="button" onclick="delBem(\'' + x.id + '\')" class="text-rose-600 font-black text-xs px-1 cursor-pointer">X</button></div></div>';
+    }).join('');
+    m.className = 'fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print animate-in';
+    m.onclick = function (ev) { if (ev.target.id === 'bensModal') m.className = 'hidden'; };
+    m.innerHTML = '<div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[88vh] overflow-y-auto space-y-3">' +
+      '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-slate-900 dark:text-white">Inventario de Bens</h3>' +
+      '<button type="button" onclick="document.getElementById(\'bensModal\').className=\'hidden\'" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 font-black cursor-pointer">X</button></div>' +
+      '<div class="rounded-xl p-3 text-white" style="background:linear-gradient(135deg,#065f46,#10b981)"><p class="text-[10px] uppercase font-bold text-emerald-100">Total em bens</p><p class="text-xl font-black">' + money(tot) + '</p></div>' +
+      '<div class="space-y-1.5">' + (it || '<p class="text-center text-xs text-slate-400 py-3">Nenhum bem cadastrado.</p>') + '</div>' +
+      '<input type="text" id="bemDesc" class="field" placeholder="Ex: Notebook Dell">' +
+      '<div class="grid grid-cols-2 gap-2"><input type="text" id="bemValor" inputmode="decimal" class="field" placeholder="Valor R$">' +
+      '<select id="bemCat" class="field py-0"><option>Equipamento</option><option>Veiculo</option><option>Movel</option><option>Imovel</option><option>Outro</option></select></div>' +
+      '<button type="button" onclick="addBem()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Adicionar bem</button></div>';
+  };
+  window.addBem = function () {
+    const d = document.getElementById('bemDesc'), v = document.getElementById('bemValor'), c = document.getElementById('bemCat');
+    const desc = d ? d.value : '', val = toAmount(v ? v.value : '');
+    if (!desc.trim() || !(val > 0)) return showToast('Informe descricao e valor.', false);
+    if (!db.bens) db.bens = [];
+    db.bens.push({ id: String(Date.now()), desc: desc.trim(), cat: c ? c.value : 'Geral', valor: val });
+    persistDB(); window.openBens(); renderAdmin(); showToast('Bem adicionado.');
+  };
+  window.delBem = function (id) {
+    db.bens = (db.bens || []).filter(function (b) { return String(b.id) !== String(id); });
+    persistDB(); window.openBens(); renderAdmin();
+  };
+
+  // ===== CATEGORIA DETALHE =====
+  window.openCatDetalhe = function (ym, cat) {
+    const list = db.txs.filter(function (t) {
+      return String(t.date || '').slice(0, 7) === ym && t.type === 'expense' && t.status === 'paid' && (t.cat || 'Outros') === cat;
+    }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    const tot = list.reduce(function (s, t) { return s + Number(t.amount || 0); }, 0);
+    let m = document.getElementById('catModal');
+    if (!m) { m = document.createElement('div'); m.id = 'catModal'; document.body.appendChild(m); }
+    m.className = 'fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in';
+    m.onclick = function (ev) { if (ev.target.id === 'catModal') m.className = 'hidden'; };
+    const it = list.map(function (t) {
+      return '<div class="flex justify-between items-center gap-2 px-3 py-2.5 rounded-xl qr-subbox">' +
+        '<div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-white truncate">' + esc(t.desc) + '</p>' +
+        '<p class="text-[10px] text-slate-500">' + fmtDateTime(t.date, t.createdAt) + '</p></div>' +
+        '<p class="text-xs font-black text-rose-600 shrink-0">' + money(t.amount) + '</p></div>';
+    }).join('');
+    m.innerHTML = '<div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[85vh] overflow-y-auto space-y-2.5">' +
+      '<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">DETALHES DA CATEGORIA</p><h3 class="text-sm font-black text-slate-900 dark:text-white">' + esc(cat) + '</h3></div>' +
+      '<button type="button" onclick="document.getElementById(\'catModal\').className=\'hidden\'" class="w-8 h-8 rounded-xl qr-pill font-black cursor-pointer">✕</button></div>' +
+      '<p class="text-[11px] font-bold text-slate-500">' + list.length + ' lançamento(s) · total <span class="text-rose-500 font-black">' + money(tot) + '</span></p>' +
+      '<div class="space-y-1.5">' + (it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>') + '</div></div>';
+  };
+
+  // ===== RENDER ALL =====
+  function renderAll() {
+    const userEl = document.getElementById('menu-user-name');
+    if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
+
+    const accOpts = db.accounts.filter(a => !a.hidden).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    ['fAccount', 'qrTxAcc'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = accOpts; });
+
+    const t = calcTeto();
+    const fab = document.getElementById('qrPctFab');
+    if (fab) {
+      fab.textContent = t.pct + '%';
+      fab.style.background = t.cor;
+    }
+
+    const pend = db.txs.filter(t => t.status === 'pending');
+    const notifBadge = document.getElementById('notif-badge');
+    if (notifBadge) {
+      notifBadge.textContent = pend.length;
+      notifBadge.classList.toggle('hidden', pend.length === 0);
+    }
+
+    const obsTxt = document.getElementById('qrObsPreviewText');
+    if (obsTxt) {
+      obsTxt.textContent = db.obs.length ? db.obs[0].text : 'Sem lembretes. Toque ou digite "obs"...';
+    }
+
+    if (currentTab === 'finance') renderFinance();
+    else if (currentTab === 'orders') renderOrders();
+    else if (currentTab === 'admin') renderAdmin();
+
+    checkTetoNotifications();
+  }
+
+  // ===== ESCUTA (ntfy -> app) =====
+  const TRIAGE_WORDS = /promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|pr[ée]-aprovado|parab[ée]ns|limite dispon/i;
+  const IN_WORDS  = /te enviou|recebeu|recebido|creditado|dep[óo]sito|entrada|reembolso/i;
+  const OUT_WORDS = /voc[êe] enviou|enviado|pagou|pagamento|compra|d[ée]bito|saque/i;
+
+  window.processPaymentNotification = function(rawText, sourceApp = '', msgId = '') {
+    try {
+      const raw = String(rawText || '').trim();
+      if (!raw || raw.startsWith('%')) return;
+
+      if (msgId && db.queueSync.seenIds.includes(String(msgId))) return;
+
+      const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
+      if (!rsMatch) return;
+      const amount = toAmount(rsMatch[1]);
+      if (amount <= 0) return;
+
+      const src = String(sourceApp || '').trim().toLowerCase();
+      if (src && Array.isArray(db.spamSenders) && db.spamSenders.includes(src)) return;
+
+      if (TRIAGE_WORDS.test(raw)) {
+        if (msgId) {
+          db.queueSync.seenIds.push(String(msgId));
+          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
+        }
+        if (!Array.isArray(db.triagem)) db.triagem = [];
+        db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: new Date().toISOString() });
+        if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
+        persistDB(); renderAll();
+        return;
+      }
+      let accountId = null, cardId = null;
+
+      if (src.includes('riachuelo')) cardId = 'card_riachuelo';
+      else if (src.includes('neon')) cardId = 'card_neon';
+      else if (src.includes('htn')) cardId = 'card_htn';
+      else if (src.includes('pernambucana')) cardId = 'card_pernambucana';
+
+      if (src.includes('gabba') || src.includes('caixa')) accountId = 'caixa';
+      else if (src.includes('c6')) accountId = 'c6';
+      else if (src.includes('inter')) accountId = 'inter';
+      else if (src.includes('nubank') || src.includes('com.nu.')) accountId = 'nubank';
+
+      const targetAccountId = cardId || accountId || 'pending';
+      const isTriagem = targetAccountId === 'pending';
+
+      let type = 'expense';
+      if (/te enviou/i.test(raw)) type = 'income';
+      else if (OUT_WORDS.test(raw)) type = 'expense';
+      else if (IN_WORDS.test(raw)) type = 'income';
+
+      if (!isTriagem) {
+        const now = Date.now();
+        const isDup = db.txs.some(t => {
+          if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
+          if ((t.type || 'expense') !== type) return false;
+          if ((t.accountId || '') !== targetAccountId) return false;
+          const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date(t.date + 'T12:00:00').getTime();
+          return (now - txTime) < 3000;
+        });
+        if (isDup) return;
+      }
+
+      if (msgId) {
+        db.queueSync.seenIds.push(String(msgId));
+        if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
+      }
+
+      let desc = raw.length > 60 ? raw.substring(0, 60) + '...' : raw;
+      desc = desc.replace(/\s+/g, ' ').trim();
+
+      let cat = 'A Classificar';
+      if (!isTriagem) {
+        cat = type === 'income' ? 'Outras Receitas' : 'Gasto';
+        if (accountId === 'caixa' && type === 'expense') cat = 'Operação';
+      }
+
+      const txId = String(Date.now());
+
+      db.txs.unshift({
+        id: txId, type, desc, amount, date: todayISO(),
+        accountId: targetAccountId,
+        cat, status: isTriagem ? 'pending' : 'paid',
+        createdAt: new Date().toISOString(),
+        sourceApp: sourceApp
+      });
+
+      if (cardId) {
+        const card = db.cards.find(c => c.id === cardId);
+        if (card) {
+          card.bill = Math.round((card.bill + amount) * 100) / 100;
+          if (!Array.isArray(card.history)) card.history = [];
+          card.history.unshift({ id: txId, note: desc, amount, createdAt: new Date().toISOString(), status: 'open' });
+        }
+      }
+
+      persistDB();
+      showToast(`${isTriagem ? 'A classificar' : (type === 'income' ? 'Entrada' : 'Saída')} capturada: ${money(amount)}`);
+      renderAll();
+    } catch (e) {
+      console.error('Erro ao processar notificação', e);
+    }
+  };
+
+  let queueBusy = false;
+  async function syncQueueHistory() {
+    if (queueBusy) return;
+    if (db.prefs && db.prefs.escutaOn === false) return;
+    queueBusy = true;
+    const ctrl = new AbortController();
+    const killer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 12000);
+    try {
+      const since = db.queueSync.lastTime
+        ? Math.max(0, Number(db.queueSync.lastTime) - 10)
+        : Math.floor(Date.now() / 1000);
+      const resp = await fetch(`${QUEUE_JSON_URL}?poll=1&since=${since}`, { cache: 'no-store', signal: ctrl.signal });
+      if (!resp.ok) return;
+      const text = await resp.text();
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const events = [];
+      for (const line of lines) {
+        try {
+          const item = JSON.parse(line);
+          if (item.event === 'message' && typeof item.message === 'string') events.push(item);
+        } catch (e) {}
+      }
+      if (!events.length) return;
+      events.sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+
+      let maxTime = Number(db.queueSync.lastTime) || 0;
+      for (const ev of events) {
+        if (Number(ev.time) > maxTime) maxTime = Number(ev.time);
+        const parts = ev.message.split('|');
+        const sourceApp = (parts[0] || '').trim();
+        const rawText = parts.slice(1).join('|').trim();
+        if (rawText) {
+          processPaymentNotification(rawText, sourceApp, ev.id || `${ev.time}_${rawText}`);
+        }
+      }
+      if (maxTime > 0) {
+        db.queueSync.lastTime = maxTime;
+        persistDB();
+      }
+    } catch (e) {
+    } finally {
+      clearTimeout(killer);
+      queueBusy = false;
+    }
+  }
+
+  // ===== INICIALIZAÇÃO =====
+  function initPullToRefresh() {
+    const indicator = document.getElementById('ptr-indicator');
+    const icon = indicator?.querySelector('svg');
+    if (!indicator || !icon) return;
+
+    let startY = null, pulling = false;
+    const threshold = 90;
+    const deadZone = 14;
+
+    document.addEventListener('touchstart', e => {
+      const inModal = e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"]');
+      if (!inModal && window.scrollY === 0 && e.touches?.[0]) {
+        startY = e.touches[0].pageY;
+      } else {
+        startY = null;
+      }
+      pulling = false;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      if (startY === null || window.scrollY > 0 || !e.touches?.[0] || e.touches.length > 1) return;
+      const diff = e.touches[0].pageY - startY;
+      if (diff > deadZone && diff < 180) {
+        pulling = true;
+        indicator.classList.add('active');
+        icon.style.transform = `rotate(${((diff - deadZone) / (threshold - deadZone)) * 180}deg)`;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (!pulling || startY === null) { startY = null; pulling = false; return; }
+      const diff = (e.changedTouches?.[0]?.pageY ?? startY) - startY;
+      if (diff > threshold) {
+        indicator.classList.add('loading');
+        indicator.classList.remove('active');
+        indicator.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(function () { location.reload(); }, 300);
+      } else {
+        indicator.classList.remove('active', 'loading');
+        icon.style.transform = 'rotate(0deg)';
+      }
+      startY = null;
+      pulling = false;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('splashR');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 400);
+      }
+    }, 2500);
+
+    const indicator = document.getElementById('ptr-indicator');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 0 && indicator) indicator.classList.remove('active');
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncQueueHistory();
+    });
+
+    loadDB();
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+
+    switchTab('quick');
+    initPullToRefresh();
+    syncQueueHistory();
+    setInterval(syncQueueHistory, 60000);
+
+    // L47: Menu (⋮) contém apenas Perfil · Tema · Configurações (⚙); controle de escuta fica em Contas a Pagar.
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawText = params.get('rawText') || params.get('notifText') || params.get('texto');
+      const sourceApp = params.get('sourceApp') || params.get('notifSource') || params.get('origem') || '';
+      if (rawText) {
+        processPaymentNotification(rawText, sourceApp);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (err) {}
+  });
+})();
+</script>
+</body>
+</html>
+```
