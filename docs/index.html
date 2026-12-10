@@ -1265,9 +1265,11 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('adm-client-table').innerHTML = arr.length ? arr.map(c => `<tr><td class="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">${esc(c.name)}</td><td class="px-4 py-3 text-center font-bold">${c.count}</td><td class="px-4 py-3 text-right font-black text-emerald-500">${money(c.lucro)}</td></tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Sem pedidos.</td></tr>';
   }
   window.admTab = window.admTab || 'pedidos';
+  window.admFiltro = window.admFiltro || 'all';
+  window.admTab = window.admTab || 'pedidos';
   window.setAdmTab = function (t) { window.admTab = t; renderAdmin(); };
 
-  function renderAdmin() {
+    function renderAdmin() {
     const view = document.getElementById('view-admin');
     if (!view) return;
     let fat = 0, lucro = 0;
