@@ -1720,12 +1720,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         indicator.classList.add('loading');
         indicator.classList.remove('active');
         indicator.style.transform = 'translateX(-50%) translateY(20px)';
-        syncQueueHistory().then(() => {
-          renderAll();
-          indicator.classList.remove('loading');
-          indicator.style.transform = '';
-          icon.style.transform = 'rotate(0deg)';
-        });
+       setTimeout(function () { location.reload(); }, 250); 
       } else {
         indicator.classList.remove('active', 'loading');
         icon.style.transform = 'rotate(0deg)';
