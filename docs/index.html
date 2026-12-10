@@ -2893,10 +2893,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (id === 'nubank') return 'from-purple-700 to-purple-500';
     if (id === 'c6') return 'from-slate-800 to-slate-600';
     if (id === 'inter') return 'from-orange-600 to-orange-400';
-    if (id === 'card_riachuelo') return 'from-teal-500 to-cyan-400';
-    if (id === 'card_neon') return 'from-cyan-500 to-blue-500';
-    if (id === 'card_htn') return 'from-emerald-600 to-teal-500';
-    if (id === 'card_pernambucana') return 'from-yellow-600 to-orange-500';
+    if (id === 'card_riachuelo') return 'from-zinc-800 to-neutral-900';
+    if (id === 'card_neon') return 'from-cyan-400 to-sky-500';
+    if (id === 'card_htn') return 'from-neutral-800 to-stone-900';
+    if (id === 'card_pernambucana') return 'from-blue-700 to-indigo-800';
     return 'from-slate-700 to-slate-500';
   }
 
@@ -2980,6 +2980,13 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const chipSvg = '<svg width="24" height="18" viewBox="0 0 28 20" fill="none" class="shrink-0"><rect x="0.5" y="0.5" width="27" height="19" rx="4" fill="#FDE68A" fill-opacity="0.92" stroke="#D97706" stroke-opacity="0.65"/><path d="M9 1v18M19 1v18M1 10h8M19 10h8" stroke="#B45309" stroke-opacity="0.55" stroke-width="1.2"/></svg>';
     const nfcSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-75 shrink-0"><path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/><path d="M12 19a10 10 0 0 1 0-14"/><path d="M5 14a3 3 0 0 1 0-4"/></svg>';
 
+    const getCardBrandBadge = (id) => {
+      if (id === 'card_neon') return '<svg width="36" height="14" viewBox="0 0 48 16" fill="none" class="shrink-0 pb-0.5 opacity-95" aria-label="Visa"><text x="2" y="13" fill="#FFFFFF" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="14" letter-spacing="0.5">VISA</text></svg>';
+      if (id === 'card_pernambucana') return '<svg width="34" height="16" viewBox="0 0 44 18" fill="none" class="shrink-0 pb-0.5 opacity-95" aria-label="Elo"><text x="1" y="13" fill="#FFFFFF" font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="-0.5">elo</text><circle cx="33" cy="5.5" r="2.2" fill="#FACC15"/><circle cx="38" cy="9" r="2.2" fill="#38BDF8"/><circle cx="33" cy="12.5" r="2.2" fill="#EF4444"/></svg>';
+      if (id === 'card_htn') return '<svg width="38" height="16" viewBox="0 0 48 18" fill="none" class="shrink-0 pb-0.5 opacity-95" aria-label="HTN"><text x="1" y="13.5" fill="#FFFFFF" font-family="Arial,sans-serif" font-weight="900" font-size="13" letter-spacing="-0.4">htn</text><polygon points="28,4 37,9 28,14" fill="#9AE03B"/><polygon points="28,11 33,14 28,14" fill="#FFFFFF"/></svg>';
+      return '<div class="flex -space-x-1.5 opacity-90 shrink-0 pb-0.5" title="Mastercard"><span class="w-4 h-4 rounded-full bg-rose-500/90 border border-white/40"></span><span class="w-4 h-4 rounded-full bg-amber-400/90 border border-white/40"></span></div>';
+    };
+
     document.getElementById('cards-container').innerHTML = db.cards.map(c => {
       const lim = Number(c.limit) || 0, bill = Number(c.bill) || 0, avail = Math.max(0, lim - bill);
       const pct = lim > 0 ? Math.min(100, (bill / lim) * 100) : 0;
@@ -3002,10 +3009,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
             <p class="text-[10px] text-white/80">Disponível: <b class="font-bold text-white">${money(avail)}</b></p>
             <p class="text-sm font-black text-white">Fatura: ${money(bill)}</p>
           </div>
-          <div class="flex -space-x-1.5 opacity-85 shrink-0 pb-0.5">
-            <span class="w-4 h-4 rounded-full bg-rose-500/85 border border-white/40"></span>
-            <span class="w-4 h-4 rounded-full bg-amber-400/85 border border-white/40"></span>
-          </div>
+          ${getCardBrandBadge(c.id)}
         </div>
         <div class="w-full bg-black/25 h-1.5 rounded-full overflow-hidden"><div class="bg-white h-full rounded-full" style="width:${pct}%"></div></div>
       </div>`;
@@ -3514,7 +3518,10 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
   }
 
   // ===== ESCUTA (ntfy -> app) =====
-  const TRIAGE_WORDS = /promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|pr[ée]-aprovado|parab[ée]ns|limite dispon/i;
+  const SCORE_POS_ACTION = /(enviou|recebeu|recebido|aprovada|realizada|pagou|compra|debitado|creditado|transfer[êe]ncia|fatura paga|saque)/i;
+  const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|final\s*\d{4})/i;
+  const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\s*R\$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe])/i;
+  const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|%\s*off|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate)/i;
   const IN_WORDS  = /te enviou|recebeu|recebido|creditado|dep[óo]sito|entrada|reembolso/i;
   const OUT_WORDS = /voc[êe] enviou|enviado|pagou|pagamento|compra|d[ée]bito|saque/i;
 
@@ -3533,17 +3540,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       const src = String(sourceApp || '').trim().toLowerCase();
       if (src && Array.isArray(db.spamSenders) && db.spamSenders.includes(src)) return;
 
-      if (TRIAGE_WORDS.test(raw)) {
-        if (msgId) {
-          db.queueSync.seenIds.push(String(msgId));
-          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
-        }
-        if (!Array.isArray(db.triagem)) db.triagem = [];
-        db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: new Date().toISOString() });
-        if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
-        persistDB(); renderAll();
-        return;
-      }
       let accountId = null, cardId = null;
 
       if (src.includes('riachuelo')) cardId = 'card_riachuelo';
@@ -3555,6 +3551,35 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       else if (src.includes('c6')) accountId = 'c6';
       else if (src.includes('inter')) accountId = 'inter';
       else if (src.includes('nubank') || src.includes('com.nu.')) accountId = 'nubank';
+
+      const isOfficial = Boolean(cardId || accountId);
+      let notifScore = 0;
+      if (SCORE_POS_ACTION.test(raw)) notifScore += 3;
+      if (SCORE_POS_METHOD.test(raw)) notifScore += 2;
+      if (isOfficial) notifScore += 2;
+      if (SCORE_NEG_OFFER.test(raw)) notifScore -= 4;
+      if (SCORE_NEG_PROMO.test(raw)) notifScore -= 3;
+
+      if (notifScore <= 0) {
+        if (msgId) {
+          db.queueSync.seenIds.push(String(msgId));
+          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
+          persistDB();
+        }
+        return;
+      }
+
+      if (notifScore < 4) {
+        if (msgId) {
+          db.queueSync.seenIds.push(String(msgId));
+          if (db.queueSync.seenIds.length > 300) db.queueSync.seenIds = db.queueSync.seenIds.slice(-300);
+        }
+        if (!Array.isArray(db.triagem)) db.triagem = [];
+        db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: new Date().toISOString() });
+        if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
+        persistDB(); renderAll();
+        return;
+      }
 
       const targetAccountId = cardId || accountId || 'pending';
       const isTriagem = targetAccountId === 'pending';
