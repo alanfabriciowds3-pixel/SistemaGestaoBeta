@@ -1492,6 +1492,27 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     h += '<button type="button" onclick="fecharMesNovo(\'' + ym + '\')" class="mt-4 w-full py-2.5 rounded-xl ' + (fechado ? 'bg-slate-200 dark:bg-slate-700 text-slate-500' : 'bg-indigo-600 text-white') + ' text-xs font-extrabold">' + (fechado ? 'Mes FECHADO' : 'Fechar o mes') + '</button>';
     bd.innerHTML = h;
   };
+    window.openCatDetalhe = function (ym, cat) {
+    const list = db.txs.filter(function (t) {
+      return String(t.date || '').slice(0, 7) === ym && t.type === 'expense' && t.status === 'paid' && (t.cat || 'Outros') === cat;
+    }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    const tot = list.reduce(function (s, t) { return s + Number(t.amount || 0); }, 0);
+    let m = document.getElementById('catModal');
+    if (!m) { m = document.createElement('div'); m.id = 'catModal'; document.body.appendChild(m); }
+    m.className = 'fixed inset-0 bg-slate-900/75 z-[70] flex items-end justify-center p-0 no-print';
+    const it = list.map(function (t) {
+      return '<div class="flex justify-between gap-2 px-3 py-2 border-b border-slate-200/60 dark:border-slate-700/50">' +
+        '<div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-white truncate">' + esc(t.desc) + '</p>' +
+        '<p class="text-[10px] text-slate-500">' + fmtDate(t.date) + '</p></div>' +
+        '<p class="text-xs font-black text-rose-600 shrink-0">' + money(t.amount) + '</p></div>';
+    }).join('');
+    m.innerHTML = '<div class="bg-white dark:bg-slate-800 w-full rounded-t-3xl p-4 max-h-[85vh] overflow-y-auto space-y-2">' +
+      '<div class="flex justify-between items-center"><h3 class="text-sm font-black text-slate-900 dark:text-white">' + esc(cat) + '</h3>' +
+      '<button type="button" onclick="document.getElementById(\'catModal\').className=\'hidden\'" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 font-black">X</button></div>' +
+      '<p class="text-[10px] text-slate-500">' + list.length + ' lancamento(s) - total ' + money(tot) + '</p>' +
+      '<div>' + (it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>') + '</div></div>';
+  };
+
    function renderAll() {
     const userEl = document.getElementById('menu-user-name');
     if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
