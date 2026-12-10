@@ -702,6 +702,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!novo) return;
     const v = toAmount(novo);
     if (v > 0) { db.teto.alertLimit = v; persistDB(); openTetoModal(); renderAll(); showToast('Aviso atualizado!'); }
+  };
     window.openTetoModal = function() {
     const box = document.querySelector('#tetoModal .qr-subbox');
     if (box && !document.getElementById('tetoAlertaRow')) {
