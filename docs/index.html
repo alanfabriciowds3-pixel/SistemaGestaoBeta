@@ -543,7 +543,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     } else { matches.classList.add('hidden'); }
   };
-
   window.openQuickPanel = function(mode, prefill = '') {
     quickMode = mode;
     document.getElementById('qrDynamicPanel').classList.remove('hidden');
@@ -575,7 +574,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('qrModeChip').classList.add('hidden');
   };
   window.clearQuickSearch = function() { closeQuickPanel(); };
-
   window.confirmQuickTx = function() {
     const desc = document.getElementById('qrTxDesc').value.trim();
     const amount = toAmount(document.getElementById('qrTxVal').value);
@@ -584,19 +582,16 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 
     let cat = 'Gastos do dia';
     if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
-
     db.txs.unshift({ id: String(Date.now()), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), accountId: acc, cat, status: 'paid' });
     document.getElementById('qrTxVal').value = '';
     persistDB(); renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
   };
-
   window.confirmQuickCard = function() {
     const card = db.cards.find(c => c.id === quickCardId);
     const note = document.getElementById('qrCardNote').value.trim();
     const val = toAmount(document.getElementById('qrCardVal').value);
     if (!card || !note || val <= 0) return showToast('Preencha compra e valor.', false);
     if (val > (card.limit - card.bill)) return showToast('Limite insuficiente!', false);
-
     card.bill = Math.round((card.bill + val) * 100) / 100;
     if (!Array.isArray(card.history)) card.history = [];
     card.history.unshift({ id: String(Date.now()), note, amount: val, createdAt: new Date().toISOString(), status: 'open' });
@@ -606,7 +601,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('qrCardVal').value = '';
     persistDB(); renderAll(); clearQuickSearch(); showToast(`${money(val)} lançado no ${card.name}!`);
   };
-
   window.saveObs = function() {
     const txt = document.getElementById('qrObsInput').value.trim();
     if (!txt) return showToast('Escreva um lembrete.', false);
@@ -627,7 +621,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     const pedidos = db.orders.filter(o => (o.cliente || '').toLowerCase() === String(nome).toLowerCase());
     let fat = 0, lucro = 0, frete = 0;
     pedidos.forEach(o => { const v = calcOrder(o); fat += v.fat; lucro += v.lucro; frete += v.fretePago; });
-
     let m = document.getElementById('clientHistModal');
     if (!m) {
       m = document.createElement('div');
@@ -650,11 +643,8 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     m.classList.remove('hidden');
   };
   // ===== FIM DO TRECHO 05 =====
-
-
-  // ===== TRECHO 07 — FINANÇAS (INÍCIO) =====
+// ===== TRECHO 07 — FINANÇAS (INÍCIO) =====
       const NEUTROS = ['Ajuste', 'Transferência', 'Aporte', 'Resgate', 'Fatura de cartão', 'Fatura herdada', 'A Classificar'];
-
   window.calcTeto = function(ym) {
     const mes = ym || todayISO().slice(0, 7);
     const hoje = todayISO();
