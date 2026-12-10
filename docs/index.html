@@ -1431,7 +1431,32 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     persistDB(); window.desenhaFechamento(); renderAdmin();
     showToast('Mes fechado: ' + money(t.consumo) + '.');
   };
-  
+    window.calcFechamento = function (ym) {
+    const doMes = function (t) { return String(t.date || '').slice(0, 7) === ym; };
+    let recBruta = 0, frete = 0, lucroPed = 0, nPed = 0;
+    (db.orders || []).forEach(function (o) {
+      if (String(o.saida || o.date || '').slice(0, 7) !== ym) return;
+      const v = calcOrder(o);
+      recBruta += v.fat; frete += Number(v.fretePago || 0); lucroPed += v.lucro; nPed++;
+    });
+    const cat = {};
+    let despOp = 0;
+    db.txs.forEach(function (t) {
+      if (!doMes(t) || t.type !== 'expense' || t.status !== 'paid') return;
+      if (t.accountId !== 'caixa') return;
+      if (NEUTROS.includes(t.cat)) return;
+      if (String(t.cat || '').toLowerCase().indexOf('retirada') === 0) return;
+      const val = Number(t.amount || 0);
+      despOp += val;
+      const k = t.cat || 'Outros';
+      if (!cat[k]) cat[k] = { n: 0, v: 0 };
+      cat[k].n++; cat[k].v += val;
+    });
+    const recLiq = Math.round((recBruta - frete) * 100) / 100;
+    const lucro = Math.round((recLiq - despOp) * 100) / 100;
+    const margem = recLiq > 0 ? Math.round((lucro / recLiq) * 1000) / 10 : 0;
+    return { recBruta: recBruta, frete: frete, recLiq: recLiq, despOp: despOp, lucro: lucro, margem: margem, cat: cat, nPed: nPed, lucroPed: lucroPed };
+  };
     function renderAll() {
     const userEl = document.getElementById('menu-user-name');
     if (userEl) userEl.textContent = db.profile?.name || 'Meu Perfil';
