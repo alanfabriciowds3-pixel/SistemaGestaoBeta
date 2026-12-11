@@ -3801,53 +3801,60 @@ function initPullToRefresh() {
   const indicator = document.getElementById('ptr-indicator');
   const icon = indicator?.querySelector('svg');
   if (!indicator || !icon) return;
-  let startY = null, pulling = false;
-  const threshold = 90;
-  const deadZone = 14;
+  let startY = null, lastY = null, pulling = false;
+  const threshold = 55;
+  const deadZone = 10;
 
   document.addEventListener('touchstart', e => {
-    const inModal = e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"]');
-    if (!inModal && window.scrollY === 0 && e.touches?.[0]) startY = e.touches[0].pageY;
-    else startY = null;
+    const inModal = e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"], input, textarea, select');
+    const topY = window.scrollY || document.documentElement.scrollTop || 0;
+    if (!inModal && topY <= 3 && e.touches?.length === 1) {
+      startY = e.touches[0].clientY;
+      lastY = startY;
+    } else {
+      startY = null;
+      lastY = null;
+    }
     pulling = false;
   }, { passive: true });
 
   document.addEventListener('touchmove', e => {
-    const inModal = e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"]');
-    if (inModal || startY === null || !e.touches?.[0]) return;
-    const dist = e.touches[0].pageY - startY;
+    if (startY === null || !e.touches?.length || e.touches.length > 1) return;
+    const topY = window.scrollY || document.documentElement.scrollTop || 0;
+    if (topY > 3) { startY = null; pulling = false; return; }
+    lastY = e.touches[0].clientY;
+    const dist = lastY - startY;
     if (dist > deadZone) {
       pulling = true;
       const eff = dist - deadZone;
       const p = Math.min(1, eff / threshold);
-      indicator.style.transform = `translateX(-50%) translateY(${Math.min(72, eff * 0.6)}px)`;
-      indicator.style.opacity = String(p);
+      indicator.classList.add('active');
+      indicator.style.transform = `translateX(-50%) translateY(${Math.min(64, eff * 0.65 - 20)}px)`;
+      indicator.style.opacity = String(Math.max(0.35, p));
       icon.style.transform = `rotate(${p * 180}deg)`;
     }
   }, { passive: true });
 
-  document.addEventListener('touchend', async () => {
+  document.addEventListener('touchend', () => {
     if (startY === null) return;
+    const dist = (lastY ?? startY) - startY;
     const wasPulling = pulling;
-    const curY = parseFloat(indicator.style.transform.split('translateY(')[1]) || 0;
-    startY = null; pulling = false;
-    indicator.style.transform = 'translateX(-50%) translateY(-60px)';
-    indicator.style.opacity = '0';
-    if (!wasPulling || curY < threshold * 0.5) return;
+    startY = null; lastY = null; pulling = false;
 
+    if (!wasPulling || dist < threshold) {
+      indicator.classList.remove('active', 'loading');
+      indicator.style.transform = 'translateX(-50%) translateY(-60px)';
+      indicator.style.opacity = '';
+      icon.style.transform = 'rotate(0deg)';
+      return;
+    }
+
+    indicator.classList.remove('active');
+    indicator.classList.add('loading');
     icon.classList.add('ptr-spinning');
     indicator.style.transform = 'translateX(-50%) translateY(20px)';
     indicator.style.opacity = '1';
-    try {
-      await syncQueueHistory(3600);
-      renderAll();
-    } finally {
-      setTimeout(() => {
-        indicator.style.transform = 'translateX(-50%) translateY(-60px)';
-        indicator.style.opacity = '0';
-        icon.classList.remove('ptr-spinning');
-      }, 300);
-    }
+    setTimeout(() => { location.reload(); }, 280);
   }, { passive: true });
 }
 
