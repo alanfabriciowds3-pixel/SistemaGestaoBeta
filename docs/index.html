@@ -168,6 +168,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         <div id="qrTxPanel" class="hidden space-y-2">
           <div><label class="lbl">Descrição</label><input type="text" id="qrTxDesc" class="field font-semibold" placeholder="Descrição..."></div>
           <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-slate-500">R$</span><input type="text" id="qrTxVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div><div><label class="lbl">Conta</label><select id="qrTxAcc" class="field font-semibold py-0"></select></div></div>
+          <div><label class="lbl">Forma de Pagamento</label><select id="qrTxMethod" class="field font-semibold py-0 text-xs"><option value="Pix">Pix</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option><option value="Dinheiro">Dinheiro</option></select></div>
           <button type="button" id="qrTxSubmitBtn" onclick="confirmQuickTx()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">Registrar</button>
         </div>
         <div id="qrCardPanel" class="hidden space-y-2">
@@ -387,6 +388,15 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
             <option value="pending">Pendente</option>
           </select>
         </div>
+      </div>
+      <div>
+        <label class="lbl">Forma de Pagamento</label>
+        <select id="fPaymentMethod" class="field text-xs font-semibold">
+          <option value="Pix">Pix</option>
+          <option value="Débito">Débito</option>
+          <option value="Crédito">Crédito</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
       </div>
       <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar Lançamento</button>
     </form>
@@ -997,7 +1007,12 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           </div>
         </div>
       </div>
-      <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <button type="button" onclick="toggleD0AdvancedBox()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-500 dark:text-slate-400 text-[11px] font-bold hover:bg-slate-100 dark:hover:bg-slate-700/50 cursor-pointer">
+          <span>🛡️ Configuração Avançada (Data Zero)</span>
+          <span id="d0-adv-chevron">▾</span>
+        </button>
+        <div id="d0-advanced-box" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2"></div>
         <button type="button" onclick="resetAllData()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-500/10 cursor-pointer">🧨 Zerar Tudo (senha)</button>
       </div>
     </div>
@@ -1253,26 +1268,51 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     return `${prefix ? prefix + '_' : ''}${Date.now()}_${_uidSeq}_${Math.floor(Math.random() * 1000)}`;
   }
 
+  let lastIdbError = '';
+  let preloadedRawDB = null;
+
+  function setIdbError(ctx, err) {
+    const msg = err && err.message ? err.message : String(err || 'erro desconhecido');
+    lastIdbError = `${ctx}: ${msg}`;
+  }
+
   function idbOpen() {
     return new Promise((resolve, reject) => {
-      if (typeof indexedDB === 'undefined') return reject(new Error('no-idb'));
+      if (typeof indexedDB === 'undefined') {
+        const e = new Error('no-idb');
+        setIdbError('open', e);
+        return reject(e);
+      }
       const req = indexedDB.open('gestao_raiz_idb', 1);
       req.onupgradeneeded = () => {
         const idb = req.result;
         if (!idb.objectStoreNames.contains('state')) idb.createObjectStore('state');
       };
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      req.onerror = () => {
+        setIdbError('open', req.error);
+        reject(req.error);
+      };
     });
   }
 
   function idbSave(data) {
     try {
-      idbOpen().then(idb => {
-        const tx = idb.transaction('state', 'readwrite');
-        tx.objectStore('state').put(data, STORAGE_KEY);
-      }).catch(() => {});
-    } catch (_) {}
+      return idbOpen().then(idb => new Promise((resolve) => {
+        try {
+          const tx = idb.transaction('state', 'readwrite');
+          tx.objectStore('state').put(data, STORAGE_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => { setIdbError('save', tx.error); resolve(false); };
+        } catch (err) {
+          setIdbError('save', err);
+          resolve(false);
+        }
+      })).catch(err => { setIdbError('save', err); return false; });
+    } catch (err) {
+      setIdbError('save', err);
+      return Promise.resolve(false);
+    }
   }
 
   function idbLoad() {
@@ -1281,92 +1321,65 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
         const tx = idb.transaction('state', 'readonly');
         const req = tx.objectStore('state').get(STORAGE_KEY);
         req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
-    })).catch(() => null);
+        req.onerror = () => { setIdbError('load', req.error); resolve(null); };
+      } catch (err) { setIdbError('load', err); resolve(null); }
+    })).catch(err => { setIdbError('load', err); return null; });
   }
 
   function idbClear() {
     try {
-      idbOpen().then(idb => {
-        const tx = idb.transaction('state', 'readwrite');
-        tx.objectStore('state').delete(STORAGE_KEY);
-      }).catch(() => {});
-    } catch (_) {}
+      return idbOpen().then(idb => new Promise((resolve) => {
+        try {
+          const tx = idb.transaction('state', 'readwrite');
+          tx.objectStore('state').delete(STORAGE_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => { setIdbError('clear', tx.error); resolve(false); };
+        } catch (err) { setIdbError('clear', err); resolve(false); }
+      })).catch(err => { setIdbError('clear', err); return false; });
+    } catch (err) {
+      setIdbError('clear', err);
+      return Promise.resolve(false);
+    }
   }
 
   function persistDB() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    db._savedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (e) {
+      if (typeof showToast === 'function') {
+        showToast('Falha ao gravar no navegador. Exporte um backup em Configurações!', false);
+      }
+    }
     idbSave(db);
   }
 
-  function migrateDecToNovIfNeeded() {
-    if (db.prefs && db.prefs.migratedNov2026_v1) return;
-    const hasData = (db.orders && db.orders.length > 0) ||
-                    (db.txs && db.txs.length > 0) ||
-                    (db.cards && db.cards.some(c => (Number(c.bill) || 0) > 0)) ||
-                    (db.accounts && db.accounts.some(a => (Number(a.opening) || 0) !== 0));
-
-    if (hasData) {
-      // 1. Move pedidos de dezembro para novembro (30/11/2026) mantendo histórico e clientes
-      (db.orders || []).forEach(o => {
-        ensureClient(o.cliente);
-        const refD = String(o.saida || o.date || '').split('T')[0];
-        if (!refD || refD >= '2026-12-01') {
-          o.date = '2026-11-30';
-          o.saida = '2026-11-30';
-        }
-        if (o.finalizedAt && String(o.finalizedAt) >= '2026-12-01') {
-          o.finalizedAt = '2026-11-30T12:00:00';
-        }
-      });
-
-      // 2. Move lançamentos de dezembro para novembro (30/11/2026)
-      (db.txs || []).forEach(t => {
-        if (!t.date || t.date >= '2026-12-01') {
-          t.date = '2026-11-30';
-        }
-      });
-
-      // 3. Zera faturas de cartões para início limpo em 01/12/2026
-      (db.cards || []).forEach(c => {
-        c.bill = 0;
-        if (Array.isArray(c.history)) c.history.forEach(h => { h.status = 'paid'; });
-      });
-
-      // 4. Zera saldos das contas em 30/11/2026 via ajuste neutro (preservando histórico de novembro)
-      (db.accounts || []).forEach(a => {
-        const bal = calcBal(a.id);
-        if (Math.abs(bal) > 0.005) {
-          db.txs.unshift({
-            id: 'mig_nov26_' + a.id + '_' + Date.now(),
-            type: bal > 0 ? 'expense' : 'income',
-            desc: `Fechamento Novembro (${a.name})`,
-            amount: Math.abs(bal),
-            date: '2026-11-30',
-            createdAt: '2026-11-30T23:59:00',
-            accountId: a.id,
-            cat: 'Ajuste',
-            status: 'paid'
-          });
-        }
-      });
-
-      db.triagem = [];
-      if (db.teto) db.teto.notified = {};
-      if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
-      db.queueSync.lastTime = Math.floor(Date.now() / 1000);
+  async function bootStorage() {
+    let lsObj = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) lsObj = JSON.parse(raw);
+    } catch (e) {}
+    const idbObj = await idbLoad();
+    const lsTs = (lsObj && Number(lsObj._savedAt)) || (lsObj ? 1 : 0);
+    const idbTs = (idbObj && Number(idbObj._savedAt)) || (idbObj ? 1 : 0);
+    if (idbObj && typeof idbObj === 'object' && idbTs > lsTs) {
+      preloadedRawDB = idbObj;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(idbObj));
+      } catch (e) {}
+    } else if (lsObj && typeof lsObj === 'object') {
+      preloadedRawDB = lsObj;
     }
-
-    if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
-    db.prefs.migratedNov2026_v1 = true;
-    persistDB();
   }
 
   function loadDB() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...JSON.parse(raw) };
+      const parsed = preloadedRawDB || (() => {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      })();
+      if (parsed) db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
     } catch (e) {}
     if (!Array.isArray(db.accounts) || !db.accounts.length) db.accounts = JSON.parse(JSON.stringify(DEFAULT_DB.accounts));
     if (!Array.isArray(db.cards))  db.cards  = JSON.parse(JSON.stringify(DEFAULT_DB.cards));
@@ -1389,7 +1402,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
     if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
     db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
-    migrateDecToNovIfNeeded();
     applyThemeAndFont();
   }
 
@@ -1418,11 +1430,55 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     return [...map.values()].sort((a, b) => a.localeCompare(b));
   }
 
+  function getDataZero() {
+    return (db.profile && db.profile.dataZero) ? String(db.profile.dataZero).slice(0, 10) : '';
+  }
+
+  function getDataZeroAt() {
+    return (db.profile && Number(db.profile.dataZeroAt)) || 0;
+  }
+
+  function isAfterD0Date(dateStr) {
+    const d0 = getDataZero();
+    if (!d0) return true;
+    const s = String(dateStr || '').slice(0, 10);
+    return !s || s >= d0;
+  }
+
+  function isTxVisibleD0(t) {
+    if (!t) return false;
+    const d0 = getDataZero();
+    if (!d0) return true;
+    const s = String(t.date || t.dueDate || '').slice(0, 10);
+    return s ? s >= d0 : true;
+  }
+
+  function isOrderVisibleD0(o) {
+    if (!o) return false;
+    const d0 = getDataZero();
+    if (!d0) return true;
+    const s = String(o.saida || o.date || '').slice(0, 10);
+    return s ? s >= d0 : true;
+  }
+
+  function isInvVisibleD0(i) {
+    if (!i) return false;
+    const d0 = getDataZero();
+    if (!d0) return true;
+    if (i.txId) {
+      const tx = (db.txs || []).find(t => String(t.id) === String(i.txId));
+      if (tx) return isTxVisibleD0(tx);
+    }
+    const s = String(i.createdAt || '').slice(0, 10);
+    return s ? s >= d0 : true;
+  }
+
   function calcBal(accountId) {
     const acc = db.accounts.find(a => a.id === accountId);
     let bal = acc ? (Number(acc.opening) || 0) : 0;
     db.txs.forEach(t => {
       if (t.status === 'pending') return;
+      if (!isTxVisibleD0(t)) return;
       if (t.accountId === accountId) {
         if (t.type === 'income')  bal += Number(t.amount) || 0;
         if (t.type === 'expense') bal -= Number(t.amount) || 0;
@@ -1541,8 +1597,60 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     }
   }
 
+  function renderD0Settings() {
+    const box = document.getElementById('d0-advanced-box');
+    if (!box) return;
+    const d0 = getDataZero();
+    if (d0) {
+      box.innerHTML = `<div class="flex items-center justify-between gap-2 text-xs font-extrabold text-emerald-600 dark:text-emerald-400"><span>✅ Data Zero ativa desde ${fmtDate(d0)}</span><span class="text-[10px] opacity-75">Travada</span></div><p class="text-[10px] text-slate-500 dark:text-slate-400">Lançamentos anteriores ficam ocultos no app e preservados apenas no backup JSON.</p>`;
+    } else {
+      box.innerHTML = `<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">Define o primeiro dia oficial de produção. Tudo anterior fica oculto no app (preservado só no JSON).</p><div class="grid grid-cols-2 gap-2"><input id="d0DateInput" type="date" value="${todayISO()}" class="field text-xs font-bold"><input id="d0PassInput" type="password" placeholder="Senha (123)" class="field text-xs font-bold"></div><button type="button" onclick="activateDataZero()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-slate-950 cursor-pointer">🚀 Ativar Data Zero</button>`;
+    }
+  }
+
+  window.toggleD0AdvancedBox = function() {
+    const box = document.getElementById('d0-advanced-box');
+    const chev = document.getElementById('d0-adv-chevron');
+    if (!box) return;
+    const willOpen = box.classList.contains('hidden');
+    if (willOpen) renderD0Settings();
+    box.classList.toggle('hidden', !willOpen);
+    if (chev) chev.textContent = willOpen ? '▴' : '▾';
+  };
+
+  window.activateDataZero = function() {
+    if (getDataZero()) return showToast('Data Zero já está ativa.', false);
+    const chosenDate = (document.getElementById('d0DateInput')?.value || todayISO()).slice(0, 10);
+    const pass = String(document.getElementById('d0PassInput')?.value || '').trim();
+    if (pass !== '123') return showToast('Senha incorreta para ativar Data Zero.', false);
+    if (!chosenDate || chosenDate.length !== 10) return showToast('Informe uma data válida.', false);
+    askAppConfirm(
+      'Ativar Data Zero',
+      `Iniciar produção em ${fmtDate(chosenDate)}? Todos os dados anteriores ficarão ocultos no app (mantidos no JSON) e as faturas de cartão serão zeradas para ajuste real.`,
+      true
+    ).then(ok => {
+      if (!ok) return;
+      if (!db.profile) db.profile = { name: 'Meu Perfil' };
+      db.profile.dataZero = chosenDate;
+      db.profile.dataZeroAt = Date.now();
+      if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
+      db.queueSync.lastTime = Math.floor(Date.now() / 1000);
+      (db.cards || []).forEach(c => { c.bill = 0; });
+      db.triagem = [];
+      persistDB();
+      renderD0Settings();
+      renderAll();
+      showToast(`Data Zero ativada em ${fmtDate(chosenDate)}!`);
+    });
+  };
+
   window.openSettingsModal = function() {
     renderEscutaSettings();
+    const box = document.getElementById('d0-advanced-box');
+    const chev = document.getElementById('d0-adv-chevron');
+    if (box) box.classList.add('hidden');
+    if (chev) chev.textContent = '▾';
+    renderD0Settings();
     document.getElementById('settingsModal').classList.remove('hidden');
   };
 
@@ -1941,13 +2049,15 @@ J. INTERFACE E PADRÕES:
     const desc = document.getElementById('qrTxDesc').value.trim();
     const amount = toAmount(document.getElementById('qrTxVal').value);
     const acc = document.getElementById('qrTxAcc').value || 'nubank';
+    const paymentMethod = document.getElementById('qrTxMethod')?.value || 'Pix';
     if (!desc || amount <= 0) return showToast('Informe descrição e valor.', false);
+    if (!isAfterD0Date(todayISO())) return showToast(`Lançamento bloqueado: anterior à Data Zero (${fmtDate(getDataZero())}).`, false);
     if (quickMode === 'gasto' && acc === 'caixa') return showToast('Caixa é conta PJ da empresa. Use "op" para custo operacional.', false);
     if (quickMode !== 'cli' && !checkAccFunds(acc, amount)) return;
 
     let cat = 'Gasto';
     if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
-    db.txs.unshift({ id: String(Date.now()), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid' });
+    db.txs.unshift({ id: uid('tx'), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, paymentMethod, status: 'paid' });
     document.getElementById('qrTxVal').value = '';
     persistDB(); renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
   };
@@ -1957,6 +2067,7 @@ J. INTERFACE E PADRÕES:
     const dueDate = document.getElementById('qrFixaDate').value || todayISO();
     const cat = document.getElementById('qrFixaCat').value || 'Despesas Fixas';
     if (!desc || amount <= 0) return showToast('Informe descrição e valor da conta fixa.', false);
+    if (!isAfterD0Date(dueDate)) return showToast(`Data bloqueada: anterior à Data Zero (${fmtDate(getDataZero())}).`, false);
     const firstPersonal = db.accounts.find(a => !a.hidden && a.id !== 'caixa')?.id || 'nubank';
     db.txs.unshift({
       id: uid('fixa'),
@@ -2004,6 +2115,7 @@ J. INTERFACE E PADRÕES:
     // Contas a pagar / fixas (vencidas ou até 7 dias)
     (db.txs || []).forEach(t => {
       if (t.status !== 'pending' || t.type !== 'expense') return;
+      if (!isTxVisibleD0(t)) return;
       const d = t.dueDate || t.date || '';
       if (!d) return;
       if (d <= limStr) {
@@ -2142,6 +2254,7 @@ J. INTERFACE E PADRÕES:
     const isCurrentMonth = mes === hoje.slice(0, 7);
     return db.txs.filter(t => {
       if (t.status !== 'paid' || t.type !== 'expense') return false;
+      if (!isTxVisibleD0(t)) return false;
       if (!(t.date || '').startsWith(mes)) return false;
       if (isCurrentMonth && t.date > hoje) return false;
       if (t.accountId === 'caixa') return false;
@@ -2349,10 +2462,12 @@ J. INTERFACE E PADRÕES:
     const date = document.getElementById('fDate').value || todayISO();
     const accountId = document.getElementById('fAccount').value;
     const status = document.getElementById('fStatus').value;
+    const paymentMethod = document.getElementById('fPaymentMethod')?.value || 'Pix';
     if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
+    if (!isAfterD0Date(date)) return showToast(`Data bloqueada: anterior à Data Zero (${fmtDate(getDataZero())}).`, false);
     if (type === 'expense' && status === 'paid' && !checkAccFunds(accountId, amount)) return;
 
-    const newTxId = String(Date.now());
+    const newTxId = uid('tx');
     db.txs.unshift({
       id: newTxId,
       type,
@@ -2363,9 +2478,10 @@ J. INTERFACE E PADRÕES:
       createdAt: new Date().toISOString(),
       accountId,
       cat: cat || (type === 'income' ? 'Outras Receitas' : 'Gasto'),
+      paymentMethod,
       status
     });
-    if (cat === 'Investimento' && type === 'expense') {
+    if (cat === 'Investimento' && type === 'expense' && status === 'paid') {
       if (!Array.isArray(db.inv)) db.inv = [];
       db.inv.unshift({
         id: 'inv_' + newTxId,
@@ -2705,7 +2821,7 @@ J. INTERFACE E PADRÕES:
   window.openCardHistoryModal = function(id) {
     const c = db.cards.find(x => x.id === id); if (!c) return;
     document.getElementById('chTitle').textContent = c.name;
-    const lista = Array.isArray(c.history) ? c.history : [];
+    const lista = (Array.isArray(c.history) ? c.history : []).filter(h => isAfterD0Date(h.createdAt));
     document.getElementById('chBody').innerHTML = lista.length
       ? lista.map(h => `<div class="qr-subbox rounded-xl p-2.5 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(h.note || 'Compra')}</p><p class="text-[10px] text-slate-500">${fmtDate(h.createdAt)} · ${h.status === 'paid' ? 'Paga' : 'Em aberto'}</p></div><span class="font-black text-purple-500 shrink-0">${money(h.amount)}</span></div>`).join('')
       : '<p class="text-center text-xs text-slate-400 py-4">Nenhuma compra registrada neste cartão.</p>';
@@ -2785,7 +2901,7 @@ J. INTERFACE E PADRÕES:
     const acc = db.accounts.find(a => a.id === id); if (!acc) return;
     document.getElementById('asTitle').textContent = acc.name;
     document.getElementById('asBalance').textContent = money(calcBal(id));
-    const list = db.txs.filter(t => t.accountId === id && t.status !== 'pending');
+    const list = db.txs.filter(t => t.accountId === id && t.status !== 'pending' && isTxVisibleD0(t));
     const ins = list.filter(t => t.type === 'income');
     const outs = list.filter(t => t.type === 'expense');
     const inTot = ins.reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -3087,6 +3203,7 @@ J. INTERFACE E PADRÕES:
     const editId = document.getElementById('oEditId').value;
     const existing = editId ? db.orders.find(x => String(x.id) === String(editId)) : null;
     const saidaDate = document.getElementById('oSaida').value.trim() || todayISO();
+    if (!isAfterD0Date(saidaDate)) return showToast(`Data bloqueada: anterior à Data Zero (${fmtDate(getDataZero())}).`, false);
     const syncFin = document.getElementById('oSyncFin').checked;
     const adiantouMerc = document.getElementById('oAdiantouMerc').checked;
     const fretePagoCliente = document.getElementById('oFretePagoCliente').checked;
@@ -3450,14 +3567,15 @@ J. INTERFACE E PADRÕES:
 
   window.renderOrders = function() {
 
+    const visOrders = (db.orders || []).filter(isOrderVisibleD0);
     let inv = 0, fat = 0, lucro = 0;
-    db.orders.forEach(o => { const v = calcOrder(o); inv += v.inv; fat += v.fat; lucro += v.lucro; });
-    document.getElementById('ord-count').textContent = db.orders.length;
+    visOrders.forEach(o => { const v = calcOrder(o); inv += v.inv; fat += v.fat; lucro += v.lucro; });
+    document.getElementById('ord-count').textContent = visOrders.length;
     document.getElementById('ord-inv').textContent = money(inv);
     document.getElementById('ord-fat').textContent = money(fat);
     document.getElementById('ord-profit').textContent = money(lucro);
     const q = (document.getElementById('ord-search').value || '').toLowerCase().trim();
-    const list = db.orders
+    const list = visOrders
       .filter(o => !q || (o.pedido || '').toLowerCase().includes(q) || (o.cliente || '').toLowerCase().includes(q) || (o.prodDesc || '').toLowerCase().includes(q))
       .slice()
       .sort((a, b) => Number(Boolean(a.isFinalized)) - Number(Boolean(b.isFinalized)));
@@ -3506,7 +3624,7 @@ J. INTERFACE E PADRÕES:
         <div class="w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center font-bold shrink-0 text-xs">${iconChar}</div>
         <div class="min-w-0">
           <p class="text-xs font-bold ${isClassify ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'} truncate">${esc(shortenDesc(t.desc))}</p>
-          <p class="text-[10px] ${isClassify ? 'text-sky-600/80 dark:text-sky-400/80' : 'text-slate-500'} truncate">${fmtDateTime(t.date, t.createdAt)} · ${isInvOut ? 'Investimento (Ativo)' : esc(t.cat || 'Geral')} · ${esc(accName)}${t.status === 'pending' ? ' · Classificar' : ''}</p>
+          <p class="text-[10px] ${isClassify ? 'text-sky-600/80 dark:text-sky-400/80' : 'text-slate-500'} truncate">${fmtDateTime(t.date, t.createdAt)} · ${isInvOut ? 'Investimento (Ativo)' : esc(t.cat || 'Geral')} · ${esc(accName)}${t.paymentMethod ? ' · ' + esc(t.paymentMethod) : ''}${t.status === 'pending' ? ' · Classificar' : ''}</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -3613,9 +3731,8 @@ J. INTERFACE E PADRÕES:
       </div>`;
     }).join('');
 
-    const recOrders = (db.orders || []).filter(o => !o.isFinalized).reduce((s, o) => s + calcOrder(o).fat, 0);
-    const recPendingTx = db.txs.filter(t => t.type === 'income' && t.status === 'pending' && t.cat !== 'A Classificar' && t.accountId !== 'pending').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const rec = Math.round((recOrders + recPendingTx) * 100) / 100;
+    const recOrders = (db.orders || []).filter(o => !o.isFinalized && isOrderVisibleD0(o)).reduce((s, o) => s + calcOrder(o).fat, 0);
+    const rec = Math.round(recOrders * 100) / 100;
 
     document.getElementById('fin-receber').textContent = money(rec);
     const recCard = document.getElementById('fin-receber-card');
@@ -3631,9 +3748,12 @@ J. INTERFACE E PADRÕES:
     const days = Math.min(45, parseInt(document.getElementById('fin-period')?.value || '30', 10));
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
-    const cutoffStr = cutoff.toISOString().split('T')[0];
+    const d0 = getDataZero();
+    let cutoffStr = cutoff.toISOString().split('T')[0];
+    if (d0 && cutoffStr < d0) cutoffStr = d0;
 
     const list = db.txs.filter(t => {
+      if (!isTxVisibleD0(t)) return false;
       if (t.cat === 'Investimento' && t.type === 'expense') return false;
       if (t.cat === 'Aporte') return false;
       if (f !== 'all' && t.type !== f) return false;
@@ -3684,14 +3804,14 @@ J. INTERFACE E PADRÕES:
 
   window.calcNegocioMes = function(ym) {
     ym = ym || todayISO().slice(0, 7);
-    const c = db.txs.filter(t => t.accountId === 'caixa' && t.status !== 'pending' && !isNeutroTx(t) && String(t.date || '').slice(0, 7) === ym);
+    const c = db.txs.filter(t => isTxVisibleD0(t) && t.accountId === 'caixa' && t.status !== 'pending' && !isNeutroTx(t) && String(t.date || '').slice(0, 7) === ym);
     const ent = c.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const sai = c.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     return { ent: Math.round(ent * 100) / 100, sai: Math.round(sai * 100) / 100, res: Math.round((ent - sai) * 100) / 100 };
   };
 
   window.calcAReceber = function() {
-    return (db.orders || []).filter(o => !o.isFinalized).map(o => ({ o, v: calcOrder(o) }));
+    return (db.orders || []).filter(o => !o.isFinalized && isOrderVisibleD0(o)).map(o => ({ o, v: calcOrder(o) }));
   };
 
   window.getRanking = function(ym) {
@@ -3705,6 +3825,7 @@ J. INTERFACE E PADRÕES:
       });
     }
     (db.orders || []).forEach(o => {
+      if (!isOrderVisibleD0(o)) return;
       if (ym && String(o.saida || o.date || '').slice(0, 7) !== ym) return;
       const v = calcOrder(o);
       const name = (o.cliente || 'Cliente').trim();
@@ -3745,7 +3866,7 @@ J. INTERFACE E PADRÕES:
   window.renderAdmin = renderAdmin;
 
   function renderAdmPedidos() {
-    const list = (db.orders || []).slice().sort((a, b) => String(b.saida || b.date || '').localeCompare(String(a.saida || a.date || '')));
+    const list = (db.orders || []).filter(isOrderVisibleD0).slice().sort((a, b) => String(b.saida || b.date || '').localeCompare(String(a.saida || a.date || '')));
     document.getElementById('adm-historico').innerHTML = list.length
       ? list.map(o => {
           const v = calcOrder(o);
@@ -3764,7 +3885,7 @@ J. INTERFACE E PADRÕES:
     if (!Array.isArray(db.inv)) db.inv = [];
     let invChanged = false;
     (db.txs || []).forEach(t => {
-      if (t.cat === 'Investimento' && t.type === 'expense') {
+      if (t.cat === 'Investimento' && t.type === 'expense' && t.status === 'paid') {
         const exists = db.inv.some(i => String(i.txId || '') === String(t.id) || (String(i.nome || '').trim().toLowerCase() === String(t.desc || '').trim().toLowerCase() && Math.abs((Number(i.capital) || 0) - (Number(t.amount) || 0)) < 0.01));
         if (!exists) {
           const amt = Number(t.amount) || 0;
@@ -3775,7 +3896,7 @@ J. INTERFACE E PADRÕES:
     });
     if (invChanged) persistDB();
 
-    const inv = db.inv;
+    const inv = (db.inv || []).filter(isInvVisibleD0);
     const apl = inv.reduce((s, i) => s + (Number(i.capital) || 0), 0);
     const open = inv.filter(i => i.status !== 'recebido').reduce((s, i) => s + (Number(i.aReceber) || 0), 0);
     const ret = inv.filter(i => i.status === 'recebido').reduce((s, i) => s + (Number(i.capital) || 0), 0);
@@ -3808,8 +3929,9 @@ J. INTERFACE E PADRÕES:
         }).join('')
       : '<p class="text-center text-xs text-slate-400 py-2">Nenhum investimento.</p>';
 
+    const d0Ym = getDataZero() ? getDataZero().slice(0, 7) : '';
     const filtro = document.getElementById('adm-rel-filter');
-    const meses = new Set([...db.txs.map(t => String(t.date || '').slice(0, 7)).filter(y => y.length === 7), todayISO().slice(0, 7)]);
+    const meses = new Set([...db.txs.filter(isTxVisibleD0).map(t => String(t.date || '').slice(0, 7)).filter(y => y.length === 7 && (!d0Ym || y >= d0Ym)), todayISO().slice(0, 7)]);
     const mesesArr = [...meses].sort().reverse();
     const cur = filtro.value;
     filtro.innerHTML = '<option value="all">Tudo</option>' + mesesArr.map(y => `<option value="${y}">${y.slice(5, 7)}/${y.slice(0, 4)}</option>`).join('');
@@ -3817,6 +3939,7 @@ J. INTERFACE E PADRÕES:
 
     const sel = filtro.value;
     const list = (db.txs || []).filter(t => {
+      if (!isTxVisibleD0(t)) return false;
       if (sel !== 'all' && String(t.date || '').slice(0, 7) !== sel) return false;
       return true;
     }).slice(0, 300);
@@ -3850,6 +3973,7 @@ J. INTERFACE E PADRÕES:
     const doMes = t => String(t.date || '').slice(0, 7) === ym;
     let recBruta = 0, frete = 0, lucroPed = 0, nPed = 0;
     (db.orders || []).forEach(o => {
+      if (!isOrderVisibleD0(o)) return;
       if (String(o.saida || o.date || '').slice(0, 7) !== ym) return;
       const v = calcOrder(o);
       recBruta += v.fat; frete += Number(v.freteLiquido || 0); lucroPed += v.lucro; nPed++;
@@ -3857,6 +3981,7 @@ J. INTERFACE E PADRÕES:
     const cat = {};
     let despOp = 0, retiradaDono = 0;
     db.txs.forEach(t => {
+      if (!isTxVisibleD0(t)) return;
       if (!doMes(t) || t.type !== 'expense' || t.status !== 'paid') return;
       if (t.accountId !== 'caixa') return;
       if (isNeutroTx(t)) return;
@@ -3886,12 +4011,16 @@ J. INTERFACE E PADRÕES:
   };
 
   window.openFechamento = function() {
+    const d0Ym = getDataZero() ? getDataZero().slice(0, 7) : '';
     const ms = new Set([todayISO().slice(0, 7)]);
-    db.txs.forEach(t => { const y = String(t.date || '').slice(0, 7); if (y.length === 7) ms.add(y); });
-    (db.orders || []).forEach(o => { const y = String(o.saida || o.date || '').slice(0, 7); if (y.length === 7) ms.add(y); });
+    db.txs.filter(isTxVisibleD0).forEach(t => { const y = String(t.date || '').slice(0, 7); if (y.length === 7 && (!d0Ym || y >= d0Ym)) ms.add(y); });
+    (db.orders || []).filter(isOrderVisibleD0).forEach(o => { const y = String(o.saida || o.date || '').slice(0, 7); if (y.length === 7 && (!d0Ym || y >= d0Ym)) ms.add(y); });
     const msArr = [...ms].sort().reverse();
     const sel = document.getElementById('fechMesSel');
-    if (sel) sel.value = msArr[0] || todayISO().slice(0, 7);
+    if (sel) {
+      if (d0Ym) sel.min = d0Ym; else sel.removeAttribute('min');
+      sel.value = msArr[0] || todayISO().slice(0, 7);
+    }
     desenhaFechamento();
     document.getElementById('fechamentoModal').classList.remove('hidden');
   };
@@ -4314,6 +4443,16 @@ J. INTERFACE E PADRÕES:
 
       if (msgId && db.queueSync.seenIds.includes(String(msgId))) return;
 
+      const d0 = getDataZero();
+      const d0At = getDataZeroAt();
+      if (d0 && (eventDateISO < d0 || (d0At > 0 && eventTimeMs < d0At))) {
+        if (msgId) {
+          if (!db.queueSync.seenIds.includes(String(msgId))) db.queueSync.seenIds.push(String(msgId));
+          if (db.queueSync.seenIds.length > 500) db.queueSync.seenIds = db.queueSync.seenIds.slice(-500);
+        }
+        return;
+      }
+
       const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
       if (!rsMatch) return;
       const amount = toAmount(rsMatch[1]);
@@ -4565,7 +4704,7 @@ J. INTERFACE E PADRÕES:
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     setTimeout(() => {
       const splash = document.getElementById('splashR');
       if (splash) {
@@ -4583,6 +4722,7 @@ J. INTERFACE E PADRÕES:
       if (document.visibilityState === 'visible') syncQueueHistory();
     });
 
+    await bootStorage();
     loadDB();
 
     if ('Notification' in window && Notification.permission === 'default') {
