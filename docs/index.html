@@ -130,6 +130,17 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
             <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
           </div>
           <div class="py-1">
+            <button type="button" onclick="toggleNotifPanel(event)" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center justify-between gap-2.5 cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🔔</span><span>Notificações</span></span>
+              <span id="menu-notif-count" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold num-align">0</span>
+            </button>
+            <div id="notifPanel" class="hidden px-2.5 pb-2 pt-1 border-b border-slate-300/40 dark:border-slate-600/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Avisos</span>
+                <button type="button" onclick="event.stopPropagation();markAllNotifsRead()" class="text-[10px] font-extrabold text-sky-400 hover:underline cursor-pointer">✓ Marcar como lidas</button>
+              </div>
+              <div id="notifPanelList" class="space-y-1.5 max-h-56 overflow-y-auto modal-scroll text-xs"></div>
+            </div>
             <button type="button" onclick="closeMenu();openProfileModal();" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>👤</span><span>Perfil</span></button>
             <button type="button" onclick="toggleDarkMode()" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>🌗</span><span id="menu-theme-label">Modo Claro</span></button>
             <button type="button" onclick="closeMenu();openSettingsModal();" class="w-full text-left px-3.5 py-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-700/50 flex items-center gap-2.5 cursor-pointer"><span>⚙</span><span>Configurações</span></button>
@@ -145,7 +156,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     <section class="qr-card">
       <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">BUSCA RÁPIDA / LANÇAMENTO</span><span id="qrModeChip" class="hidden qr-pill text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"></span></div>
       <div class="relative flex items-center">
-        <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto, obs, ou cartão..." autocomplete="off" oninput="handleQuickInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleQuickInput();}" class="field h-10 text-xs sm:text-sm pr-9 font-semibold" />
+        <input type="text" id="qrBuscaInput" placeholder="Ex: op, cli, gasto, fixa, obs, ou cartão..." autocomplete="off" oninput="handleQuickInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleQuickInput();}" class="field h-10 text-xs sm:text-sm pr-9 font-semibold" />
         <button type="button" id="qrClearBtn" onclick="clearQuickSearch()" class="hidden absolute right-2 w-6 h-6 rounded-lg qr-pill text-xs font-bold flex items-center justify-center cursor-pointer">×</button>
       </div>
       <div id="qrLatestObsRow" class="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
@@ -164,9 +175,29 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           <div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-purple-500">R$</span><input type="text" id="qrCardVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div>
           <button type="button" onclick="confirmQuickCard()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">Lançar no Cartão</button>
         </div>
+        <div id="qrFixaPanel" class="hidden space-y-2">
+          <div><label class="lbl">Conta Fixa / Assinatura</label><input type="text" id="qrFixaDesc" class="field font-semibold" placeholder="Ex: Aluguel, Energia, Internet..."></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-amber-500">R$</span><input type="text" id="qrFixaVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div>
+            <div><label class="lbl">Vencimento</label><input type="date" id="qrFixaDate" class="field text-xs font-semibold"></div>
+          </div>
+          <div><label class="lbl">Categoria</label><select id="qrFixaCat" class="field font-semibold py-0 text-xs"><option value="Despesas Fixas">Despesas Fixas</option><option value="Aluguel">Aluguel</option><option value="Assinaturas">Assinaturas</option><option value="Saúde">Saúde</option><option value="Transporte">Transporte</option><option value="Outros">Outros</option></select></div>
+          <button type="button" onclick="confirmQuickFixa()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">Salvar em Contas a Pagar</button>
+        </div>
         <div id="qrObsPanel" class="hidden space-y-2"><textarea id="qrObsInput" placeholder="Escreva seu lembrete..." class="field h-20 py-2 resize-none text-xs"></textarea><button type="button" onclick="saveObs()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">Salvar Lembrete</button><div id="qrObsList" class="space-y-1.5 max-h-44 overflow-y-auto"></div></div>
       </div>
     </section>
+    <div class="flex justify-center">
+      <section id="qrAgendaCard" class="bg-slate-900/20 dark:bg-white/[0.03] border border-slate-400/20 dark:border-white/10 rounded-full px-6 py-1 transition-all max-w-full">
+        <button type="button" onclick="toggleAgendaBar()" class="flex items-center justify-center gap-1.5 cursor-pointer mx-auto text-slate-500 dark:text-slate-400 hover:text-slate-200">
+          <span class="text-[10px] opacity-80 shrink-0">📅</span>
+          <span class="text-[10px] font-semibold tracking-wide shrink-0">Agenda por vencimento</span>
+          <span id="qrAgendaSummary" class="text-[10px] text-amber-400 font-bold"></span>
+          <span id="qrAgendaChevron" class="text-[9px] opacity-75 shrink-0 transition-transform">▾</span>
+        </button>
+        <div id="qrAgendaBody" class="hidden mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 space-y-1.5 max-h-56 overflow-y-auto modal-scroll"></div>
+      </section>
+    </div>
   </div>
 
   <!-- ===== VIEW PEDIDOS ===== -->
@@ -1814,6 +1845,9 @@ J. INTERFACE E PADRÕES:
     } else if (/^(gasto|despesa)(\s|$)/.test(low)) {
       chip.textContent = 'Despesa'; chip.classList.remove('hidden');
       openQuickPanel('gasto', trimmed.replace(/^(gasto|despesa)\s*/i, '').trim() || 'Despesa Rápida');
+    } else if (/^(fixa|fixas)(\s|$)/.test(low)) {
+      chip.textContent = 'Conta Fixa'; chip.classList.remove('hidden');
+      openQuickPanel('fixa', trimmed.replace(/^(fixa|fixas)\s*/i, '').trim());
     } else if (/^(obs|anotacao)(\s|$)/.test(low)) {
       chip.textContent = 'Lembretes'; chip.classList.remove('hidden'); openQuickPanel('obs');
     } else if (cardMatch) {
@@ -1863,7 +1897,7 @@ J. INTERFACE E PADRÕES:
     quickMode = mode;
     document.getElementById('qrDynamicPanel').classList.remove('hidden');
     document.getElementById('qrLatestObsRow').classList.add('hidden');
-    ['qrTxPanel', 'qrCardPanel', 'qrObsPanel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['qrTxPanel', 'qrCardPanel', 'qrFixaPanel', 'qrObsPanel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
 
     if (mode === 'op' || mode === 'cli' || mode === 'gasto') {
       document.getElementById('qrTxPanel').classList.remove('hidden');
@@ -1882,6 +1916,12 @@ J. INTERFACE E PADRÕES:
       document.getElementById('qrCardPanel').classList.remove('hidden');
       document.getElementById('qrPanelTag').textContent = `CARTÃO · ${prefill.toUpperCase()}`;
       if (extraNote) document.getElementById('qrCardNote').value = extraNote;
+    } else if (mode === 'fixa') {
+      document.getElementById('qrFixaPanel').classList.remove('hidden');
+      document.getElementById('qrPanelTag').textContent = 'CONTA FIXA · A PAGAR';
+      document.getElementById('qrFixaDesc').value = prefill || '';
+      const dEl = document.getElementById('qrFixaDate');
+      if (dEl && !dEl.value) dEl.value = todayISO();
     } else if (mode === 'obs') {
       document.getElementById('qrObsPanel').classList.remove('hidden');
       document.getElementById('qrPanelTag').textContent = 'LEMBRETES'; renderObsList();
@@ -1911,6 +1951,104 @@ J. INTERFACE E PADRÕES:
     document.getElementById('qrTxVal').value = '';
     persistDB(); renderAll(); clearQuickSearch(); showToast('Lançamento registrado!');
   };
+  window.confirmQuickFixa = function() {
+    const desc = document.getElementById('qrFixaDesc').value.trim();
+    const amount = toAmount(document.getElementById('qrFixaVal').value);
+    const dueDate = document.getElementById('qrFixaDate').value || todayISO();
+    const cat = document.getElementById('qrFixaCat').value || 'Despesas Fixas';
+    if (!desc || amount <= 0) return showToast('Informe descrição e valor da conta fixa.', false);
+    const firstPersonal = db.accounts.find(a => !a.hidden && a.id !== 'caixa')?.id || 'nubank';
+    db.txs.unshift({
+      id: uid('fixa'),
+      type: 'expense',
+      desc,
+      amount,
+      date: dueDate,
+      dueDate,
+      createdAt: new Date().toISOString(),
+      accountId: firstPersonal,
+      cat,
+      status: 'pending'
+    });
+    document.getElementById('qrFixaVal').value = '';
+    persistDB(); renderAll(); clearQuickSearch();
+    showToast('Conta fixa salva em Contas a Pagar!');
+  };
+
+  window.toggleAgendaBar = function() {
+    const card = document.getElementById('qrAgendaCard');
+    const body = document.getElementById('qrAgendaBody');
+    const chev = document.getElementById('qrAgendaChevron');
+    if (!body) return;
+    const willOpen = body.classList.contains('hidden');
+    body.classList.toggle('hidden', !willOpen);
+    if (card) {
+      card.className = willOpen
+        ? 'qr-card w-full !py-2.5 !px-3.5 transition-all'
+        : 'bg-slate-900/20 dark:bg-white/[0.03] border border-slate-400/20 dark:border-white/10 rounded-full px-6 py-1 transition-all max-w-full';
+    }
+    if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    if (willOpen) renderAgendaBar();
+  };
+
+  function renderAgendaBar() {
+    const sumEl = document.getElementById('qrAgendaSummary');
+    const bodyEl = document.getElementById('qrAgendaBody');
+    if (!sumEl || !bodyEl) return;
+    const hoje = todayISO();
+    const limDateObj = new Date();
+    limDateObj.setDate(limDateObj.getDate() + 7);
+    const limStr = limDateObj.toISOString().split('T')[0];
+
+    const list = [];
+    // Contas a pagar / fixas (vencidas ou até 7 dias)
+    (db.txs || []).forEach(t => {
+      if (t.status !== 'pending' || t.type !== 'expense') return;
+      const d = t.dueDate || t.date || '';
+      if (!d) return;
+      if (d <= limStr) {
+        list.push({ date: d, title: shortenDesc(t.desc), sub: `${t.cat || 'A Pagar'} · ${d < hoje ? 'Vencida' : (d === hoje ? 'Vence hoje' : 'Vence ' + fmtDate(d))}`, amount: Number(t.amount) || 0, cls: d <= hoje ? 'text-rose-400' : 'text-amber-400', action: "openPendingModal()" });
+      }
+    });
+
+    // Faturas de cartão próximas do vencimento (até 5 dias)
+    const curDay = new Date().getDate();
+    (db.cards || []).forEach(c => {
+      const bill = Number(c.bill) || 0;
+      if (bill <= 0) return;
+      const dueDay = Number(c.dueDay) || 10;
+      const diff = dueDay - curDay;
+      if (diff >= 0 && diff <= 5) {
+        const dIso = `${hoje.slice(0, 7)}-${String(dueDay).padStart(2, '0')}`;
+        list.push({ date: dIso, title: `Fatura ${c.name}`, sub: diff === 0 ? 'Vence hoje' : `Vence dia ${dueDay}`, amount: bill, cls: diff <= 1 ? 'text-rose-400' : 'text-purple-400', action: "switchTab('finance')" });
+      }
+    });
+
+    // Pedidos com entrega próxima (até 7 dias)
+    (db.orders || []).forEach(o => {
+      if (o.isFinalized || !o.entrega || o.entrega > limStr) return;
+      list.push({ date: o.entrega, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Entrega hoje' : `Entrega ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, cls: 'text-indigo-400', action: "switchTab('orders')" });
+    });
+
+    list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    if (!list.length) {
+      sumEl.textContent = '';
+      bodyEl.innerHTML = '<p class="text-[11px] text-center text-slate-400 py-2">Nada próximo do vencimento.</p>';
+    } else {
+      sumEl.textContent = `· ${list.length}`;
+      bodyEl.innerHTML = list.map(it => `
+        <button type="button" onclick="${it.action}" class="w-full text-left qr-subbox rounded-xl p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:opacity-90">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-900 dark:text-white truncate">${esc(it.title)}</p>
+            <p class="text-[10px] text-slate-400 truncate">${esc(it.sub)}</p>
+          </div>
+          <span class="text-[11px] font-black ${it.cls} shrink-0">${money(it.amount)}</span>
+        </button>
+      `).join('');
+    }
+  }
+
   window.confirmQuickCard = function() {
     const card = db.cards.find(c => c.id === quickCardId);
     const note = document.getElementById('qrCardNote').value.trim();
@@ -2212,7 +2350,6 @@ J. INTERFACE E PADRÕES:
     const accountId = document.getElementById('fAccount').value;
     const status = document.getElementById('fStatus').value;
     if (!desc || amount <= 0) return showToast('Preencha descrição e valor.', false);
-    if (cat === 'Investimento' && accountId === 'caixa') return showToast('Caixa é conta PJ da empresa e não faz investimento pessoal.', false);
     if (type === 'expense' && status === 'paid' && !checkAccFunds(accountId, amount)) return;
 
     const newTxId = String(Date.now());
@@ -3235,7 +3372,7 @@ J. INTERFACE E PADRÕES:
     if (!Array.isArray(db.inv)) db.inv = [];
     const newId = 'inv_' + Date.now();
     if (capital > 0) {
-      const contas = db.accounts.filter(a => !a.hidden && a.id !== 'caixa');
+      const contas = db.accounts.filter(a => !a.hidden);
       const escolha = await askAppPrompt('Conta de Origem', `Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
       const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
       if (!acc) return showToast('Conta inválida.', false);
@@ -3267,7 +3404,7 @@ J. INTERFACE E PADRÕES:
     if (vTxt === null) return;
     const valor = toAmount(vTxt);
     if (valor <= 0) return showToast('Valor inválido.', false);
-    const contas = db.accounts.filter(a => !a.hidden && a.id !== 'caixa');
+    const contas = db.accounts.filter(a => !a.hidden);
     const escolha = await askAppPrompt('Conta de Origem', `Saiu de qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
     const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
     if (!acc) return showToast('Conta inválida.', false);
@@ -3285,7 +3422,7 @@ J. INTERFACE E PADRÕES:
     if (vTxt === null) return;
     const valor = toAmount(vTxt);
     if (valor <= 0) return showToast('Valor inválido.', false);
-    const contas = db.accounts.filter(a => !a.hidden && a.id !== 'caixa');
+    const contas = db.accounts.filter(a => !a.hidden);
     const escolha = await askAppPrompt('Conta de Destino', `Entrou em qual conta?\n${contas.map((a, k) => `${k + 1} = ${a.name}`).join('\n')}`, '1');
     const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
     if (!acc) return showToast('Conta inválida.', false);
@@ -3969,6 +4106,142 @@ J. INTERFACE E PADRÕES:
     m.classList.remove('hidden');
   };
 
+  function getActiveBellNotifs() {
+    const hoje = todayISO();
+    const items = [];
+
+    // 1. Pendentes / A Classificar e Contas a Pagar no vencimento
+    (db.txs || []).forEach(t => {
+      if (t.status !== 'pending') return;
+      const due = t.dueDate || '';
+      if (due && due > hoje) return; // só aparece quando chegar a data de vencimento
+      if (due && due <= hoje) {
+        if (t.notifReadDue === hoje || t.notifRead === true) return;
+      } else if (t.notifRead === true) {
+        return;
+      }
+      const isClassify = t.cat === 'A Classificar' || t.accountId === 'pending';
+      items.push({
+        key: 'tx:' + t.id,
+        kind: 'tx',
+        id: t.id,
+        title: shortenDesc(t.desc),
+        sub: `${due ? 'Vence ' + fmtDate(due) : fmtDateTime(t.date, t.createdAt)} · ${isClassify ? 'A Classificar' : esc(t.cat || 'Pendente')}`,
+        amount: Number(t.amount) || 0,
+        color: isClassify ? 'text-sky-400' : (t.type === 'income' ? 'text-emerald-400' : 'text-amber-400')
+      });
+    });
+
+    // 2. Cartões com fatura aberta perto/no dia de vencimento (até 3 dias)
+    const nowD = new Date();
+    const curDay = nowD.getDate();
+    const ym = hoje.slice(0, 7);
+    (db.cards || []).forEach(c => {
+      const bill = Number(c.bill) || 0;
+      if (bill <= 0) return;
+      const dueDay = Number(c.dueDay) || 10;
+      const diff = dueDay - curDay;
+      if (diff >= 0 && diff <= 3) {
+        if (c.notifReadYm === ym && c.notifReadDay === curDay) return;
+        items.push({
+          key: 'card:' + c.id,
+          kind: 'card',
+          id: c.id,
+          title: `Fatura ${c.name}`,
+          sub: diff === 0 ? 'Vence hoje' : `Vence em ${diff} dia(s) (dia ${dueDay})`,
+          amount: bill,
+          color: 'text-rose-400'
+        });
+      }
+    });
+
+    // 3. Pedidos com entrega prevista para hoje ou atrasada
+    (db.orders || []).forEach(o => {
+      if (o.isFinalized || !o.entrega || o.entrega > hoje) return;
+      if (o.notifReadDue === hoje) return;
+      items.push({
+        key: 'ord:' + o.id,
+        kind: 'order',
+        id: o.id,
+        title: `Entrega #${o.pedido} · ${o.cliente}`,
+        sub: o.entrega === hoje ? 'Prevista para hoje' : `Previsão ${fmtDate(o.entrega)}`,
+        amount: calcOrder(o).fat,
+        color: 'text-indigo-400'
+      });
+    });
+
+    return items;
+  }
+
+  function renderNotifPanel() {
+    const listEl = document.getElementById('notifPanelList');
+    if (!listEl) return;
+    const items = getActiveBellNotifs();
+    if (!items.length) {
+      listEl.innerHTML = '<p class="py-4 text-center text-[11px] text-slate-400">Nenhuma notificação pendente.</p>';
+      return;
+    }
+    listEl.innerHTML = items.map(it => `
+      <div class="qr-subbox rounded-xl p-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-slate-900 dark:text-white truncate">${esc(it.title)}</p>
+          <p class="text-[10px] text-slate-400 truncate">${esc(it.sub)}</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-black ${it.color}">${money(it.amount)}</span>
+          <button type="button" onclick="event.stopPropagation();markNotifRead('${esc(it.kind)}','${esc(it.id)}')" title="Marcar como lida" class="px-1.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-400 text-[10px] font-extrabold cursor-pointer">✓</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.toggleNotifPanel = function(e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById('notifPanel');
+    if (!panel) return;
+    const willOpen = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !willOpen);
+    if (willOpen) renderNotifPanel();
+  };
+
+  function applyReadFlag(kind, id) {
+    const hoje = todayISO();
+    const curDay = new Date().getDate();
+    const ym = hoje.slice(0, 7);
+    if (kind === 'tx') {
+      const t = (db.txs || []).find(x => String(x.id) === String(id));
+      if (t) {
+        t.notifRead = true;
+        if (t.dueDate) t.notifReadDue = hoje;
+      }
+    } else if (kind === 'card') {
+      const c = (db.cards || []).find(x => String(x.id) === String(id));
+      if (c) { c.notifReadYm = ym; c.notifReadDay = curDay; }
+    } else if (kind === 'order') {
+      const o = (db.orders || []).find(x => String(x.id) === String(id));
+      if (o) o.notifReadDue = hoje;
+    }
+  }
+
+  window.markNotifRead = function(kind, id) {
+    applyReadFlag(kind, id);
+    persistDB();
+    renderAll();
+    renderNotifPanel();
+  };
+
+  window.markAllNotifsRead = function() {
+    const items = getActiveBellNotifs();
+    items.forEach(it => applyReadFlag(it.kind, it.id));
+    persistDB();
+    renderAll();
+    const panel = document.getElementById('notifPanel');
+    if (panel) panel.classList.add('hidden');
+    showToast('Notificações marcadas como lidas.');
+  };
+
+
+
   // ===== RENDER ALL =====
   function renderAll() {
     const userEl = document.getElementById('menu-user-name');
@@ -3984,13 +4257,23 @@ J. INTERFACE E PADRÕES:
       fab.style.background = t.cor;
     }
 
-    const pend = db.txs.filter(t => t.status === 'pending');
+    const bellItems = getActiveBellNotifs();
     const notifBadge = document.getElementById('notif-badge');
     if (notifBadge) {
-      notifBadge.textContent = pend.length;
-      notifBadge.classList.toggle('hidden', pend.length === 0);
+      notifBadge.textContent = bellItems.length;
+      notifBadge.classList.toggle('hidden', bellItems.length === 0);
+    }
+    const menuNotifCount = document.getElementById('menu-notif-count');
+    if (menuNotifCount) {
+      menuNotifCount.textContent = bellItems.length;
+      menuNotifCount.classList.toggle('hidden', bellItems.length === 0);
+    }
+    const notifPanel = document.getElementById('notifPanel');
+    if (notifPanel && !notifPanel.classList.contains('hidden')) {
+      renderNotifPanel();
     }
 
+    renderAgendaBar();
     const obsTxt = document.getElementById('qrObsPreviewText');
     if (obsTxt) {
       obsTxt.textContent = db.obs.length ? db.obs[0].text : 'Sem lembretes. Toque ou digite "obs"...';
