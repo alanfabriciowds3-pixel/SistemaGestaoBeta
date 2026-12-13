@@ -26,8 +26,8 @@ if (typeof tailwind !== "undefined") tailwind.config = {
 @keyframes sumirR{to{background:transparent;box-shadow:none}}
 @keyframes pularR{0%{transform:translate(0,0) rotate(0)}15%{transform:translate(-16px,-22px) rotate(-10deg)}30%{transform:translate(0,0)}45%{transform:translate(16px,-22px) rotate(10deg)}60%{transform:translate(0,0)}75%{transform:translate(-10px,-14px) rotate(-6deg)}100%{transform:translate(0,0)}}
 :root{--font-scale:16px}html.font-small{--font-scale:14px}html.font-medium{--font-scale:16px}html.font-large{--font-scale:18px}html.font-xl{--font-scale:20px}
-html{font-size:var(--font-scale);touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
-body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:112px;transition:background-color .4s ease;background:radial-gradient(circle at top right,#f8fafc,#e2e8f0);background-attachment:fixed;overflow-x:hidden;word-break:break-word;touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior-x:none}
+html{font-size:var(--font-scale);touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:112px;transition:background-color .4s ease;background:radial-gradient(circle at top right,#f8fafc,#e2e8f0);background-attachment:fixed;overflow-x:hidden;word-break:break-word;touch-action:pan-x pan-y;-ms-touch-action:pan-x pan-y;overscroll-behavior:none}
 .dark body{background:radial-gradient(1200px 620px at 100% 0%,#1c2a5e 0%,#0b1220 45%,#020617 100%)}
 .glass{background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,23,42,.08)}
 .dark .glass{background:rgba(15,23,42,.78);border-bottom:1px solid rgba(255,255,255,.08)}
@@ -70,8 +70,9 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 #ptr-indicator.active{transform:translateX(-50%) translateY(0)}
 #ptr-indicator.loading svg,.ptr-spinning{animation:spin 1s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
-#ptr-indicator,#ptr-indicator.active{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:.45}
-#ptr-indicator.loading{opacity:.85}
+#ptr-indicator{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:0;visibility:hidden}
+#ptr-indicator.active{opacity:.45;visibility:visible}
+#ptr-indicator.loading{opacity:.85;visibility:visible}
 #ptr-indicator svg{stroke:#818cf8!important;width:18px!important;height:18px!important}
 .modal-scroll::-webkit-scrollbar{width:5px}
 .modal-scroll::-webkit-scrollbar-track{background:transparent}
@@ -375,9 +376,11 @@ setTimeout(function(){
 <div class="qr-subbox rounded-xl p-3 space-y-2 text-xs">
 <div class="flex justify-between items-center"><span class="text-slate-500">Teto (Limite):</span><div class="flex items-center gap-1.5"><strong id="tetoLimitDisplay" class="text-slate-900 dark:text-white">R$ 3.000,00</strong><button type="button" onclick="editTetoLimit()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button></div></div>
 <div id="tetoAlertaRow" class="flex justify-between items-center"><span class="text-slate-500">Alerta em:</span><div class="flex items-center gap-1.5"><strong id="tetoAlertDisplay" class="text-slate-900 dark:text-white">R$ 1.800,00</strong><button type="button" onclick="editTetoAlerta()" class="px-2 py-0.5 rounded-lg qr-pill text-[11px] cursor-pointer">✏️</button></div></div>
-<div class="flex justify-between"><span class="text-slate-500">Consumido no mês:</span><strong id="tetoConsumedDisplay" class="text-rose-500">R$ 0,00</strong></div>
+<div class="flex justify-between"><span class="text-slate-500">Essencial / não marcado:</span><strong id="tetoEssencialDisplay" class="text-slate-900 dark:text-white">R$ 0,00 · 0%</strong></div>
+<div class="flex justify-between"><span class="text-slate-500">Evitável marcado:</span><strong id="tetoEvitavelDisplay" class="text-amber-500">R$ 0,00 · 0%</strong></div>
+<div class="flex justify-between"><span class="text-slate-500">Consumido no mês (total):</span><strong id="tetoConsumedDisplay" class="text-rose-500">R$ 0,00</strong></div>
 <div class="flex justify-between"><span class="text-slate-500">Restante:</span><strong id="tetoRemDisplay" class="text-emerald-500">R$ 3.000,00</strong></div>
-<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] font-bold"><span class="text-slate-400">Uso do teto</span><span id="tetoPctDisplay" class="text-emerald-500">0%</span></div><div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden"><div id="tetoBar" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div></div></div>
+<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] font-bold"><span class="text-slate-400">Uso do teto (total)</span><span id="tetoPctDisplay" class="text-emerald-500">0%</span></div><div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden"><div id="tetoBar" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div></div></div>
 </div>
 <div class="qr-subbox rounded-xl p-3 space-y-2.5 text-xs">
 <div class="flex items-center justify-between"><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Gráfico de Consumo Pessoal</p><span id="tetoChartCount" class="text-[10px] font-bold text-slate-400">0 gasto(s)</span></div>
@@ -531,8 +534,8 @@ setTimeout(function(){
 </div>
 <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Configurar Perfil</h3><button type="button" onclick="closeModal('profileModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveProfile(event)" class="p-5 space-y-4"><div><label class="lbl">Nome / Apelido</label><input type="text" id="pName" required placeholder="Seu Nome" class="field"></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold cursor-pointer">Salvar Perfil</button></form></div></div>
 <div id="fechamentoModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
-<div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
-<div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 sticky top-0 z-10"><h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Fechamento Mensal</h3><button type="button" onclick="closeModal('fechamentoModal')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div>
+<div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto modal-scroll" style="overscroll-behavior:contain">
+<div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 sticky top-0 z-10"><h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Fechamento</h3><button type="button" onclick="closeModal('fechamentoModal')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div>
 <div class="p-4 space-y-3"><input type="month" id="fechMesSel" onchange="desenhaFechamento()" class="field font-bold"><div id="fechBody"></div></div>
 </div>
 </div>
@@ -542,6 +545,7 @@ setTimeout(function(){
 <div class="p-4 space-y-2 num-align">
 <label class="block w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📥 Importar<input type="file" accept=".json" onchange="importJSON(event);closeModal('settingsModal')" class="hidden"></label>
 <button type="button" onclick="exportJSON();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📤 Exportar</button>
+<button type="button" onclick="baixarRelatorioIA();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold cursor-pointer">📄 Baixar relatório</button>
 <button type="button" onclick="saveHTML()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">💾 Salvar HTML</button>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Escala de Fonte</p>
@@ -549,11 +553,9 @@ setTimeout(function(){
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Notificação e Escuta (Tasker)</p>
-<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p id="settings-rules-count" class="text-[10px] text-slate-500 dark:text-slate-400">0 regra(s)</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div><button type="button" onclick="clearEscutaRules()" class="w-full py-1.5 rounded-lg text-[10px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">🧹 Limpar regras aprendidas</button></div>
+<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p id="settings-rules-count" class="text-[10px] text-slate-500 dark:text-slate-400">0 regra(s)</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div></div>
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
-<button type="button" onclick="toggleD0AdvancedBox()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-500 dark:text-slate-400 text-[11px] font-bold hover:bg-slate-100 dark:hover:bg-slate-700/50 cursor-pointer"><span>🛡️ Configuração Avançada (Data Zero)</span><span id="d0-adv-chevron">▾</span></button>
-<div id="d0-advanced-box" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2"></div>
 <button type="button" onclick="resetAllData()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-500/10 cursor-pointer">🧨 Zerar Tudo (senha)</button>
 </div>
 </div>
@@ -645,6 +647,7 @@ const DEFAULT_DB = {
   txs: [], orders: [], clients: [], obs: [], inv: [], bens: [], triagem: [], spamSenders: [],
   escutaRules: { blocked: [], learned: [] },
   fechamentos: {},
+  metasCapital: { meta1: 35000, meta2: 60000 },
   profile: { name: 'Meu Perfil' },
   teto: { limit: 3000, alertLimit: 1800, notified: {} },
   prefs: { theme: 'dark', font: 'medium' },
@@ -916,6 +919,9 @@ function loadDB() {
   const OFFICIAL_KEYS = ['riachuelo', 'neon', 'htn', 'pernambucana', 'gabba', 'caixa', 'c6', 'inter', 'nubank', 'com.nu.'];
   db.spamSenders = db.spamSenders.filter(k => !OFFICIAL_KEYS.some(ok => String(k || '').toLowerCase().includes(ok)));
   if (!db.fechamentos || typeof db.fechamentos !== 'object') db.fechamentos = {};
+  if (!db.metasCapital || typeof db.metasCapital !== 'object') db.metasCapital = { meta1: 35000, meta2: 60000 };
+  if (!(Number(db.metasCapital.meta1) > 0)) db.metasCapital.meta1 = 35000;
+  if (!(Number(db.metasCapital.meta2) > Number(db.metasCapital.meta1))) db.metasCapital.meta2 = Number(db.metasCapital.meta1) + 25000;
   if (!db.teto) db.teto = { limit: 3000, alertLimit: 1800, notified: {} };
   if (db.teto.alertLimit === undefined) db.teto.alertLimit = 1800;
   if (!db.teto.notified || typeof db.teto.notified !== 'object') db.teto.notified = {};
@@ -1679,6 +1685,13 @@ function getTetoTxs(ym) {
   });
 }
 
+window.isEvitavelTx = function(t) {
+  if (!t) return false;
+  if (t.evitavel === true) return true;
+  if (t.evitavel === false) return false;
+  return t.cat === 'Gasto';
+};
+
 window.calcTeto = function(ym) {
   const mes = ym || todayISO().slice(0, 7);
   const limit = Number(db.teto?.limit) || 3000;
@@ -1694,14 +1707,21 @@ window.calcTeto = function(ym) {
   else if (pct > 100) { cor = '#8b5cf6'; faixa = 'roxo'; }
   else if (pct >= 85) { cor = '#ec4899'; faixa = 'rosa'; }
   else if (pct >= 75) { cor = '#f59e0b'; faixa = 'amarelo'; }
-  return { mes, limit, alerta, consumo: consumoR, restante, pct: Math.round(pct), cor, faixa, noTeto, alertou: consumoR >= alerta, itens };
+  const marcados = itens.filter(x=>isEvitavelTx(x));
+  const evitavel = Math.round(marcados.reduce((s,x)=>s+(Number(x.amount)||0),0)*100)/100;
+  const essencial = Math.round((consumoR - evitavel) * 100) / 100;
+  const essencialPct = limit > 0 ? Math.round((essencial / limit) * 100) : 0;
+  const evitavelPct = limit > 0 ? Math.round((evitavel / limit) * 100) : 0;
+  return { mes, limit, alerta, consumo: consumoR, restante, pct: Math.round(pct), cor, faixa, noTeto, alertou: consumoR >= alerta, itens, essencial, essencialPct, evitavel, evitavelPct, evitavelCount: marcados.length };
 };
 
 window.renderTetoModal = function(ym) {
   const t = calcTeto(ym);
   document.getElementById('tetoLimitDisplay').textContent = money(t.limit);
   document.getElementById('tetoAlertDisplay').textContent = money(t.alerta);
-  document.getElementById('tetoConsumedDisplay').textContent = money(t.consumo);
+  document.getElementById('tetoEssencialDisplay').textContent = money(t.essencial || 0) + ' · ' + (t.essencialPct || 0) + '%';
+  document.getElementById('tetoEvitavelDisplay').textContent = money(t.evitavel || 0) + ' · ' + (t.evitavelPct || 0) + '%';
+  document.getElementById('tetoConsumedDisplay').textContent = money(t.consumo) + ' · ' + t.pct + '%';
   document.getElementById('tetoRemDisplay').textContent = money(t.restante);
   document.getElementById('tetoRemDisplay').className = t.restante < 0 ? 'text-rose-500' : 'text-emerald-500';
   const pctEl = document.getElementById('tetoPctDisplay');
@@ -1712,7 +1732,7 @@ window.renderTetoModal = function(ym) {
   bar.style.width = Math.min(100, Math.max(0, t.pct)) + '%';
 
   const countEl = document.getElementById('tetoChartCount');
-  if (countEl) countEl.textContent = `${t.itens.length} gasto(s)`;
+  if (countEl) countEl.textContent = `${t.itens.length} gasto(s) · Evitáveis marcados: ${t.evitavelCount||0}x · ${money(t.evitavel||0)}`;
 
   const byCat = {};
   t.itens.forEach(x => { const k = x.cat || 'Gasto'; byCat[k] = (byCat[k] || 0) + (Number(x.amount) || 0); });
@@ -1738,10 +1758,21 @@ window.renderTetoModal = function(ym) {
     listBox.innerHTML = t.itens.length
       ? t.itens.map(x => {
           const accName = db.accounts.find(a => a.id === x.accountId)?.name || db.cards.find(c => c.id === x.accountId)?.name || x.accountId;
-          return `<div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0 text-[11px]"><div class="min-w-0"><p class="font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(x.desc))}</p><p class="text-[10px] text-slate-400 truncate">${fmtDate(x.date)} · ${esc(x.cat || 'Gasto')} · ${esc(accName)}</p></div><span class="font-black text-rose-500 shrink-0">${money(x.amount)}</span></div>`;
+          const ev = isEvitavelTx(x);
+          return `<div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0 text-[11px]"><div class="min-w-0"><p class="font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(x.desc))}</p><p class="text-[10px] text-slate-400 truncate">${fmtDate(x.date)} · ${esc(x.cat || 'Gasto')} · ${esc(accName)}${ev ? ' · EVITÁVEL' : ''}</p></div><span class="font-black text-rose-500 shrink-0">${money(x.amount)}</span><button type="button" onclick="toggleEvitavel('${x.id}','${t.mes}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold ${ev ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${ev ? 'Evitável ✓' : 'Marcar evitável'}</button></div>`;
         }).join('')
       : '<p class="text-[11px] text-slate-400 text-center py-2">Nenhum lançamento pessoal neste mês.</p>';
   }
+};
+
+window.toggleEvitavel = function(id, ym) {
+  const tx = db.txs.find(x => String(x.id) === String(id));
+  if (!tx) return;
+  tx.evitavel = !isEvitavelTx(tx);
+  persistDB();
+  renderTetoModal(ym);
+  renderAll();
+  showToast(tx.evitavel ? 'Marcado como evitável' : 'Marcação de evitável removida');
 };
 
 window.openTetoModal = function() {
@@ -2997,10 +3028,13 @@ window.admTab = window.admTab || 'pedidos';
 
 window.calcNegocioMes = function(ym) {
   ym = ym || todayISO().slice(0, 7);
-  const c = db.txs.filter(t => isTxVisibleD0(t) && t.accountId === 'caixa' && t.status !== 'pending' && !isNeutroTx(t) && String(t.date || '').slice(0, 7) === ym);
-  const ent = c.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const sai = c.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  return { ent: Math.round(ent * 100) / 100, sai: Math.round(sai * 100) / 100, res: Math.round((ent - sai) * 100) / 100 };
+  const c = db.txs.filter(t => isTxVisibleD0(t) && t.accountId === 'caixa' && t.status !== 'pending' && String(t.date || '').slice(0, 7) === ym);
+  const ent = c.filter(t => t.type === 'income' && !isNeutroTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const prolabore = c.filter(t => t.type === 'expense' && (t.cat === 'Pró-labore' || t.cat === 'Transferência')).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const saiOp = c.filter(t => t.type === 'expense' && !isNeutroTx(t) && t.cat !== 'Pró-labore').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const sai = saiOp + prolabore;
+  const r2 = v => Math.round(v * 100) / 100;
+  return { ent: r2(ent), sai: r2(sai), saiOp: r2(saiOp), prolabore: r2(prolabore), res: r2(ent - sai) };
 };
 
 window.calcAReceber = function() {
@@ -3030,6 +3064,8 @@ window.getRanking = function(ym) {
   return Object.values(cm).sort((a, b) => b.lucro - a.lucro || a.name.localeCompare(b.name));
 };
 
+
+
 function renderAdmin() {
   const view = document.getElementById('view-admin'); if (!view) return;
   const ym = todayISO().slice(0, 7);
@@ -3044,6 +3080,7 @@ function renderAdmin() {
   const bensTot = (db.bens || []).reduce((s, b) => s + (Number(b.valor) || 0), 0);
   const bensEl = document.getElementById('adm-bens-total');
   if (bensEl) bensEl.textContent = money(bensTot);
+
 
   document.querySelectorAll('[data-adm-tab]').forEach(b => {
     const on = b.dataset.admTab === window.admTab;
@@ -3129,6 +3166,210 @@ function renderAdmRelatorio() {
   }).join('') : '<p class="p-6 text-center text-xs text-slate-400">Sem lançamentos.</p>';
 }
 
+
+// ===== DIÁRIO DE BORDO DENTRO DO FECHAMENTO =====
+window.getMetasCapital = function() {
+  const m = db.metasCapital || {};
+  let meta1 = Number(m.meta1) || 35000;
+  let meta2 = Number(m.meta2) || 60000;
+  if (meta1 <= 0) meta1 = 35000;
+  if (meta2 <= meta1) meta2 = meta1 + 25000;
+  return { meta1, meta2 };
+};
+
+window.editMetaCapital = async function(n) {
+  const metas = getMetasCapital();
+  const atual = n === 1 ? metas.meta1 : metas.meta2;
+  const txt = await askAppPrompt('Meta ' + n + ' de Capital de Giro', 'Novo valor da Meta ' + n + ' (R$):', String(atual));
+  if (txt === null || txt === undefined || String(txt).trim() === '') return;
+  const valor = toAmount(txt);
+  if (!(valor > 0)) return showToast('Valor inválido para a meta.', false);
+  if (n === 1 && valor >= metas.meta2) return showToast('A Meta 1 precisa ser menor que a Meta 2 (' + money(metas.meta2) + ').', false);
+  if (n === 2 && valor <= metas.meta1) return showToast('A Meta 2 precisa ser maior que a Meta 1 (' + money(metas.meta1) + ').', false);
+  if (!db.metasCapital || typeof db.metasCapital !== 'object') db.metasCapital = { meta1: 35000, meta2: 60000 };
+  db.metasCapital[n === 1 ? 'meta1' : 'meta2'] = valor;
+  persistDB();
+  desenhaFechamento();
+  if (typeof renderAdmin === 'function') renderAdmin();
+  showToast('Meta ' + n + ' ajustada para ' + money(valor) + '.');
+};
+
+window.calcDiarioMes = function(ym) {
+  ym = ym || todayISO().slice(0, 7);
+  const pfAcc = ['c6', 'nubank', 'inter', 'cash'];
+  const saldoPF = Math.round(pfAcc.reduce((s, id) => s + calcBal(id), 0) * 100) / 100;
+  const saldoPJ = calcBal('caixa');
+  const teto = calcTeto(ym);
+  const cn = calcNegocioMes(ym);
+  const noMes = t => String(t.date || '').slice(0, 7) === ym;
+  const venceMes = t => String(t.dueDate || t.date || '').slice(0, 7) === ym;
+  const ordena = arr => arr.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const pfPaid = ordena(db.txs.filter(t => isTxVisibleD0(t) && pfAcc.includes(t.accountId) && t.status !== 'pending' && noMes(t)));
+  const pfPending = ordena(db.txs.filter(t => isTxVisibleD0(t) && pfAcc.includes(t.accountId) && t.status === 'pending' && t.type === 'expense' && venceMes(t)));
+  const pjPaid = ordena(db.txs.filter(t => isTxVisibleD0(t) && t.accountId === 'caixa' && t.status !== 'pending' && noMes(t)));
+  const pjPending = ordena(db.txs.filter(t => isTxVisibleD0(t) && t.accountId === 'caixa' && t.status === 'pending' && t.type === 'expense' && venceMes(t)));
+  const pendentesPF = Math.round(pfPending.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
+  const cartoesTotal = Math.round((db.cards || []).reduce((s, c) => s + Math.max(0, Number(c.bill) || 0), 0) * 100) / 100;
+  const aPagarPF = Math.round((pendentesPF + cartoesTotal) * 100) / 100;
+  const faltaReceberPJ = Math.max(0, Math.round((teto.limit - cn.prolabore) * 100) / 100);
+  const projecaoPF = Math.round((saldoPF + faltaReceberPJ - aPagarPF) * 100) / 100;
+  const invAReceber = Math.round((db.inv || []).filter(i => i.status !== 'recebido').reduce((s, i) => s + (Number(i.aReceber) || 0), 0) * 100) / 100;
+  return { ym, saldoPF, saldoPJ, teto, cn, pfPaid, pfPending, pjPaid, pjPending, pendentesPF, cartoesTotal, aPagarPF, faltaReceberPJ, projecaoPF, invAReceber };
+};
+
+function diarioDonutHTML(entries, centro, vazioTxt) {
+  const total = entries.reduce((s, e) => s + Math.max(0, Number(e.value) || 0), 0);
+  let bg = '#232A3B';
+  if (total > 0) {
+    let acc = 0;
+    bg = 'conic-gradient(' + entries.map(e => {
+      const ini = acc;
+      acc += (Math.max(0, Number(e.value) || 0) / total) * 100;
+      return e.color + ' ' + ini.toFixed(2) + '% ' + acc.toFixed(2) + '%';
+    }).join(', ') + ')';
+  }
+  const legend = total > 0
+    ? entries.map(e => `<div class="flex justify-between items-center gap-2"><span class="text-slate-500 font-semibold flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:${e.color}"></span><span class="truncate">${esc(e.label)}</span></span><span class="font-extrabold text-slate-900 dark:text-white shrink-0">${money(e.value)}</span></div>`).join('')
+    : `<p class="text-slate-400 font-semibold">${esc(vazioTxt)}</p>`;
+  return `<div class="flex items-center justify-between gap-3"><div class="relative shrink-0 rounded-full" style="width:110px;height:110px;background:${bg};box-shadow:0 4px 12px rgba(0,0,0,.2)" role="img" aria-label="Gráfico de rosca"><div class="absolute rounded-full bg-white dark:bg-[#151A24] flex items-center justify-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400 text-center px-2" style="inset:20px">${esc(centro)}</div></div><div class="flex-1 grid gap-2 text-xs min-w-0">${legend}</div></div>`;
+}
+
+function diarioBarHTML(rotulo, pctTxt, pct, cor, rodapeEsq, rodapeDir, alertaPct) {
+  const w = Math.max(0, Math.min(100, Number(pct) || 0));
+  const alerta = (alertaPct !== undefined && alertaPct !== null)
+    ? `<div class="absolute top-0 bottom-0 z-10" style="left:${Math.max(0, Math.min(100, alertaPct))}%;width:2px;background:#EF4444;opacity:.85"></div>` : '';
+  return `<div><div class="flex justify-between items-center gap-2 text-xs font-bold mb-2"><span class="text-slate-800 dark:text-white">${rotulo}</span><span class="text-slate-400 font-semibold shrink-0">${pctTxt}</span></div><div class="relative h-2.5 bg-slate-200 dark:bg-[#0B0E14] border border-slate-200 dark:border-[#232A3B] rounded-full overflow-hidden">${alerta}<div class="h-full rounded-full transition-all" style="width:${w}%;background:${cor}"></div></div><div class="flex justify-between gap-2 text-[11px] text-slate-400 font-semibold mt-1.5"><span>${rodapeEsq}</span><span class="text-right">${rodapeDir}</span></div></div>`;
+}
+
+function diarioTxListHTML(list, vazioTxt) {
+  if (!list.length) return `<p class="text-[11px] text-slate-400 py-1">${esc(vazioTxt)}</p>`;
+  return list.slice(0, 30).map(t => {
+    const entrada = t.type === 'income';
+    return `<div class="flex justify-between items-center gap-2 py-2 border-b border-dashed border-slate-200 dark:border-[#232A3B] last:border-b-0"><div class="min-w-0"><p class="text-[13px] font-bold text-slate-800 dark:text-white truncate">${esc(shortenDesc(t.desc))}</p><p class="text-[11px] text-slate-400 truncate">${fmtDate(t.dueDate || t.date)} · ${esc(t.cat || '')}</p></div><span class="text-[13px] font-extrabold shrink-0 ${entrada ? 'text-emerald-500' : 'text-rose-500'}">${entrada ? '+' : '−'} ${money(t.amount)}</span></div>`;
+  }).join('');
+}
+
+function diarioEvolucaoHTML(ym) {
+  const [ano, mes] = ym.split('-').map(Number);
+  const meses = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(ano, (mes - 1) - i, 1);
+    const y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    meses.push({ ym: y, rot: String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2), ...calcNegocioMes(y) });
+  }
+  if (meses.every(m => m.ent === 0 && m.sai === 0)) return '<p class="text-[11px] text-slate-400 text-center py-5">Sem movimento do negócio nos últimos 6 meses.</p>';
+  const maxBar = Math.max(1, ...meses.flatMap(m => [m.ent, m.sai]));
+  const minRes = Math.min(0, ...meses.map(m => m.res)), maxRes = Math.max(0, ...meses.map(m => m.res));
+  const W = 320, H = 150, base = 122, top = 12, slot = W / 6;
+  const yRes = v => maxRes === minRes ? base : base - ((v - minRes) / (maxRes - minRes)) * (base - top);
+  const bars = meses.map((m, i) => {
+    const x = i * slot + slot / 2;
+    const he = (m.ent / maxBar) * (base - top), hs = (m.sai / maxBar) * (base - top);
+    return `<rect x="${x - 13}" y="${base - he}" width="11" height="${he}" rx="3" fill="#10B981"><title>${m.rot} entradas ${money(m.ent)}</title></rect><rect x="${x + 2}" y="${base - hs}" width="11" height="${hs}" rx="3" fill="#EF4444"><title>${m.rot} saídas ${money(m.sai)}</title></rect><text x="${x}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#94A3B8" font-weight="700">${m.rot}</text>`;
+  }).join('');
+  const pts = meses.map((m, i) => (i * slot + slot / 2) + ',' + yRes(m.res)).join(' ');
+  const dots = meses.map((m, i) => `<circle cx="${i * slot + slot / 2}" cy="${yRes(m.res)}" r="3.5" fill="#8B5CF6" stroke="#fff" stroke-width="1.5"><title>${m.rot} resultado ${money(m.res)}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Evolução de entradas, saídas e resultado dos últimos 6 meses"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#94A3B8" stroke-opacity=".35"/>${bars}<polyline points="${pts}" fill="none" stroke="#8B5CF6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+}
+
+const MARCO_ZERO_RESUMO = { saldoPF: 248.35, saldoPJ: 14444.85, prolaboreUsado: 345, gastosEvitaveis: 195.9, aPagarPF: 3020.71, projecaoPF: -117.36, pjEntradas: 14796.85, pjSaidas: 7, pjProlabore: 345, invAReceber: 1430 };
+
+window.resumoEstadoAtual = function(ym) {
+  ym = ym || todayISO().slice(0, 7);
+  const d = calcDiarioMes(ym);
+  const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  return {
+    saldoPF: r2(d.saldoPF),
+    saldoPJ: r2(d.saldoPJ),
+    prolaboreUsado: r2(d.cn.prolabore),
+    gastosEvitaveis: r2(d.teto.evitavel || 0),
+    aPagarPF: r2(d.aPagarPF),
+    projecaoPF: r2(d.projecaoPF),
+    pjEntradas: r2(d.cn.ent),
+    pjSaidas: r2(d.cn.saiOp),
+    pjProlabore: r2(d.cn.prolabore),
+    invAReceber: r2(d.invAReceber)
+  };
+};
+
+window.gerarRelatorioTexto = function(ym) {
+  ym = ym || todayISO().slice(0, 7);
+  const d = calcDiarioMes(ym);
+  const metas = getMetasCapital();
+  const atual = resumoEstadoAtual(ym);
+  const base = MARCO_ZERO_RESUMO;
+  const ultimo = (db.relatorioUltimoResumo && typeof db.relatorioUltimoResumo === 'object') ? db.relatorioUltimoResumo : base;
+  const num = v => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const delta = v => ((Number(v) || 0) >= 0 ? 'mais ' : 'menos ') + num(Math.abs(Number(v) || 0));
+  const hojeTxt = new Date().toLocaleDateString('pt-BR');
+
+  const apontamentos = [];
+  if (atual.projecaoPF < 0) apontamentos.push('Atenção na projeção pessoal: com as contas da agenda e cartões, a projeção está negativa em ' + num(atual.projecaoPF) + ' reais.');
+  if (atual.saldoPJ < base.saldoPJ) apontamentos.push('Atenção no capital de giro: está ' + num(base.saldoPJ - atual.saldoPJ) + ' reais abaixo do marco zero de 12 de dezembro.');
+  if (atual.saldoPJ < (ultimo.saldoPJ || 0)) apontamentos.push('O capital de giro caiu ' + num((ultimo.saldoPJ || 0) - atual.saldoPJ) + ' reais em relação ao último backup registrado.');
+  if (atual.saldoPF < base.saldoPF) apontamentos.push('O saldo pessoal está ' + num(base.saldoPF - atual.saldoPF) + ' reais abaixo do marco zero de 12 de dezembro.');
+  if (atual.prolaboreUsado >= d.teto.limit) apontamentos.push('Atenção no pró-labore: o teto de ' + num(d.teto.limit) + ' reais foi atingido.');
+  else if (atual.prolaboreUsado >= d.teto.alerta) apontamentos.push('Atenção no pró-labore: passou do alerta de ' + num(d.teto.alerta) + ' reais, de um teto de ' + num(d.teto.limit) + ' reais.');
+  if (!apontamentos.length) apontamentos.push('Sem apontamentos críticos neste relatório.');
+
+  const capsula = {
+    regras: {
+      marcoZeroFixo: '2026-12-12',
+      formatoRelatorio: 'Gerar arquivo .txt único ao baixar, com leitura humana espaçada no início, aviso claro de corte para código de IA e cápsula técnica estruturada ao final.',
+      gatilhosAprofundamento: ['vamos aprofundar', 'pode se aprofundar', 'aprofunde', 'avance', 'ignore o relatório e aprofunde'],
+      comparacao: 'Cruzar o estado atual do sistema com o marco zero de 12/12/2026 e com o último backup registrado, mostrando evolução acumulada e mudanças do período.',
+      apontamentos: [
+        'Apontar queda de capital, saldo ou projeção em relação ao marco zero ou último backup.',
+        'Apontar subida ou injeção de capital e separar entradas operacionais/investimentos de ajustes ou transferências.',
+        'Apontar consumo de pró-labore (teto R$ 3.000, alerta R$ 1.700) e gastos evitáveis (valor e frequência no mês).',
+        'Apontar pressão de agenda e cartões na projeção futura.'
+      ]
+    },
+    marcoZeroResumo: base,
+    ultimoBackupResumo: ultimo,
+    estadoAtualResumo: atual,
+    dadosAtuais: JSON.parse(JSON.stringify(db))
+  };
+
+  const linhas = [
+    'Relatório do Diário de Bordo, gerado em ' + hojeTxt + '.',
+    '',
+    'Na conta pessoal, o saldo atual é de ' + num(atual.saldoPF) + ' reais. Em comparação ao marco zero de 12 de dezembro, a variação é de ' + delta(atual.saldoPF - base.saldoPF) + ' reais. Em relação ao último backup registrado, a variação é de ' + delta(atual.saldoPF - (ultimo.saldoPF || 0)) + ' reais. A projeção pessoal com contas futuras é de ' + num(atual.projecaoPF) + ' reais, com ' + num(atual.aPagarPF) + ' reais a pagar na agenda e cartões.',
+    '',
+    'O pró-labore recebido no mês está em ' + num(atual.prolaboreUsado) + ' reais, de um teto de ' + num(d.teto.limit) + ' reais. Os gastos evitáveis estão em ' + num(atual.gastosEvitaveis) + ' reais, em ' + (d.teto.evitavelCount || 0) + ' ocorrência(s) no mês. Os investimentos previstos a receber somam ' + num(atual.invAReceber) + ' reais.',
+    '',
+    'Na empresa, o capital de giro está em ' + num(atual.saldoPJ) + ' reais. Em comparação ao marco zero de 12 de dezembro, a variação é de ' + delta(atual.saldoPJ - base.saldoPJ) + ' reais. Em relação ao último backup registrado, a variação é de ' + delta(atual.saldoPJ - (ultimo.saldoPJ || 0)) + ' reais. Faltam ' + num(Math.max(0, metas.meta1 - atual.saldoPJ)) + ' reais para a meta 1 de ' + num(metas.meta1) + ' reais.',
+    '',
+    'Apontamentos: ' + apontamentos.join(' '),
+    '',
+    'Atenção: os próximos caracteres são código de IA. Fim da leitura comum.',
+    '',
+    '--- CAPSULA_IA_INICIO ---',
+    JSON.stringify(capsula),
+    '--- CAPSULA_IA_FIM ---'
+  ];
+  return linhas.join('\n');
+};
+
+window.baixarRelatorioIA = function() {
+  window.closeMenu();
+  const ym = todayISO().slice(0, 7);
+  const texto = gerarRelatorioTexto(ym);
+  const fileName = 'relatorio_diario_bordo_' + todayISO() + '.txt';
+  const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 400);
+  db.relatorioUltimoResumo = resumoEstadoAtual(ym);
+  persistDB();
+  showToast('Relatório baixado!');
+};
+
 // ===== FECHAMENTO =====
 window.calcFechamento = function(ym) {
   const doMes = t => String(t.date || '').slice(0, 7) === ym;
@@ -3165,17 +3406,32 @@ window.calcFechamento = function(ym) {
 };
 
 window.fecharMes = function(ym) {
-  askAppConfirm('Fechar Mês', `Congelar o mês ${ym.slice(5, 7)}/${ym.slice(0, 4)}? Lançamentos desse mês não poderão mais ser excluídos, apenas estornados.`, false).then(ok => {
+  askAppConfirm('Fechar Mês', `Fechar o caixa de ${ym.slice(5, 7)}/${ym.slice(0, 4)}? O mês fica guardado no histórico e o mês seguinte começa zerado nos contadores (saldos e capital continuam). Lançamentos do mês fechado não poderão ser excluídos, apenas estornados.`, false).then(ok => {
     if (!ok) return;
     if (!db.fechamentos) db.fechamentos = {};
-    db.fechamentos[ym] = { closedAt: new Date().toISOString(), resumo: calcFechamento(ym) };
-    persistDB(); desenhaFechamento(); showToast('Mês fechado!');
+    db.fechamentos[ym] = {
+      closedAt: new Date().toISOString(),
+      resumo: calcFechamento(ym),
+      diario: JSON.parse(JSON.stringify(calcDiarioMes(ym))),
+      metas: getMetasCapital()
+    };
+    persistDB();
+    const [ano, mes] = ym.split('-').map(Number);
+    const prox = new Date(ano, mes, 1);
+    const proxYm = prox.getFullYear() + '-' + String(prox.getMonth() + 1).padStart(2, '0');
+    const sel = document.getElementById('fechMesSel');
+    if (sel) sel.value = proxYm;
+    desenhaFechamento();
+    renderAll();
+    showToast('Mês fechado! ' + proxYm.slice(5, 7) + '/' + proxYm.slice(0, 4) + ' começa zerado.');
   });
 };
 
 window.openFechamento = function() {
+  if (!window.fechTab) window.fechTab = 'pf';
   const d0Ym = getDataZero() ? getDataZero().slice(0, 7) : '';
   const ms = new Set([todayISO().slice(0, 7)]);
+  Object.keys(db.fechamentos || {}).forEach(y => { if (y.length === 7) ms.add(y); });
   db.txs.filter(isTxVisibleD0).forEach(t => { const y = String(t.date || '').slice(0, 7); if (y.length === 7 && (!d0Ym || y >= d0Ym)) ms.add(y); });
   (db.orders || []).filter(isOrderVisibleD0).forEach(o => { const y = String(o.saida || o.date || '').slice(0, 7); if (y.length === 7 && (!d0Ym || y >= d0Ym)) ms.add(y); });
   const msArr = [...ms].sort().reverse();
@@ -3188,77 +3444,147 @@ window.openFechamento = function() {
   document.getElementById('fechamentoModal').classList.remove('hidden');
 };
 
+window.setFechTab = function(tab) {
+  window.fechTab = tab === 'pj' ? 'pj' : 'pf';
+  desenhaFechamento();
+};
+
 window.desenhaFechamento = function() {
   const el = document.getElementById('fechMesSel');
-  const ym = el ? el.value : todayISO().slice(0, 7);
-  const f = calcFechamento(ym);
+  const ym = (el && el.value) ? el.value : todayISO().slice(0, 7);
   const bd = document.getElementById('fechBody');
   if (!bd) return;
+  if (!window.fechTab) window.fechTab = 'pf';
+  const tab = window.fechTab;
   const mesTxt = ym.slice(5, 7) + '/' + ym.slice(0, 4);
-  const semMov = f.nPed === 0 && f.despOp === 0 && f.retiradaDono === 0;
-  const fechado = !!(db.fechamentos && db.fechamentos[ym]);
-  const L = (rot, val, cls) => `<div class="flex justify-between"><span class="${cls || 'text-slate-500'}">${rot}</span><span class="font-black num-align">${money(val)}</span></div>`;
+  const snap = (db.fechamentos && db.fechamentos[ym]) || null;
+  const d = (snap && snap.diario) ? snap.diario : calcDiarioMes(ym);
+  const f = (snap && snap.resumo) ? snap.resumo : calcFechamento(ym);
+  const metas = (snap && snap.metas) ? snap.metas : getMetasCapital();
+  const fechado = !!snap;
+  const card = 'bg-white dark:bg-[#151A24] border border-slate-200/70 dark:border-[#232A3B] rounded-[20px] p-4';
+  const secTitle = 'text-sm font-extrabold text-slate-900 dark:text-white mb-3';
 
   let h = fechado
-    ? `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-between"><span>🔒 Mês ${mesTxt} fechado</span><span class="text-[10px]">somente estorno</span></div>`
-    : `<button type="button" onclick="fecharMes('${esc(ym)}')" class="w-full mb-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar Mês ${mesTxt}</button>`;
+    ? `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-between"><span>🔒 Mês ${mesTxt} fechado · histórico</span><span class="text-[10px]">somente estorno</span></div>`
+    : `<button type="button" onclick="fecharMes('${esc(ym)}')" class="w-full mb-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-violet-600 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar Mês ${mesTxt}</button>`;
 
-  if (semMov) {
-    h += `<p class="text-center text-xs font-bold text-amber-600 py-6">Sem movimento em ${mesTxt}.</p>`;
+  h += `<div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-100 dark:bg-[#151A24] border border-slate-200 dark:border-[#232A3B] mb-3" role="tablist" aria-label="Pessoal ou Empresa">
+    <button type="button" onclick="setFechTab('pf')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pf' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pf' ? 'background:#8B5CF6' : ''}">Pessoal (PF)</button>
+    <button type="button" onclick="setFechTab('pj')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pj' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pj' ? 'background:#8B5CF6' : ''}">Empresa (PJ)</button>
+  </div>`;
+
+  if (tab === 'pf') {
+    const projCor = d.projecaoPF >= 0 ? 'color:#10B981;background:rgba(16,185,129,.12)' : 'color:#EF4444;background:rgba(239,68,68,.12)';
+    h += `<div class="rounded-[20px] p-5 text-white relative overflow-hidden mb-3" style="background:linear-gradient(160deg,#1A2235 0%,#151A24 100%);border:1px solid #232A3B">
+      <p class="text-[11px] font-bold uppercase tracking-[.08em] text-slate-400">Capital em Conta (Pessoa Física)</p>
+      <p class="text-4xl font-extrabold tracking-tight mt-1.5">${money(d.saldoPF)}</p>
+      <p class="inline-block text-xs font-semibold px-2.5 py-1 rounded-xl mt-2" style="${projCor}">Projeção c/ futuras: ${money(d.projecaoPF)}</p>
+      <div class="flex justify-around gap-3 mt-5 pt-4" style="border-top:1px solid #232A3B">
+        <div class="text-center"><p class="text-[11px] text-slate-400">↓ A Receber da PJ</p><p class="text-sm font-extrabold text-emerald-500 mt-0.5">${money(d.faltaReceberPJ)}</p></div>
+        <div class="text-center"><p class="text-[11px] text-slate-400">↑ A Pagar (Agenda)</p><p class="text-sm font-extrabold text-rose-500 mt-0.5">${money(d.aPagarPF)}</p></div>
+      </div>
+    </div>`;
+
+    const proPct = d.teto.limit > 0 ? (d.cn.prolabore / d.teto.limit) * 100 : 0;
+    const alertaPct = d.teto.limit > 0 ? (d.teto.alerta / d.teto.limit) * 100 : 0;
+    const evitPct = d.teto.evitavelPct || 0;
+    h += `<div class="${card} grid gap-4 mb-3">`
+      + diarioBarHTML('Teto Pró-labore (' + money(d.teto.limit) + ')', '<span style="color:#EF4444">Alerta em ' + money(d.teto.alerta) + '</span>', proPct, '#10B981', 'Recebido: <strong class="text-slate-700 dark:text-slate-200">' + money(d.cn.prolabore) + '</strong>', 'Falta: <strong class="text-slate-700 dark:text-slate-200">' + money(d.faltaReceberPJ) + '</strong>', alertaPct)
+      + diarioBarHTML('Gastos Evitáveis Marcados (Mês)', (d.teto.evitavelCount || 0) + 'x no mês', evitPct, '#F59E0B', 'Marcado: <strong class="text-slate-700 dark:text-slate-200">' + money(d.teto.evitavel || 0) + '</strong>', Math.round(evitPct) + '% do teto · total ' + d.teto.pct + '%')
+      + `</div>`;
+
+    const byCat = {};
+    d.teto.itens.forEach(t => { const k = t.cat || 'Gasto'; byCat[k] = (byCat[k] || 0) + (Number(t.amount) || 0); });
+    const palette = ['#8B5CF6', '#3B82F6', '#F59E0B', '#10B981', '#EF4444', '#06B6D4', '#EC4899'];
+    const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value], i) => ({ label, value, color: palette[i % palette.length] }));
+    h += `<div class="${card} mb-3"><h2 class="${secTitle}">Para onde foi o dinheiro (Mês)</h2>` + diarioDonutHTML(entries, 'Gastos', 'Sem gastos pessoais neste mês.') + `</div>`;
+
+    if ((db.cards || []).length) {
+      h += `<div class="${card} mb-3"><h2 class="${secTitle}">Cartões de Crédito</h2><div class="grid gap-3">`
+        + db.cards.map(c => {
+            const lim = Number(c.limit) || 0, bill = Number(c.bill) || 0;
+            const pct = lim > 0 ? (bill / lim) * 100 : 0;
+            return diarioBarHTML(esc(c.name) + ' · vence dia ' + esc(c.dueDay || '—'), Math.round(pct) + '%', pct, '#EF4444', 'Fatura: <strong class="text-slate-700 dark:text-slate-200">' + money(bill) + '</strong>', 'Limite: ' + money(lim));
+          }).join('')
+        + `</div></div>`;
+    }
+
+    const invList = (db.inv || []).filter(i => i.status !== 'recebido');
+    h += `<div class="${card}"><h2 class="${secTitle}">Extratos</h2>
+      <details class="border-b border-slate-200 dark:border-[#232A3B] py-2"><summary class="text-[13px] font-bold text-slate-800 dark:text-white cursor-pointer">Movimentação Efetivada</summary><div class="pt-2">${diarioTxListHTML(d.pfPaid, 'Nenhuma movimentação neste mês.')}</div></details>
+      <details class="border-b border-slate-200 dark:border-[#232A3B] py-2"><summary class="text-[13px] font-bold text-slate-800 dark:text-white cursor-pointer">Próximas Contas (Agenda)</summary><div class="pt-2">${diarioTxListHTML(d.pfPending, 'Nenhuma conta futura pendente.')}</div></details>
+      <details class="py-2"><summary class="text-[13px] font-bold text-slate-800 dark:text-white cursor-pointer">Investimentos a Receber</summary><div class="pt-2">${invList.length ? invList.map(i => `<div class="flex justify-between items-center gap-2 py-2 border-b border-dashed border-slate-200 dark:border-[#232A3B] last:border-b-0"><div class="min-w-0"><p class="text-[13px] font-bold text-slate-800 dark:text-white truncate">📦 ${esc(i.nome)}</p><p class="text-[11px] text-slate-400">Capital ${money(i.capital)} · Margem ${money(i.margemPrevista)}</p></div><span class="text-[13px] font-extrabold text-emerald-500 shrink-0">+ ${money(i.aReceber)}</span></div>`).join('') : '<p class="text-[11px] text-slate-400 py-1">Nenhum investimento a receber.</p>'}</div></details>
+    </div>`;
   } else {
-    h += `<div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs num-align">`;
-    h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 mb-1">Resultado do Negócio · ${mesTxt}</p>`;
-    h += L('Receita Bruta', f.recBruta);
-    h += L('(−) Frete', f.frete);
-    h += L('(=) Receita Líquida', f.recLiq, 'font-bold text-slate-700 dark:text-slate-200');
-    h += L('(−) Despesas Operacionais', f.despOp);
-    h += `<div class="flex justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700"><span class="font-bold">(=) Lucro Líquido</span><span class="font-black num-align ${f.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(f.lucro)}</span></div>`;
-    h += `<div class="flex justify-between"><span class="text-slate-500">Margem</span><span class="font-bold num-align">${f.margem}%</span></div>`;
-    h += `</div>`;
+    const faltaTxt = d.saldoPJ < metas.meta1
+      ? 'Faltam ' + money(metas.meta1 - d.saldoPJ) + ' para a Meta 1'
+      : (d.saldoPJ < metas.meta2 ? 'Faltam ' + money(metas.meta2 - d.saldoPJ) + ' para a Meta 2' : 'Meta 2 atingida 🎉');
+    h += `<div class="rounded-[20px] p-5 text-white relative overflow-hidden mb-3" style="background:linear-gradient(135deg,#8B5CF6 0%,#6D28D9 100%);box-shadow:0 8px 20px rgba(139,92,246,.25)">
+      <p class="text-[11px] font-bold uppercase tracking-[.08em] text-white/80">Capital de Giro (Caixa Econômica)</p>
+      <p class="text-4xl font-extrabold tracking-tight mt-1.5">${money(d.saldoPJ)}</p>
+      <p class="inline-block text-xs font-semibold px-2.5 py-1 rounded-xl bg-white/20 mt-2">${faltaTxt}</p>
+    </div>`;
+
+    const box = (rot, val, cor) => `<div class="bg-slate-50 dark:bg-[#0B0E14] border border-slate-200/70 dark:border-[#232A3B] rounded-xl p-3 min-w-0"><p class="text-[10px] uppercase font-bold text-slate-500 truncate">${rot}</p><p class="text-base font-extrabold mt-1 truncate" style="color:${cor}">${money(val)}</p></div>`;
+    h += `<div class="${card} mb-3"><h2 class="${secTitle}">Resumo do Mês · ${mesTxt}</h2>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${box('Entradas', d.cn.ent, '#10B981')}
+        ${box('Saídas (Operação)', d.cn.saiOp, '#EF4444')}
+        ${box('Pró-labore Pago', d.cn.prolabore, '#EF4444')}
+        ${box('Resultado Líquido', d.cn.res, d.cn.res >= 0 ? '#10B981' : '#EF4444')}
+      </div>
+      <div class="mt-4">${diarioDonutHTML([
+        { label: 'Operação / Custos', value: d.cn.saiOp, color: '#3B82F6' },
+        { label: 'Pró-labore', value: d.cn.prolabore, color: '#8B5CF6' }
+      ], 'Saídas', 'Sem saídas do negócio neste mês.')}</div>
+    </div>`;
+
+    const metaBar = (n, meta, cor) => {
+      const pct = meta > 0 ? (d.saldoPJ / meta) * 100 : 0;
+      const rot = `Meta ${n} — ${money(meta)} <button type="button" onclick="editMetaCapital(${n})" aria-label="Ajustar Meta ${n}" title="Ajustar Meta ${n}" class="inline-flex items-center justify-center w-6 h-6 ml-1 rounded-lg bg-slate-100 dark:bg-[#0B0E14] border border-slate-200 dark:border-[#232A3B] text-[12px] cursor-pointer align-middle">⚙️</button>`;
+      return diarioBarHTML(rot, Math.round(pct) + '%', pct, cor, 'Capital atual: <strong class="text-slate-700 dark:text-slate-200">' + money(d.saldoPJ) + '</strong>', d.saldoPJ < meta ? 'Faltam ' + money(meta - d.saldoPJ) : 'Meta atingida 🎉');
+    };
+    h += `<div class="${card} grid gap-4 mb-3">${metaBar(1, metas.meta1, '#3B82F6')}${metaBar(2, metas.meta2, '#10B981')}</div>`;
+
+    h += `<div class="${card} mb-3"><div class="flex items-center justify-between gap-2 mb-1"><h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Evolução do Negócio · 6 meses</h2><p class="text-[10px] font-bold text-slate-400 shrink-0"><span style="color:#10B981">■</span> Entradas <span style="color:#EF4444">■</span> Saídas <span style="color:#8B5CF6">—</span> Resultado</p></div>${diarioEvolucaoHTML(ym)}</div>`;
+
+    const L = (rot, val, cls) => `<div class="flex justify-between gap-2"><span class="${cls || 'text-slate-500'}">${rot}</span><span class="font-black num-align">${money(val)}</span></div>`;
+    h += `<div class="${card} mb-3"><h2 class="${secTitle}">Fechamento do Mês · ${mesTxt}</h2><div class="space-y-1.5 text-xs num-align">
+      ${L('Pedidos no mês', f.nPed)}
+      ${L('Receita Bruta', f.recBruta)}
+      ${L('(−) Frete', f.frete)}
+      ${L('(=) Receita Líquida', f.recLiq, 'font-bold text-slate-700 dark:text-slate-200')}
+      ${L('(−) Despesas do Negócio', f.despOp)}
+      <div class="flex justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-[#232A3B]"><span class="font-bold">(=) Lucro Líquido</span><span class="font-black num-align ${f.lucro >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${money(f.lucro)}</span></div>
+      <div class="flex justify-between gap-2"><span class="text-slate-500">Margem</span><span class="font-bold num-align">${f.margem}%</span></div>
+      ${f.retiradaDono > 0 ? L('Retirada do Dono · Pró-labore', f.retiradaDono, 'text-amber-500 font-semibold') : ''}
+    </div>`;
 
     const cats = Object.keys(f.cat).sort((a, b) => f.cat[b].v - f.cat[a].v);
     if (cats.length) {
-      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 mt-4 mb-1.5">Despesas do Mês · toque para detalhar</p>`;
-      h += `<div class="space-y-1.5 text-xs num-align">`;
-      h += cats.map(k => `<button type="button" data-ym="${esc(ym)}" data-cat="${esc(k)}" onclick="openCatDetalhe(this.dataset.ym,this.dataset.cat)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/20 active:scale-[0.99] transition cursor-pointer"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span><span class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(k)}</span><span class="px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold shrink-0">${f.cat[k].n}</span></div><div class="flex items-center gap-1.5 shrink-0"><span class="font-black text-rose-500">${money(f.cat[k].v)}</span><span class="text-indigo-500 font-black text-sm">›</span></div></button>`).join('');
-      h += `</div>`;
-    }
-
-    if (db.cards.length) {
-      h += `<div class="qr-subbox rounded-xl p-3 mt-4 space-y-1.5 text-[11px] num-align">`;
-      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-500 mb-1">Cartão de Crédito · informativo</p>`;
-      h += db.cards.map(c => {
-        const lim = Number(c.limit || 0), bill = Number(c.bill || 0);
-        const pct = lim > 0 ? Math.round((bill / lim) * 100) : 0;
-        const disp = Math.max(0, lim - bill);
-        return `<div class="flex justify-between gap-2 py-1 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0"><span class="font-semibold">${esc(c.name)}</span><span class="text-right"><b>${money(bill)}</b> / ${money(lim)} · ${pct}%<br><span class="text-slate-400">disp ${money(disp)}</span></span></div>`;
-      }).join('');
-      h += `</div>`;
-    }
-
-    const teto = calcTeto(ym);
-    h += `<div class="qr-subbox rounded-xl p-3 mt-3 space-y-1 text-[11px] num-align">`;
-    h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pessoal · fora do negócio</p>`;
-    h += `<div class="flex justify-between"><span class="text-slate-500">Cartão + outras</span><span class="font-bold">${money(teto.consumo)}</span></div><div class="flex justify-between"><span class="text-slate-500">Teto consumido</span><span class="font-bold">${money(teto.consumo)} de ${money(teto.limit)}</span></div>`;
-    h += `</div>`;
-
-    if (f.retiradaDono > 0) {
-      h += `<div class="qr-subbox rounded-xl p-3 mt-3 text-[11px] num-align">`;
-      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-500 mb-1">Retirada do Dono · Pró-labore</p>`;
-      h += `<div class="flex justify-between"><span class="text-slate-500">Abatido nas despesas operacionais</span><span class="font-black text-slate-900 dark:text-white">${money(f.retiradaDono)}</span></div>`;
-      h += `</div>`;
+      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-violet-500 mt-4 mb-1.5">Despesas do Mês · toque para detalhar</p><div class="space-y-1.5 text-xs num-align">`
+        + cats.map(k => `<button type="button" data-ym="${esc(ym)}" data-cat="${esc(k)}" onclick="openCatDetalhe(this.dataset.ym,this.dataset.cat)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 hover:bg-violet-500/20 transition cursor-pointer"><span class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#8B5CF6"></span><span class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(k)}</span><span class="px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-500 text-[10px] font-extrabold shrink-0">${f.cat[k].n}</span></span><span class="font-black text-rose-500 shrink-0">${money(f.cat[k].v)} <span class="text-violet-500">›</span></span></button>`).join('')
+        + `</div>`;
     }
 
     const rank = getRanking(ym);
     if (rank.length) {
-      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 mt-4 mb-1.5">Ranking do Mês · toque para abrir</p><div class="space-y-1.5 text-xs num-align">`;
-      h += rank.slice(0, 8).map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl qr-subbox hover:bg-indigo-500/10 transition cursor-pointer"><span class="font-semibold truncate"><b class="text-indigo-500 mr-1.5">${i + 1}.</b>${esc(c.name)}</span><div class="flex items-center gap-1.5 shrink-0"><span class="font-black text-emerald-600">${money(c.lucro)}</span><span class="text-slate-400 font-black">›</span></div></button>`).join('');
-      h += `</div>`;
+      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 mt-4 mb-1.5">Ranking do Mês · toque para abrir</p><div class="space-y-1.5 text-xs num-align">`
+        + rank.slice(0, 8).map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0E14] border border-slate-200/70 dark:border-[#232A3B] hover:bg-violet-500/10 transition cursor-pointer"><span class="font-semibold truncate"><b class="text-violet-500 mr-1.5">${i + 1}.</b>${esc(c.name)}</span><span class="font-black text-emerald-500 shrink-0">${money(c.lucro)} <span class="text-slate-400">›</span></span></button>`).join('')
+        + `</div>`;
     }
+    h += `</div>`;
+
+    h += `<div class="${card}"><h2 class="${secTitle}">Movimentação PJ</h2>
+      <details class="border-b border-slate-200 dark:border-[#232A3B] py-2"><summary class="text-[13px] font-bold text-slate-800 dark:text-white cursor-pointer">Extrato do Mês</summary><div class="pt-2">${diarioTxListHTML(d.pjPaid, 'Nenhuma movimentação PJ neste mês.')}</div></details>
+      <details class="py-2"><summary class="text-[13px] font-bold text-slate-800 dark:text-white cursor-pointer">Próximas Contas PJ</summary><div class="pt-2">${diarioTxListHTML(d.pjPending, 'Nenhuma conta futura pendente.')}</div></details>
+    </div>`;
   }
 
   bd.innerHTML = h;
 };
+
 
 // ===== DETALHE UNIFICADO =====
 window.openDetalhe = function({ titulo, subtitulo, linhas, extras }) {
@@ -3474,7 +3800,7 @@ function renderAll() {
 
   const t = calcTeto();
   const fab = document.getElementById('qrPctFab');
-  if (fab) { fab.textContent = t.pct + '%'; fab.style.background = t.cor; }
+  if (fab) { fab.textContent = t.pct + '%'; fab.style.background = t.cor; fab.title = 'Teto de gasto: ' + t.pct + '% no total (essencial ' + (t.essencialPct || 0) + '% + evitável ' + (t.evitavelPct || 0) + '%)'; fab.setAttribute('aria-label', fab.title); }
 
   const bellItems = getActiveBellNotifs();
   const notifBadge = document.getElementById('notif-badge');
@@ -3675,10 +4001,18 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
     if (isDup && !desc.startsWith('[Repetido]')) desc = `[Repetido] ${desc}`;
 
     let cat = 'A Classificar';
+    const inferCat = () => {
+      const t = rawLow;
+      if (/muffato|supermercado|mercado|atacad|hortifruti|padaria/.test(t)) return 'Mercado';
+      if (/99 tecnologia|uber|99pay|transporte|combust|posto /.test(t)) return 'Transporte';
+      if (/farmacia|farmácia|drogaria|hospital|clinica|clínica/.test(t)) return 'Saúde';
+      if (/cinema|shopping|restaurante|japones|japonês|sushi|ifood|lazer/.test(t)) return 'Lazer';
+      return 'Gasto';
+    };
     if (learnedRule && !isDup) {
-      cat = learnedRule.cat || (type === 'income' ? 'Outras Receitas' : (targetAccountId === 'caixa' ? 'Operação' : 'Gasto'));
+      cat = learnedRule.cat || (type === 'income' ? 'Outras Receitas' : (targetAccountId === 'caixa' ? 'Operação' : inferCat()));
     } else if (!isTriagem) {
-      cat = type === 'income' ? 'Outras Receitas' : 'Gasto';
+      cat = type === 'income' ? 'Outras Receitas' : inferCat();
       if (accountId === 'caixa' && type === 'expense') cat = 'Operação';
     }
 
@@ -3802,11 +4136,21 @@ function initPullToRefresh() {
   const icon = indicator?.querySelector('svg');
   if (!indicator || !icon) return;
   let startY = null, lastY = null, pulling = false;
-  const threshold = 55;
-  const deadZone = 10;
+  const threshold = 75;
+  const deadZone = 16;
+
+  const reset = () => {
+    startY = null; lastY = null; pulling = false;
+    indicator.classList.remove('active', 'loading');
+    indicator.style.transform = 'translateX(-50%) translateY(-60px)';
+    indicator.style.opacity = '';
+    icon.classList.remove('ptr-spinning');
+    icon.style.transform = 'rotate(0deg)';
+  };
 
   document.addEventListener('touchstart', e => {
-    const inModal = e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"], input, textarea, select');
+    const anyModalOpen = !!document.querySelector('[id$="Modal"]:not(.hidden)');
+    const inModal = anyModalOpen || (e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"], [id$="Modal"], input, textarea, select'));
     const topY = window.scrollY || document.documentElement.scrollTop || 0;
     if (!inModal && topY <= 3 && e.touches?.length === 1) {
       startY = e.touches[0].clientY;
@@ -3821,10 +4165,12 @@ function initPullToRefresh() {
   document.addEventListener('touchmove', e => {
     if (startY === null || !e.touches?.length || e.touches.length > 1) return;
     const topY = window.scrollY || document.documentElement.scrollTop || 0;
-    if (topY > 3) { startY = null; pulling = false; return; }
+    if (topY > 3) { reset(); return; }
     lastY = e.touches[0].clientY;
     const dist = lastY - startY;
     if (dist > deadZone) {
+      // A tela fica fixa; só a bolinha do indicador desce.
+      if (e.cancelable) e.preventDefault();
       pulling = true;
       const eff = dist - deadZone;
       const p = Math.min(1, eff / threshold);
@@ -3832,30 +4178,28 @@ function initPullToRefresh() {
       indicator.style.transform = `translateX(-50%) translateY(${Math.min(64, eff * 0.65 - 20)}px)`;
       indicator.style.opacity = String(Math.max(0.35, p));
       icon.style.transform = `rotate(${p * 180}deg)`;
+    } else if (pulling) {
+      reset();
     }
-  }, { passive: true });
+  }, { passive: false });
 
-  document.addEventListener('touchend', () => {
+  const finish = () => {
     if (startY === null) return;
     const dist = (lastY ?? startY) - startY;
     const wasPulling = pulling;
+    if (!wasPulling || dist < threshold + deadZone) { reset(); return; }
     startY = null; lastY = null; pulling = false;
-
-    if (!wasPulling || dist < threshold) {
-      indicator.classList.remove('active', 'loading');
-      indicator.style.transform = 'translateX(-50%) translateY(-60px)';
-      indicator.style.opacity = '';
-      icon.style.transform = 'rotate(0deg)';
-      return;
-    }
-
     indicator.classList.remove('active');
     indicator.classList.add('loading');
     icon.classList.add('ptr-spinning');
     indicator.style.transform = 'translateX(-50%) translateY(20px)';
     indicator.style.opacity = '1';
     setTimeout(() => { location.reload(); }, 280);
-  }, { passive: true });
+  };
+  document.addEventListener('touchend', finish, { passive: true });
+  document.addEventListener('touchcancel', reset, { passive: true });
+  window.addEventListener('blur', reset);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') reset(); });
 }
 
 // ===== BOOT =====
@@ -3906,3 +4250,4 @@ function initApp() {
 </script>
 </body>
 </html>
+</body>
