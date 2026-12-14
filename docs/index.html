@@ -12,13 +12,13 @@
 <script>
 if (typeof tailwind !== "undefined") tailwind.config = {
   darkMode: 'class',
-  theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' } } } }
+  theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 300: '#93c5fd', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' } } } }
 };
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-.dark header.glass{background:linear-gradient(120deg,rgba(79,70,229,.30) 0%,rgba(15,23,42,.92) 55%,rgba(2,6,23,.96) 100%);border-bottom:1px solid rgba(129,140,248,.35);box-shadow:0 8px 24px rgba(49,46,129,.35)}
-#ord-list > div{border-left:4px solid #6366f1;background:rgba(99,102,241,.07);margin:8px;border-radius:14px;box-shadow:0 4px 12px rgba(15,23,42,.10)}
+.dark header.glass{background:linear-gradient(120deg,rgba(37,99,235,.30) 0%,rgba(15,23,42,.92) 55%,rgba(2,6,23,.96) 100%);border-bottom:1px solid rgba(96,165,250,.35);box-shadow:0 8px 24px rgba(30,58,138,.35)}
+#ord-list > div{border-left:4px solid #3b82f6;background:rgba(59,130,246,.07);margin:8px;border-radius:14px;box-shadow:0 4px 12px rgba(15,23,42,.10)}
 #splashR{position:fixed;inset:0;z-index:99999;background:#0F172A;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s ease}
 #splashR .sq{width:112px;height:112px;border-radius:28px;background:#00CFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,207,255,.25);animation:cairR .7s cubic-bezier(.55,.05,.9,.4) forwards,sumirR .3s ease .8s forwards}
 #splashR .s{font-size:72px;font-weight:900;color:#fff;font-family:Inter,Arial,sans-serif;line-height:1;animation:pularR 1.3s ease-in-out 1s forwards}
@@ -42,14 +42,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .dark .qr-subbox{background:#0f172a;border-color:rgba(148,163,184,.16)}
 .field{width:100%;background:#f8fafc;border:1px solid #cbd5e1;border-radius:.75rem;padding:0 1rem;font-size:.875rem;outline:none;height:46px;transition:all .2s;color:#0f172a;font-variant-numeric:tabular-nums}
 .dark .field{background:#1e293b;border-color:#334155;color:#f8fafc}
-.field:focus{border-color:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.18);background:#fff}
-.dark .field:focus{border-color:#818cf8;background:#0f172a;color:#fff}
+.field:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.18);background:#fff}
+.dark .field:focus{border-color:#60a5fa;background:#0f172a;color:#fff}
 .lbl{font-size:.65rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
 .dark .lbl{color:#94a3b8}
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:8px 4px;color:#64748b;transition:all .25s;cursor:pointer;border:none;background:transparent}
 .dark .nav-item{color:#94a3b8}
-.nav-item.active{color:#4f46e5;transform:translateY(-2px)}
-.dark .nav-item.active{color:#818cf8}
+.nav-item.active{color:#2563eb;transform:translateY(-2px)}
+.dark .nav-item.active{color:#60a5fa}
 .nav-item.active svg{stroke-width:2.5;filter:drop-shadow(0 4px 6px rgba(99,102,241,.4))}
 .scroll-x{display:flex;overflow-x:auto;gap:12px;padding-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .scroll-x::-webkit-scrollbar{display:none}
@@ -66,14 +66,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,23,42,.14);box-shadow:0 12px 28px rgba(15,23,42,.16)}
 #bottom-nav{display:none}#bottom-nav.show{display:flex}
 #ptr-indicator{position:fixed;top:10px;left:50%;transform:translateX(-50%) translateY(-60px);width:40px;height:40px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;z-index:9999;transition:transform .2s ease;pointer-events:none}
-#ptr-indicator svg{width:20px;height:20px;stroke:#4f46e5;transition:transform .2s ease}
+#ptr-indicator svg{width:20px;height:20px;stroke:#2563eb;transition:transform .2s ease}
 #ptr-indicator.active{transform:translateX(-50%) translateY(0)}
 #ptr-indicator.loading svg,.ptr-spinning{animation:spin 1s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
 #ptr-indicator{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:0;visibility:hidden}
 #ptr-indicator.active{opacity:.45;visibility:visible}
 #ptr-indicator.loading{opacity:.85;visibility:visible}
-#ptr-indicator svg{stroke:#818cf8!important;width:18px!important;height:18px!important}
+#ptr-indicator svg{stroke:#60a5fa!important;width:18px!important;height:18px!important}
 .modal-scroll::-webkit-scrollbar{width:5px}
 .modal-scroll::-webkit-scrollbar-track{background:transparent}
 .modal-scroll::-webkit-scrollbar-thumb{background:#334155;border-radius:9999px}
@@ -83,7 +83,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 #orderModal input,#orderModal select,#orderModal textarea{color-scheme:dark}
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),.dark select,.dark textarea,.dark .field,.dark .money-wrap{background-color:#020617!important;color:#f8fafc!important;border-color:#334155!important;color-scheme:dark!important}
 .dark .money-in{background-color:transparent!important;border:0!important;box-shadow:none!important}
-.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,.dark select:focus,.dark textarea:focus,.dark .field:focus{background-color:#000000!important;color:#ffffff!important;border-color:#6366f1!important}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,.dark select:focus,.dark textarea:focus,.dark .field:focus{background-color:#000000!important;color:#ffffff!important;border-color:#3b82f6!important}
 .dark input::placeholder,.dark textarea::placeholder{color:#64748b!important}
 .dark option{background-color:#020617;color:#f8fafc}
 #orderModal input:-webkit-autofill,#orderModal input:-webkit-autofill:hover,#orderModal input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #222d44 inset!important;-webkit-text-fill-color:#ffffff!important;caret-color:#ffffff!important;transition:background-color 5000s ease-in-out 0s}
@@ -103,8 +103,14 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 :where(.text-xs){font-size:.75rem;line-height:1rem}:where(.text-sm){font-size:.875rem;line-height:1.25rem}:where(.text-base){font-size:1rem;line-height:1.5rem}:where(.text-lg){font-size:1.125rem;line-height:1.75rem}
 :where(.font-bold){font-weight:700}:where(.font-extrabold){font-weight:800}:where(.font-black){font-weight:900}
 :where(.text-white){color:#fff}:where(.text-slate-400){color:#94a3b8}:where(.text-emerald-500){color:#10b981}:where(.text-rose-500){color:#f43f5e}:where(.text-sky-500){color:#0ea5e9}:where(.text-orange-500){color:#f97316}
-:where(.bg-slate-800){background-color:#1e293b}:where(.bg-slate-900){background-color:#0f172a}:where(.bg-indigo-600){background-color:#4f46e5}:where(.bg-emerald-600){background-color:#059669}
+:where(.bg-slate-800){background-color:#1e293b}:where(.bg-slate-900){background-color:#0f172a}:where(.bg-blue-600){background-color:#2563eb}:where(.bg-emerald-600){background-color:#059669}
 :where(.border){border-width:1px;border-style:solid}:where(.border-slate-700){border-color:#334155}:where(.overflow-hidden){overflow:hidden}:where(.overflow-y-auto){overflow-y:auto}
+
+html,body{height:100%;overflow:hidden;overscroll-behavior-y:none}
+body{height:100dvh;padding-bottom:0}
+header.glass{flex:0 0 auto}
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+main.no-print{padding-bottom:112px}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-200 min-h-screen flex flex-col">
@@ -118,11 +124,11 @@ setTimeout(function(){
 <div id="ptr-indicator"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg></div>
 <div id="appToast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md no-print animate-in"><div id="appToastInner" class="rounded-2xl px-4 py-3 text-xs font-bold shadow-2xl border flex items-center justify-between gap-3 bg-emerald-900 text-white border-emerald-700"><span id="appToastText">Aviso</span><button type="button" onclick="hideToast()" class="text-slate-300 hover:text-white font-black px-1.5 cursor-pointer">✕</button></div></div>
 <div id="appConfirmModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">CONFIRMAÇÃO</p><h3 id="appConfirmTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Confirmar ação?</h3><p id="appConfirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line">Deseja prosseguir?</p></div><div class="flex gap-2.5"><button type="button" onclick="resolveAppConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" id="appConfirmOkBtn" onclick="resolveAppConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer">Confirmar</button></div></div></div>
-<div id="appPromptModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[85] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">ENTRADA</p><h3 id="appPromptTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Informar</h3><p id="appPromptMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line"></p></div><input type="text" id="appPromptInput" class="field font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();resolveAppPrompt(true);}"><div class="flex gap-2.5"><button type="button" onclick="resolveAppPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" onclick="resolveAppPrompt(true)" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold cursor-pointer">OK</button></div></div></div>
+<div id="appPromptModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[85] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-5 space-y-4"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">ENTRADA</p><h3 id="appPromptTitle" class="text-base font-black text-slate-900 dark:text-white mt-1">Informar</h3><p id="appPromptMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1 whitespace-pre-line"></p></div><input type="text" id="appPromptInput" class="field font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();resolveAppPrompt(true);}"><div class="flex gap-2.5"><button type="button" onclick="resolveAppPrompt(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button><button type="button" onclick="resolveAppPrompt(true)" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold cursor-pointer">OK</button></div></div></div>
 <header class="glass sticky top-0 z-30 shadow-xs no-print">
 <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-<div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><span id="header-tab-icon-slot" class="flex items-center justify-center"></span></div>
+<div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-blue-300 flex items-center justify-center shrink-0"><span id="header-tab-icon-slot" class="flex items-center justify-center"></span></div>
 <div class="min-w-0 flex-1 pr-1"><h1 id="header-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Busca Rápida</h1><p id="header-subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Busca · Operação · Cliente · Cartão · Despesa</p></div>
 </div>
 <div class="flex items-center gap-1.5 shrink-0"><div class="relative"><button type="button" id="notif-bell-btn" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 relative cursor-pointer"><span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow-xs num-align">0</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
@@ -156,7 +162,7 @@ setTimeout(function(){
 </div>
 <div id="qrSearchMatches" class="hidden mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 space-y-1.5 num-align"></div>
 <div id="qrDynamicPanel" class="hidden qr-panel space-y-2.5">
-<div class="flex items-center justify-between gap-2"><span id="qrPanelTag" class="text-[9px] font-extrabold uppercase tracking-wider text-brand-600 dark:text-indigo-400">LANÇAMENTO</span><button type="button" onclick="closeQuickPanel()" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">Fechar</button></div>
+<div class="flex items-center justify-between gap-2"><span id="qrPanelTag" class="text-[9px] font-extrabold uppercase tracking-wider text-brand-600 dark:text-blue-400">LANÇAMENTO</span><button type="button" onclick="closeQuickPanel()" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">Fechar</button></div>
 <div id="qrTxPanel" class="hidden space-y-2">
 <div><label class="lbl">Descrição</label><input type="text" id="qrTxDesc" class="field font-semibold" placeholder="Descrição..."></div>
 <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Valor (R$)</label><div class="money-wrap"><span class="money-prefix text-xs font-extrabold text-slate-500">R$</span><input type="text" id="qrTxVal" inputmode="decimal" placeholder="0,00" class="field pl-10 font-bold"></div></div><div><label class="lbl">Conta</label><select id="qrTxAcc" class="field font-semibold py-0"></select></div></div>
@@ -177,7 +183,7 @@ setTimeout(function(){
 <div><label class="lbl">Categoria</label><select id="qrFixaCat" class="field font-semibold py-0 text-xs"><option value="Despesas Fixas">Despesas Fixas</option><option value="Aluguel">Aluguel</option><option value="Assinaturas">Assinaturas</option><option value="Saúde">Saúde</option><option value="Transporte">Transporte</option><option value="Outros">Outros</option></select></div>
 <button type="button" onclick="confirmQuickFixa()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">Salvar em Contas a Pagar</button>
 </div>
-<div id="qrObsPanel" class="hidden space-y-2"><textarea id="qrObsInput" placeholder="Escreva seu lembrete..." class="field h-20 py-2 resize-none text-xs"></textarea><button type="button" onclick="saveObs()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">Salvar Lembrete</button><div id="qrObsList" class="space-y-1.5 max-h-44 overflow-y-auto"></div></div>
+<div id="qrObsPanel" class="hidden space-y-2"><textarea id="qrObsInput" placeholder="Escreva seu lembrete..." class="field h-20 py-2 resize-none text-xs"></textarea><button type="button" onclick="saveObs()" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">Salvar Lembrete</button><div id="qrObsList" class="space-y-1.5 max-h-44 overflow-y-auto"></div></div>
 </div>
 </section>
 <div class="flex justify-center">
@@ -194,7 +200,7 @@ setTimeout(function(){
 </div>
 <div id="view-orders" class="hidden space-y-5 animate-in">
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 num-align">
-<div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><button type="button" onclick="openOrderModal()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/20 w-max cursor-pointer transition">+ Pedido</button><h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3></div>
+<div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><button type="button" onclick="openOrderModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg shadow-blue-600/20 w-max cursor-pointer transition">+ Pedido</button><h3 id="ord-count" class="card-num-boost font-black text-slate-900 dark:text-white truncate">0</h3></div>
 <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-slate-500 truncate">Investimento</p><h3 id="ord-inv" class="card-num-boost font-black text-slate-800 dark:text-slate-200 truncate">R$ 0,00</h3></div>
 <div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-brand-600 truncate">Faturamento</p><h3 id="ord-fat" class="card-num-boost font-black text-brand-600 truncate">R$ 0,00</h3></div>
 <div class="bg-gradient-to-br from-white/95 to-emerald-50/90 dark:from-slate-800/95 dark:to-emerald-900/30 p-3.5 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-xs min-w-0 h-24 flex flex-col justify-between"><p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Lucro Líq.</p><h3 id="ord-profit" class="card-num-boost font-black text-emerald-700 dark:text-emerald-400 truncate">R$ 0,00</h3></div>
@@ -293,7 +299,7 @@ setTimeout(function(){
 <div class="bg-white/90 dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-xs p-4 num-align">
 <div class="flex items-center justify-between gap-2 mb-3">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Investimentos</p>
-<button type="button" onclick="addInvestimento()" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">+ Investimento</button>
+<button type="button" onclick="addInvestimento()" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">+ Investimento</button>
 </div>
 <div class="grid grid-cols-3 gap-2 text-center items-start">
 <div><p class="text-[10px] uppercase font-bold text-slate-500">Aplicado</p><p id="adm-inv-apl" class="text-sm font-black text-slate-900 dark:text-white mt-0.5">R$ 0,00</p></div>
@@ -383,7 +389,7 @@ setTimeout(function(){
 <div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] font-bold"><span class="text-slate-400">Uso do teto (total)</span><span id="tetoPctDisplay" class="text-emerald-500">0%</span></div><div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden"><div id="tetoBar" class="bg-emerald-500 h-full rounded-full transition-all" style="width: 0%"></div></div></div>
 </div>
 <div class="qr-subbox rounded-xl p-3 space-y-2.5 text-xs">
-<div class="flex items-center justify-between"><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Gráfico de Consumo Pessoal</p><span id="tetoChartCount" class="text-[10px] font-bold text-slate-400">0 gasto(s)</span></div>
+<div class="flex items-center justify-between"><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">Gráfico de Consumo Pessoal</p><span id="tetoChartCount" class="text-[10px] font-bold text-slate-400">0 gasto(s)</span></div>
 <div id="tetoChartBars" class="space-y-2"></div>
 </div>
 <div class="qr-subbox rounded-xl p-3 space-y-2 text-xs">
@@ -437,7 +443,7 @@ setTimeout(function(){
 <div id="accountStatementModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
 <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3.5 max-h-[88vh] overflow-y-auto num-align">
 <div class="flex justify-between items-center">
-<div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">EXTRATO DA CONTA</p><h3 id="asTitle" class="font-extrabold text-slate-900 dark:text-white text-base">Conta</h3></div>
+<div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">EXTRATO DA CONTA</p><h3 id="asTitle" class="font-extrabold text-slate-900 dark:text-white text-base">Conta</h3></div>
 <button type="button" onclick="closeModal('accountStatementModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button>
 </div>
 <div class="qr-subbox rounded-xl p-3 space-y-2">
@@ -451,7 +457,7 @@ setTimeout(function(){
 </div>
 <div id="colorModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in">
 <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 max-h-[88vh] overflow-y-auto">
-<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">PERSONALIZAR COR</p><h3 id="cmTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Card</h3></div><button type="button" onclick="closeModal('colorModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button></div>
+<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">PERSONALIZAR COR</p><h3 id="cmTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Card</h3></div><button type="button" onclick="closeModal('colorModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button></div>
 <div class="qr-subbox rounded-xl p-3 space-y-2"><label class="lbl">Cor livre</label><div class="flex items-center gap-2"><input type="color" id="cmFreeColor" value="#4f46e5" class="w-12 h-10 rounded-lg border-0 bg-transparent cursor-pointer"><button type="button" onclick="applyFreeColor()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold cursor-pointer">Aplicar Cor Livre</button></div></div>
 <div class="space-y-2"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Instituições e Bandeiras</p><div id="cmPresets" class="grid grid-cols-3 gap-2"></div></div>
 <div class="flex gap-2 pt-1"><button type="button" onclick="resetCardColor()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Padrão</button><button type="button" onclick="closeModal('colorModal')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Concluir</button></div>
@@ -467,7 +473,7 @@ setTimeout(function(){
 </div>
 <div id="groupTxModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 animate-in">
 <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[85vh] overflow-y-auto num-align">
-<div class="flex justify-between items-center"><div><p id="gtxSub" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">DETALHES DO GRUPO</p><h3 id="gtxTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Lançamentos</h3></div><button type="button" onclick="closeModal('groupTxModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button></div>
+<div class="flex justify-between items-center"><div><p id="gtxSub" class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">DETALHES DO GRUPO</p><h3 id="gtxTitle" class="font-extrabold text-slate-900 dark:text-white text-sm">Lançamentos</h3></div><button type="button" onclick="closeModal('groupTxModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer">✕</button></div>
 <div id="gtxList" class="divide-y divide-slate-100 dark:divide-slate-700/50"></div>
 <button type="button" onclick="closeModal('groupTxModal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold cursor-pointer">Fechar</button>
 </div>
@@ -476,58 +482,58 @@ setTimeout(function(){
 <div id="orderModal" onclick="if(event.target.id==='orderModal')closeModal('orderModal')" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 animate-in">
 <div class="w-full max-w-md bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-slate-100">
 <div class="px-4 py-3.5 border-b border-slate-800 flex items-start justify-between gap-3 bg-[#131b2e] shrink-0">
-<div><span class="text-[11px] font-semibold tracking-wider uppercase text-indigo-400 block">Conta Travada: Caixa Econômica</span><div class="flex items-center gap-2 mt-0.5 flex-wrap"><h3 id="orderModalTitle" class="text-base sm:text-lg font-bold text-white leading-tight">Cadastro do Pedido</h3><span id="oStatusBadge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">Nasce EM ABERTO</span></div></div>
+<div><span class="text-[11px] font-semibold tracking-wider uppercase text-blue-400 block">Conta Travada: Caixa Econômica</span><div class="flex items-center gap-2 mt-0.5 flex-wrap"><h3 id="orderModalTitle" class="text-base sm:text-lg font-bold text-white leading-tight">Cadastro do Pedido</h3><span id="oStatusBadge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">Nasce EM ABERTO</span></div></div>
 <button type="button" onclick="closeModal('orderModal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0 cursor-pointer">✕</button>
 </div>
 <form id="orderForm" onsubmit="saveOrder(event)" class="p-4 space-y-3.5 overflow-y-auto modal-scroll flex-1 num-align">
 <input type="hidden" id="oEditId">
 <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-indigo-400">1. Cliente</span><span class="text-[11px] text-slate-400">Chave única</span></div>
-<div><label for="oCliente" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">Nome do Cliente <span class="text-rose-400">*</span></label><input id="oCliente" type="text" list="clientesDatalist" required placeholder="Nome exato (se vazio no ranking = Cliente)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition" /><datalist id="clientesDatalist"></datalist></div>
+<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-blue-400">1. Cliente</span><span class="text-[11px] text-slate-400">Chave única</span></div>
+<div><label for="oCliente" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">Nome do Cliente <span class="text-rose-400">*</span></label><input id="oCliente" type="text" list="clientesDatalist" required placeholder="Nome exato (se vazio no ranking = Cliente)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition" /><datalist id="clientesDatalist"></datalist></div>
 </section>
 <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-3">
-<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-indigo-400">2. Valores</span><span id="oTotalPreview" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full whitespace-nowrap">A Receber: R$ 0,00</span></div>
+<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-blue-400">2. Valores</span><span id="oTotalPreview" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full whitespace-nowrap">A Receber: R$ 0,00</span></div>
 <div class="space-y-2.5">
-<div><label for="oUSD" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">1. Valor Bruto da Mercadoria (US$)</label><input id="oUSD" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" /></div>
-<div><label for="oCot" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">2. Cotação do Dólar (R$)</label><input id="oCot" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex: 5,80" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" /></div>
+<div><label for="oUSD" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">1. Valor Bruto da Mercadoria (US$)</label><input id="oUSD" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500" /></div>
+<div><label for="oCot" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">2. Cotação do Dólar (R$)</label><input id="oCot" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex: 5,80" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500" /></div>
 <div><label for="oValorBrl" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">3. Custo / Bruto em Real (R$)</label><input id="oValorBrl" type="text" readonly value="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-[#161e30] border border-slate-700/60 text-sm text-slate-200 font-semibold cursor-default focus:outline-none" /></div>
-<div class="grid grid-cols-2 gap-2.5"><div><label for="oMargem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">4. Margem (%)</label><input id="oMargem" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Ex: 25" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" /></div><div><label for="oTotalFinal" class="block text-[11px] font-semibold uppercase text-indigo-300 mb-1">A Receber (R$)</label><input id="oTotalFinal" type="text" readonly value="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-indigo-950/35 border border-indigo-500/35 text-sm text-indigo-200 font-semibold cursor-default focus:outline-none" /></div></div>
-<div><div class="flex items-center justify-between mb-1"><label for="oFrete" class="text-[11px] font-semibold uppercase text-slate-300">5. Frete Previsto / Orçamento (R$)</label><span class="text-[10px] text-slate-400">Não entra na conta</span></div><input id="oFrete" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" /></div>
+<div class="grid grid-cols-2 gap-2.5"><div><label for="oMargem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">4. Margem (%)</label><input id="oMargem" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Ex: 25" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500" /></div><div><label for="oTotalFinal" class="block text-[11px] font-semibold uppercase text-blue-300 mb-1">A Receber (R$)</label><input id="oTotalFinal" type="text" readonly value="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-950/35 border border-blue-500/35 text-sm text-blue-200 font-semibold cursor-default focus:outline-none" /></div></div>
+<div><div class="flex items-center justify-between mb-1"><label for="oFrete" class="text-[11px] font-semibold uppercase text-slate-300">5. Frete Previsto / Orçamento (R$)</label><span class="text-[10px] text-slate-400">Não entra na conta</span></div><input id="oFrete" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500" /></div>
 </div>
 </section>
 <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-3">
-<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-indigo-400">3. Frete em Trechos & Diretrizes</span><span class="text-[10px] text-slate-400">Caixa Econômica</span></div>
+<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold tracking-wider uppercase text-blue-400">3. Frete em Trechos & Diretrizes</span><span class="text-[10px] text-slate-400">Caixa Econômica</span></div>
 <div class="p-2.5 rounded-xl bg-[#131b2e] border border-slate-700/70 space-y-2">
-<div class="grid grid-cols-2 gap-2"><div><label for="oTrechoValor" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Valor Trecho (R$)</label><input id="oTrechoValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500" /></div><div><label for="oTrechoData" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Data</label><input id="oTrechoData" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500" /></div></div>
-<div class="grid grid-cols-2 gap-2"><div><label for="oTrechoForma" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Forma</label><select id="oTrechoForma" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"><option value="Pix" selected>Pix</option><option value="Dinheiro">Dinheiro</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select></div><div><label for="oTrechoPagador" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Quem Pagou</label><select id="oTrechoPagador" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"><option value="Empresa" selected>Empresa (sai da Caixa)</option><option value="Cliente">Cliente (abate · não sai)</option></select></div></div>
-<button type="button" onclick="addFormTrecho()" class="w-full py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 text-xs font-semibold transition cursor-pointer">+ Adicionar Trecho de Frete</button>
+<div class="grid grid-cols-2 gap-2"><div><label for="oTrechoValor" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Valor Trecho (R$)</label><input id="oTrechoValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-blue-500" /></div><div><label for="oTrechoData" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Data</label><input id="oTrechoData" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-blue-500" /></div></div>
+<div class="grid grid-cols-2 gap-2"><div><label for="oTrechoForma" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Forma</label><select id="oTrechoForma" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-blue-500"><option value="Pix" selected>Pix</option><option value="Dinheiro">Dinheiro</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select></div><div><label for="oTrechoPagador" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Quem Pagou</label><select id="oTrechoPagador" class="w-full px-2.5 py-1.5 rounded-lg bg-[#222d44] border border-slate-700 text-xs text-white focus:outline-none focus:border-blue-500"><option value="Empresa" selected>Empresa (sai da Caixa)</option><option value="Cliente">Cliente (abate · não sai)</option></select></div></div>
+<button type="button" onclick="addFormTrecho()" class="w-full py-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 text-xs font-semibold transition cursor-pointer">+ Adicionar Trecho de Frete</button>
 <div id="oTrechosList" class="space-y-1.5 pt-1"></div>
 </div>
-<div class="grid grid-cols-2 gap-2"><div><label for="oFormaPag" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Pagamento Pedido</label><select id="oFormaPag" onchange="previewOrder()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500"><option value="Pix" selected>Pix</option><option value="Dinheiro">Dinheiro</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select></div><div><label for="oStatusFrete" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Status do Frete</label><select id="oStatusFrete" onchange="onFreightStatusChange()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500"><option value="Pendente" selected>Pendente</option><option value="Pago (Empresa)">Pago (Empresa)</option><option value="Pago pelo Cliente">Pago pelo Cliente</option><option value="Isento">Isento</option></select></div></div>
+<div class="grid grid-cols-2 gap-2"><div><label for="oFormaPag" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Pagamento Pedido</label><select id="oFormaPag" onchange="previewOrder()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500"><option value="Pix" selected>Pix</option><option value="Dinheiro">Dinheiro</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select></div><div><label for="oStatusFrete" class="block text-[10px] font-semibold uppercase text-slate-300 mb-1">Status do Frete</label><select id="oStatusFrete" onchange="onFreightStatusChange()" class="w-full px-3 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500"><option value="Pendente" selected>Pendente</option><option value="Pago (Empresa)">Pago (Empresa)</option><option value="Pago pelo Cliente">Pago pelo Cliente</option><option value="Isento">Isento</option></select></div></div>
 <div class="space-y-2 pt-1 border-t border-slate-700/60">
-<label class="flex items-center justify-between gap-3 cursor-pointer select-none"><span class="text-sm text-slate-200">Adiantei a Mercadoria? <span class="text-xs text-slate-400">(sai da Caixa)</span></span><input id="oAdiantouMerc" type="checkbox" onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" /></label>
+<label class="flex items-center justify-between gap-3 cursor-pointer select-none"><span class="text-sm text-slate-200">Adiantei a Mercadoria? <span class="text-xs text-slate-400">(sai da Caixa)</span></span><input id="oAdiantouMerc" type="checkbox" onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500" /></label>
 <label class="flex items-center justify-between gap-3 cursor-pointer select-none"><span class="text-sm text-slate-200">Frete Pago pelo Cliente? <span class="text-xs text-slate-400">(lucro integral)</span></span><input id="oFretePagoCliente" type="checkbox" onchange="onFreteClienteCheckChange()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" /></label>
-<label class="flex items-center justify-between gap-3 cursor-pointer select-none"><span class="text-sm text-slate-200">Lançar Pedido no Financeiro?</span><input id="oSyncFin" type="checkbox" checked onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" /></label>
+<label class="flex items-center justify-between gap-3 cursor-pointer select-none"><span class="text-sm text-slate-200">Lançar Pedido no Financeiro?</span><input id="oSyncFin" type="checkbox" checked onchange="previewOrder()" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500" /></label>
 </div>
 <div class="rounded-xl bg-[#111827] border border-slate-700/70 p-3 space-y-2 text-xs">
 <div class="flex items-center justify-between gap-2 text-slate-300"><span>Custo (<span id="oDescUsd">US$ 0,00</span> × <span id="oDescRate">0,00</span>)</span><span id="oPrevCusto" class="font-medium text-white shrink-0">R$ 0,00</span></div>
-<div class="flex items-center justify-between gap-2 text-slate-300"><span>Margem (<span id="oDescMargemPct">0</span>%)</span><span id="oPrevMargem" class="font-medium text-indigo-300 shrink-0">+ R$ 0,00</span></div>
+<div class="flex items-center justify-between gap-2 text-slate-300"><span>Margem (<span id="oDescMargemPct">0</span>%)</span><span id="oPrevMargem" class="font-medium text-blue-300 shrink-0">+ R$ 0,00</span></div>
 <div class="flex items-center justify-between gap-2 text-slate-400"><span>Frete Previsto <span class="text-[10px]">(apenas orçamento)</span></span><span id="oDescFreteOrc" class="shrink-0">R$ 0,00</span></div>
 <div class="flex items-center justify-between gap-2 text-amber-300"><span>Frete Adiantado (Caixa) <span class="text-[10px] text-slate-400">(<span id="oDescEmpCli">R$ 0,00 − R$ 0,00</span>)</span></span><span id="oPrevFreteLiq" class="font-medium shrink-0">R$ 0,00</span></div>
-<div class="pt-2 border-t border-slate-800 space-y-1.5"><div class="flex items-center justify-between gap-2"><span id="oLabelAReceber" class="font-semibold text-indigo-200">Cobrança / Caixa (Só Margem)</span><span id="oPrevFat" class="font-bold text-sm text-indigo-300 shrink-0">R$ 0,00</span></div><div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-200">Lucro Real (Margem − Frete · Histórico)</span><span id="oPrevLucro" class="font-bold text-sm text-emerald-400 shrink-0">R$ 0,00</span></div></div>
+<div class="pt-2 border-t border-slate-800 space-y-1.5"><div class="flex items-center justify-between gap-2"><span id="oLabelAReceber" class="font-semibold text-blue-200">Cobrança / Caixa (Só Margem)</span><span id="oPrevFat" class="font-bold text-sm text-blue-300 shrink-0">R$ 0,00</span></div><div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-200">Lucro Real (Margem − Frete · Histórico)</span><span id="oPrevLucro" class="font-bold text-sm text-emerald-400 shrink-0">R$ 0,00</span></div></div>
 <p class="text-[10px] text-slate-400 leading-snug">Ao finalizar em <strong>Receber</strong>, entra na Caixa o bruto da cobrança e o histórico registra o <strong>Lucro Real</strong> (já abatendo o frete adiantado).</p>
 <div id="oDescBadges" class="pt-1 flex flex-wrap gap-1.5"></div>
 </div>
 </section>
 <section class="bg-[#182135] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-<div class="flex items-center justify-between"><span class="text-xs font-bold tracking-wider uppercase text-indigo-400">4. Cidades & Saída</span><span class="text-[11px] text-slate-400">Mês = Saída</span></div>
-<div><label for="oSaida" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Data de Saída (Mês do Pedido)</label><input id="oSaida" type="date" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-indigo-500" /></div>
-<div><label for="oOrigem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Cidade de Origem (Postado)</label><input id="oOrigem" type="text" placeholder="Ex: Ciudad del Este" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" /></div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div><label for="oCidade1" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Em Trânsito</label><input id="oCidade1" type="text" placeholder="Ex: Foz do Iguaçu" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" /></div><div><label for="oCidadeEntrega" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Cidade de Destino</label><input id="oCidadeEntrega" type="text" placeholder="Ex: São Paulo SP" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" /></div></div>
+<div class="flex items-center justify-between"><span class="text-xs font-bold tracking-wider uppercase text-blue-400">4. Cidades & Saída</span><span class="text-[11px] text-slate-400">Mês = Saída</span></div>
+<div><label for="oSaida" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Data de Saída (Mês do Pedido)</label><input id="oSaida" type="date" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-blue-500" /></div>
+<div><label for="oOrigem" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Cidade de Origem (Postado)</label><input id="oOrigem" type="text" placeholder="Ex: Ciudad del Este" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" /></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div><label for="oCidade1" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Em Trânsito</label><input id="oCidade1" type="text" placeholder="Ex: Foz do Iguaçu" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" /></div><div><label for="oCidadeEntrega" class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Cidade de Destino</label><input id="oCidadeEntrega" type="text" placeholder="Ex: São Paulo SP" class="w-full px-3.5 py-2 rounded-xl bg-[#222d44] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" /></div></div>
 </section>
 </form>
 <div class="px-4 py-3 border-t border-slate-800 bg-[#131b2e] shrink-0">
-<div class="flex items-center gap-3"><button type="button" onclick="closeModal('orderModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition whitespace-nowrap cursor-pointer">Cancelar</button><button id="oSaveBtn" type="submit" form="orderForm" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition whitespace-nowrap cursor-pointer">Salvar Pedido (Em Aberto)</button></div>
+<div class="flex items-center gap-3"><button type="button" onclick="closeModal('orderModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition whitespace-nowrap cursor-pointer">Cancelar</button><button id="oSaveBtn" type="submit" form="orderForm" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-sm font-semibold shadow-lg shadow-blue-600/20 transition whitespace-nowrap cursor-pointer">Salvar Pedido (Em Aberto)</button></div>
 <p class="mt-2 text-[11px] text-center text-slate-400">Nasce em A Receber · Finaliza só no botão <strong>Receber</strong> quando entregue e pago.</p>
 </div>
 </div>
@@ -545,7 +551,7 @@ setTimeout(function(){
 <div class="p-4 space-y-2 num-align">
 <label class="block w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📥 Importar<input type="file" accept=".json" onchange="importJSON(event);closeModal('settingsModal')" class="hidden"></label>
 <button type="button" onclick="exportJSON();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📤 Exportar</button>
-<button type="button" onclick="baixarRelatorioIA();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold cursor-pointer">📄 Baixar relatório</button>
+<button type="button" onclick="baixarRelatorioIA();closeModal('settingsModal')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">📄 Baixar relatório</button>
 <button type="button" onclick="saveHTML()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer">💾 Salvar HTML</button>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Escala de Fonte</p>
@@ -553,7 +559,7 @@ setTimeout(function(){
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Notificação e Escuta (Tasker)</p>
-<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p id="settings-rules-count" class="text-[10px] text-slate-500 dark:text-slate-400">0 regra(s)</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div></div>
+<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p id="settings-rules-count" class="text-[10px] text-slate-500 dark:text-slate-400">0 regra(s)</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div></div>
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
 <button type="button" onclick="resetAllData()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-500/10 cursor-pointer">🧨 Zerar Tudo (senha)</button>
@@ -1364,7 +1370,7 @@ window.handleQuickInput = function() {
     const vistos = new Set();
     let html = '';
     mCli.forEach(nome => {
-      html += `<div class="w-full px-2.5 py-1.5 rounded-xl bg-brand-600/15 border border-brand-500/30 flex justify-between items-center gap-2 text-[11px]"><button type="button" data-cliente="${esc(nome)}" onclick="openClientHist(this.dataset.cliente)" class="text-left font-extrabold text-brand-700 dark:text-indigo-300 truncate flex-1 cursor-pointer">👤 ${esc(nome)}</button><button type="button" data-cliente="${esc(nome)}" onclick="openOrderModal(null, this.dataset.cliente)" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[10px] font-extrabold shrink-0 cursor-pointer">Lançar</button></div>`;
+      html += `<div class="w-full px-2.5 py-1.5 rounded-xl bg-brand-600/15 border border-brand-500/30 flex justify-between items-center gap-2 text-[11px]"><button type="button" data-cliente="${esc(nome)}" onclick="openClientHist(this.dataset.cliente)" class="text-left font-extrabold text-brand-700 dark:text-blue-300 truncate flex-1 cursor-pointer">👤 ${esc(nome)}</button><button type="button" data-cliente="${esc(nome)}" onclick="openOrderModal(null, this.dataset.cliente)" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[10px] font-extrabold shrink-0 cursor-pointer">Lançar</button></div>`;
     });
     mOrd.forEach(o => {
       const v = calcOrder(o);
@@ -1511,7 +1517,7 @@ function renderAgendaBar() {
 
   (db.orders || []).forEach(o => {
     if (o.isFinalized || !o.entrega || o.entrega > limStr) return;
-    list.push({ date: o.entrega, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Entrega hoje' : `Entrega ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, cls: 'text-indigo-400', action: "switchTab('orders')" });
+    list.push({ date: o.entrega, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Entrega hoje' : `Entrega ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, cls: 'text-blue-400', action: "switchTab('orders')" });
   });
 
   list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -1743,7 +1749,7 @@ window.renderTetoModal = function(ym) {
       chartBox.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Sem gastos pessoais registrados neste mês.</p>';
     } else {
       const maxVal = Math.max(t.consumo, 1);
-      const palette = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
+      const palette = ['#3b82f6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
       chartBox.innerHTML = cats.map(([cat, val], idx) => {
         const w = Math.min(100, Math.round((val / maxVal) * 100));
         const pctTeto = t.limit > 0 ? Math.round((val / t.limit) * 100) : 0;
@@ -1937,6 +1943,11 @@ window.estornarTx = function(id) {
   askAppConfirm('Estornar Lançamento', `Lançar estorno de "${shortenDesc(tx.desc)}" (${money(tx.amount)}) na data de hoje?`, false).then(ok => {
     if (!ok) return;
     tx.estornado = true;
+    const cardPay = tx.refCardPayId ? db.cards.find(c => c.id === tx.refCardPayId) : null;
+    if (cardPay && tx.type === 'expense') {
+      cardPay.bill = Math.round(((Number(cardPay.bill) || 0) + (Number(tx.amount) || 0)) * 100) / 100;
+      if (Array.isArray(cardPay.history)) cardPay.history.forEach(h => { if (h.status === 'paid') h.status = 'open'; });
+    }
     const card = db.cards.find(c => c.id === tx.accountId);
     if (card && tx.type === 'expense') {
       card.bill = Math.max(0, Math.round((Number(card.bill || 0) - (Number(tx.amount) || 0)) * 100) / 100);
@@ -1980,6 +1991,11 @@ window.confirmDeleteTx = function() {
   if (typed !== 'EXCLUIR') return showToast('Digite EXCLUIR para confirmar.', false);
   const tx = db.txs.find(t => String(t.id) === String(id));
   if (tx) {
+    const cardPay = tx.refCardPayId ? db.cards.find(c => c.id === tx.refCardPayId) : null;
+    if (cardPay && tx.type === 'expense') {
+      cardPay.bill = Math.round(((Number(cardPay.bill) || 0) + (Number(tx.amount) || 0)) * 100) / 100;
+      if (Array.isArray(cardPay.history)) cardPay.history.forEach(h => { if (h.status === 'paid') h.status = 'open'; });
+    }
     const card = db.cards.find(c => c.id === tx.accountId);
     if (card && tx.type === 'expense') {
       card.bill = Math.max(0, Math.round((Number(card.bill || 0) - (Number(tx.amount) || 0)) * 100) / 100);
@@ -1990,7 +2006,7 @@ window.confirmDeleteTx = function() {
     const orig = db.txs.find(t => String(t.id) === String(tx.refEstornoId));
     if (orig) orig.estornado = false;
   }
-  db.txs = db.txs.filter(t => String(t.id) !== String(id) && String(t.refEstornoId || '') !== String(id));
+  db.txs = db.txs.filter(t => String(t.id) !== String(id) && String(t.refEstornoId || '') !== String(id) && !(tx && tx.refTransferId && String(t.refTransferId || '') === String(tx.refTransferId)));
   if (Array.isArray(db.inv)) db.inv = db.inv.filter(i => String(i.txId || '') !== String(id));
   persistDB(); window.closeModal('deleteTxModal');
   if (!document.getElementById('groupTxModal').classList.contains('hidden')) window.closeModal('groupTxModal');
@@ -2023,17 +2039,17 @@ window.saveTransfer = function(e) {
   if (!checkAccFunds(from, amount)) return;
   const fn = db.accounts.find(a => a.id === from)?.name || from;
   const tn = db.accounts.find(a => a.id === to)?.name || to;
-  const now = Date.now(), d = todayISO(), ts = new Date().toISOString();
+  const now = Date.now(), d = todayISO(), ts = new Date().toISOString(); const refTransferId = 'tr_' + now;
 
   if (from === 'caixa') {
-    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Retirada p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Pró-labore', status: 'paid' });
-    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Entrada de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Transferência', status: 'paid' });
+    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Retirada p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Pró-labore', status: 'paid', refTransferId });
+    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Entrada de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Transferência', status: 'paid', refTransferId });
   } else if (to === 'caixa') {
-    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Envio p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid' });
-    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Aporte de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Aporte', status: 'paid' });
+    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Envio p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid', refTransferId });
+    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Aporte de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Aporte', status: 'paid', refTransferId });
   } else {
-    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid' });
-    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Transf. de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Transferência', status: 'paid' });
+    db.txs.unshift({ id: now + '_out', type: 'expense', desc: `Transf. p/ ${tn}`, amount, date: d, createdAt: ts, accountId: from, cat: 'Transferência', status: 'paid', refTransferId });
+    db.txs.unshift({ id: now + '_in', type: 'income', desc: `Transf. de ${fn}`, amount, date: d, createdAt: ts, accountId: to, cat: 'Transferência', status: 'paid', refTransferId });
   }
   persistDB(); window.closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
 };
@@ -2149,23 +2165,49 @@ window.lancarTriagem = async function(id) {
 window.classificarTx = async function(id) {
   const t = db.txs.find(x => String(x.id) === String(id)); if (!t) return;
   const contas = db.accounts.filter(a => !a.hidden);
-  const lista = contas.map((a, i) => `${i + 1} = ${a.name}`).join('\n');
-  const escolha = await askAppPrompt('Classificar Lançamento', `"${t.desc}" (${money(t.amount)})\n\n${lista}`, '1');
+  const destinos = [
+    ...contas.map(a => ({ id: a.id, name: a.name, kind: 'account' })),
+    ...(db.cards || []).map(c => ({ id: c.id, name: 'Cartão ' + c.name, kind: 'card' }))
+  ];
+  const lista = destinos.map((d, i) => `${i + 1} = ${d.name}`).join('\n');
+  const textoTx = String(t.rawNotif || t.desc || '').toLowerCase();
+  const sugerido = destinos.findIndex(d => d.kind === 'card' && textoTx.includes(d.name.replace('Cartão ', '').toLowerCase()));
+  const escolha = await askAppPrompt('Classificar Lançamento', `"${t.desc}" (${money(t.amount)})\n\n${lista}`, String((sugerido >= 0 ? sugerido : 0) + 1));
   if (escolha === null) return;
   const idx = parseInt(String(escolha).trim(), 10) - 1;
-  const acc = contas[idx];
-  if (!acc) return showToast('Conta inválida.', false);
-  const tipoTxt = await askAppPrompt('Direção', '1 = Entrada (+)\n2 = Saída (−)', t.type === 'income' ? '1' : '2');
+  const acc = destinos[idx];
+  if (!acc) return showToast('Conta/cartão inválido.', false);
+  const isCard = acc.kind === 'card';
+  const tipoTxt = await askAppPrompt('Direção', isCard ? '1 = Estorno no cartão (− fatura)\n2 = Compra no cartão (+ fatura)' : '1 = Entrada (+)\n2 = Saída (−)', t.type === 'income' ? '1' : '2');
   const finalType = String(tipoTxt || '').trim() === '1' ? 'income' : (String(tipoTxt || '').trim() === '2' ? 'expense' : t.type);
-  const defCat = finalType === 'income' ? '4' : (acc.id === 'caixa' ? '2' : '1');
-  const catTxt = await askAppPrompt('Categoria', '1 = Gasto\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', defCat);
-  const cats = { '1': 'Gasto', '2': 'Operação', '3': 'Vendas', '4': 'Outras Receitas', '5': 'Transferência' };
-  const cat = cats[String(catTxt || '').trim()] || (finalType === 'income' ? 'Outras Receitas' : (acc.id === 'caixa' ? 'Operação' : 'Gasto'));
+  let cat;
+  if (isCard) {
+    const catTxt = await askAppPrompt('Categoria', '1 = Cartão de Crédito\n2 = Gasto\n3 = Lazer\n4 = Mercado\n5 = Transporte\n6 = Operação', '1');
+    const catsCard = { '1': 'Cartão de Crédito', '2': 'Gasto', '3': 'Lazer', '4': 'Mercado', '5': 'Transporte', '6': 'Operação' };
+    cat = catsCard[String(catTxt || '').trim()] || 'Cartão de Crédito';
+  } else {
+    const defCat = finalType === 'income' ? '4' : (acc.id === 'caixa' ? '2' : '1');
+    const catTxt = await askAppPrompt('Categoria', '1 = Gasto\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', defCat);
+    const cats = { '1': 'Gasto', '2': 'Operação', '3': 'Vendas', '4': 'Outras Receitas', '5': 'Transferência' };
+    cat = cats[String(catTxt || '').trim()] || (finalType === 'income' ? 'Outras Receitas' : (acc.id === 'caixa' ? 'Operação' : 'Gasto'));
+  }
   t.type = finalType;
   t.accountId = acc.id;
   t.cat = cat;
   t.status = 'paid';
   if (!t.date) t.date = todayISO();
+  if (isCard && !t.cardBillApplied) {
+    const card = (db.cards || []).find(c => c.id === acc.id);
+    if (card) {
+      const delta = finalType === 'income' ? -(Number(t.amount) || 0) : (Number(t.amount) || 0);
+      card.bill = Math.max(0, Math.round(((Number(card.bill) || 0) + delta) * 100) / 100);
+      if (!Array.isArray(card.history)) card.history = [];
+      if (!card.history.some(h => String(h.id) === String(t.id))) {
+        card.history.unshift({ id: String(t.id), note: t.desc, amount: delta, createdAt: new Date().toISOString(), status: 'open' });
+      }
+      t.cardBillApplied = true;
+    }
+  }
 
   const pat = normalizeNotifPattern(t.rawNotif || t.desc || '');
   if (pat) {
@@ -2292,7 +2334,7 @@ window.payCardBill = function() {
   }
 
   const cat = herdada ? 'Fatura herdada' : (acc === 'caixa' ? 'Pró-labore' : 'Fatura de cartão');
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid' });
+  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid', refCardPayId: c.id });
 
   persistDB(); window.closeModal('cardModal'); renderAll();
   showToast(c.bill === 0 ? 'Fatura quitada!' : `Pago ${money(val)} · resta ${money(c.bill)}`);
@@ -2561,12 +2603,12 @@ window.previewOrder = function() {
 
   const b = (txt, cls) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${cls}">${esc(txt)}</span>`;
   const badges = [
-    b('Conta: Caixa Econômica', 'bg-slate-800 text-indigo-300 border-slate-700'),
+    b('Conta: Caixa Econômica', 'bg-slate-800 text-blue-300 border-slate-700'),
     b(`${formaPag} · Frete ${statusFrete}`, 'bg-slate-800 text-slate-300 border-slate-700')
   ];
   if (adiantouMerc) badges.push(b('Mercadoria adiantada (Caixa)', 'bg-amber-500/10 text-amber-300 border-amber-500/30'));
   badges.push(b('Nasce EM ABERTO', 'bg-amber-500/10 text-amber-300 border-amber-500/30'));
-  if (syncFin) badges.push(b('Lançar no Financeiro', 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30'));
+  if (syncFin) badges.push(b('Lançar no Financeiro', 'bg-blue-500/10 text-blue-300 border-blue-500/30'));
   document.getElementById('oDescBadges').innerHTML = badges.join('');
 };
 
@@ -2599,13 +2641,28 @@ window.saveOrder = function(e) {
     const ts = new Date().toISOString();
     const txUid = String(Date.now()) + '_' + Math.floor(Math.random() * 10000);
     if (forma === 'Dinheiro') {
-      db.txs.unshift({ id: txUid + '_cx', type: 'expense', desc: `Retirada espécie: ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid' });
-      db.txs.unshift({ id: txUid + '_in', type: 'income', desc: `Espécie p/ ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid' });
-      db.txs.unshift({ id: txUid + '_out', type: 'expense', desc: `${descBase} (Dinheiro)`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat, status: 'paid' });
+      db.txs.unshift({ id: txUid + '_cx', type: 'expense', desc: `Retirada espécie: ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid', refOrderId: existing ? String(existing.id) : '' });
+      db.txs.unshift({ id: txUid + '_in', type: 'income', desc: `Espécie p/ ${descBase}`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid', refOrderId: existing ? String(existing.id) : '' });
+      db.txs.unshift({ id: txUid + '_out', type: 'expense', desc: `${descBase} (Dinheiro)`, amount: valor, date: data, createdAt: ts, accountId: 'cash', cat, status: 'paid', refOrderId: existing ? String(existing.id) : '' });
     } else {
-      db.txs.unshift({ id: txUid, type: 'expense', desc: `${descBase} (${forma})`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid' });
+      db.txs.unshift({ id: txUid, type: 'expense', desc: `${descBase} (${forma})`, amount: valor, date: data, createdAt: ts, accountId: 'caixa', cat, status: 'paid', refOrderId: existing ? String(existing.id) : '' });
     }
   };
+
+  if (existing) {
+    // Editar reconcilia: apaga os lançamentos antigos de mercadoria/frete deste
+    // pedido e relança só o que o formulário atual manda. Recebimento/venda fica.
+    const pedEsc = String(pedidoNum).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pedRx = new RegExp(`(^|[^A-Za-z0-9])${pedEsc}([^A-Za-z0-9]|$)`);
+    db.txs = (db.txs || []).filter(t => {
+      if (String(t.cat || '') === 'Vendas') return true;
+      if (String(t.refOrderId || '') === String(existing.id)) return false;
+      if (pedRx.test(String(t.desc || '')) && /Frete|Mercadoria|espécie/i.test(String(t.desc || ''))) return false;
+      return true;
+    });
+    formTrechos.forEach(tr => { tr.synced = false; });
+    if (existing) existing.adiantouSynced = false;
+  }
 
   formTrechos.forEach(tr => {
     if (!tr.synced) {
@@ -2665,12 +2722,12 @@ window.addFrete = async function(id) {
   const mapa = { '1': 'Dinheiro', '2': 'Pix', '3': 'Débito', '4': 'Crédito', '5': 'Cliente' };
   const forma = mapa[String(formaTxt || '').trim()] || 'Pix';
   if (!Array.isArray(o.freightPayments)) o.freightPayments = [];
-  o.freightPayments.push({ id: String(Date.now()), valor, data: todayISO(), forma, synced: true });
+  o.freightPayments.push({ id: String(Date.now()), valor, data: todayISO(), forma, quemPagou: forma === 'Cliente' ? 'Cliente' : 'Empresa', synced: true });
   if (forma === 'Dinheiro') {
     const ts = new Date().toISOString();
     const tuid = String(Date.now()) + '_frete';
     db.txs.unshift({ id: tuid + '_cx', type: 'expense', desc: `Retirada espécie: Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'caixa', cat: 'Logística', status: 'paid' });
-    db.txs.unshift({ id: tuid + '_in', type: 'income', desc: `Espécie p/ Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid' });
+    db.txs.unshift({ id: tuid + '_in', type: 'income', desc: `Espécie p/ Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid', refOrderId: String(o.id) });
     db.txs.unshift({ id: tuid + '_out', type: 'expense', desc: `Frete ${o.pedido} (Dinheiro)`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Logística', status: 'paid' });
   } else if (forma !== 'Cliente') {
     db.txs.unshift({ id: String(Date.now()) + '_frete', type: 'expense', desc: `Frete ${o.pedido} (${forma})`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Logística', status: 'paid' });
@@ -2733,8 +2790,8 @@ window.setReciboTab = function(tab) {
   const isCli = tab === 'cli';
   cli.classList.toggle('hidden', !isCli);
   adm.classList.toggle('hidden', isCli);
-  bCli.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ' + (isCli ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300');
-  bAdm.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ' + (!isCli ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300');
+  bCli.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ' + (isCli ? 'bg-blue-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300');
+  bAdm.className = 'flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer ' + (!isCli ? 'bg-blue-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300');
 };
 
 window.openRecibo = function(id) {
@@ -2744,7 +2801,7 @@ window.openRecibo = function(id) {
   const dataSaida = fmtDate(o.saida || o.date);
   const dataEntrega = o.entrega ? fmtDate(o.entrega) : 'A confirmar';
   const statusLabel = o.isFinalized ? 'Pago / Recebido' : 'Em aberto';
-  const extras = `<div class="flex gap-2 mb-3 no-print-recibo"><button type="button" id="recibo-tab-cli" onclick="setReciboTab('cli')" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer bg-indigo-600 text-white">Cliente</button><button type="button" id="recibo-tab-adm" onclick="setReciboTab('adm')" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Administração</button></div><div id="recibo-pane-cli" class="space-y-3"><div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs"><div class="flex justify-between gap-2"><span class="text-slate-500">Cliente</span><span class="font-bold">${esc(o.cliente)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Pedido</span><span class="font-bold">#${esc(o.pedido)}</span></div>${o.prodDesc ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Descrição</span><span class="font-bold text-right">${esc(o.prodDesc)}</span></div>` : ''}<div class="flex justify-between gap-2"><span class="text-slate-500">Data de Saída</span><span class="font-bold">${esc(dataSaida)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Previsão de Entrega</span><span class="font-bold">${esc(dataEntrega)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Situação</span><span class="font-bold">${statusLabel}</span></div><div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">Valor da Cobrança</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div></div><button type="button" onclick="window.print()" class="no-print-recibo w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir Recibo</button></div><div id="recibo-pane-adm" class="hidden space-y-3 no-print-recibo"><div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs"><div class="flex justify-between gap-2"><span class="text-slate-500">Custo Mercadoria</span><span class="font-bold">${money(v.inv)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Margem</span><span class="font-bold">${money(v.margem)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Frete Líquido</span><span class="font-bold">${money(v.freteLiquido)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Lucro Líquido</span><span class="font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span></div><div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">${o.isFinalized ? 'Total Recebido' : 'Total a Receber'}</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div></div><div class="flex gap-2 no-print-recibo"><button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir</button>${o.isFinalized ? `<button type="button" onclick="estornarPedido('${esc(o.id)}')" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">↩ Estornar p/ A Receber</button>` : ''}</div></div>`;
+  const extras = `<div class="flex gap-2 mb-3 no-print-recibo"><button type="button" id="recibo-tab-cli" onclick="setReciboTab('cli')" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer bg-blue-600 text-white">Cliente</button><button type="button" id="recibo-tab-adm" onclick="setReciboTab('adm')" class="flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Administração</button></div><div id="recibo-pane-cli" class="space-y-3"><div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs"><div class="flex justify-between gap-2"><span class="text-slate-500">Cliente</span><span class="font-bold">${esc(o.cliente)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Pedido</span><span class="font-bold">#${esc(o.pedido)}</span></div>${o.prodDesc ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Descrição</span><span class="font-bold text-right">${esc(o.prodDesc)}</span></div>` : ''}<div class="flex justify-between gap-2"><span class="text-slate-500">Data de Saída</span><span class="font-bold">${esc(dataSaida)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Previsão de Entrega</span><span class="font-bold">${esc(dataEntrega)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Situação</span><span class="font-bold">${statusLabel}</span></div><div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">Valor da Cobrança</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div></div><button type="button" onclick="window.print()" class="no-print-recibo w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir Recibo</button></div><div id="recibo-pane-adm" class="hidden space-y-3 no-print-recibo"><div class="qr-subbox rounded-xl p-3 space-y-1.5 text-xs"><div class="flex justify-between gap-2"><span class="text-slate-500">Custo Mercadoria</span><span class="font-bold">${money(v.inv)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Margem</span><span class="font-bold">${money(v.margem)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Frete Líquido</span><span class="font-bold">${money(v.freteLiquido)}</span></div><div class="flex justify-between gap-2"><span class="text-slate-500">Lucro Líquido</span><span class="font-bold ${v.lucro >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${money(v.lucro)}</span></div><div class="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span class="font-extrabold">${o.isFinalized ? 'Total Recebido' : 'Total a Receber'}</span><span class="font-black text-emerald-600">${money(totalCobrar)}</span></div></div><div class="flex gap-2 no-print-recibo"><button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">🖨️ Imprimir</button>${o.isFinalized ? `<button type="button" onclick="estornarPedido('${esc(o.id)}')" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">↩ Estornar p/ A Receber</button>` : ''}</div></div>`;
   openDetalhe({ titulo: `Recibo · #${o.pedido}`, subtitulo: `${o.cliente} · ${dataSaida}`, extras });
 };
 
@@ -2820,7 +2877,7 @@ window.aportarInv = async function(id) {
   i.capital = Math.round(((Number(i.capital) || 0) + valor) * 100) / 100;
   i.aReceber = Math.round(((Number(i.aReceber) || 0) + valor) * 100) / 100;
   i.status = 'a receber';
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Aporte', status: 'paid' });
+  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Aporte', status: 'paid', refInvId: i.id });
   persistDB(); renderAll(); showToast('Aporte registrado (neutro).');
 };
 
@@ -2836,11 +2893,11 @@ window.retornoInv = async function(id) {
   if (!acc) return showToast('Conta inválida.', false);
   const capital = Math.min(valor, Number(i.capital) || 0);
   const lucro = Math.round((valor - capital) * 100) / 100;
-  if (capital > 0) db.txs.unshift({ id: String(Date.now()) + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Resgate', status: 'paid' });
-  if (lucro > 0) db.txs.unshift({ id: String(Date.now()) + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid' });
+  if (capital > 0) db.txs.unshift({ id: String(Date.now()) + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Resgate', status: 'paid', refInvId: i.id });
+  if (lucro > 0) db.txs.unshift({ id: String(Date.now()) + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid', refInvId: i.id });
   i.capital = Math.round(((Number(i.capital) || 0) - capital) * 100) / 100;
-  i.aReceber = 0;
-  i.status = 'recebido';
+  i.aReceber = Math.max(0, Math.round(((Number(i.aReceber) || 0) - valor) * 100) / 100);
+  i.status = i.aReceber > 0 ? 'a receber' : 'recebido';
   persistDB(); renderAll(); showToast('Retorno registrado.');
 };
 
@@ -2850,7 +2907,7 @@ window.deleteInv = async function(id) {
   const r = await askAppPrompt('Excluir Investimento', `Excluir "${i.nome}" (${money(i.capital)})?\nOs lançamentos vinculados serão removidos e o saldo da conta volta ao normal.\n\nDigite EXCLUIR para confirmar.`, '');
   if (String(r || '').trim().toUpperCase() !== 'EXCLUIR') return showToast('Nada foi excluído.', false);
   db.inv = (db.inv || []).filter(x => String(x.id) !== String(id));
-  if (i.txId) db.txs = (db.txs || []).filter(t => String(t.id) !== String(i.txId) && String(t.refEstornoId || '') !== String(i.txId));
+  db.txs = (db.txs || []).filter(t => String(t.refInvId || '') !== String(i.id) && (!i.txId || (String(t.id) !== String(i.txId) && String(t.refEstornoId || '') !== String(i.txId))));
   persistDB(); renderAll(); showToast('Investimento excluído.');
 };
 
@@ -2892,7 +2949,7 @@ function getCardStyle(id) {
   if (id === 'card_riachuelo') return 'from-zinc-800 to-neutral-900';
   if (id === 'card_neon') return 'from-cyan-400 to-sky-500';
   if (id === 'card_htn') return 'from-neutral-800 to-stone-900';
-  if (id === 'card_pernambucana') return 'from-blue-700 to-indigo-800';
+  if (id === 'card_pernambucana') return 'from-blue-700 to-blue-800';
   return 'from-slate-700 to-slate-500';
 }
 
@@ -2905,7 +2962,7 @@ function renderTxRow(t) {
   const valCls = isClassify ? 'text-sky-600 dark:text-sky-400' : (isInvOut ? 'text-orange-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'));
   const iconChar = isClassify ? '🏷️' : (isInvOut ? '📈' : (inc ? '↙' : '↗'));
   const signChar = isClassify ? '•' : (isInvOut ? '↗' : (inc ? '+' : '−'));
-  return `<div onclick="openDetalheTx('${esc(t.id)}')" class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer ${isClassify ? 'border-l-2 border-sky-500 bg-sky-500/5' : ''}"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center font-bold shrink-0 text-xs">${iconChar}</div><div class="min-w-0"><p class="text-xs font-bold ${isClassify ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'} truncate">${esc(shortenDesc(t.desc))}</p><p class="text-[10px] ${isClassify ? 'text-sky-600/80 dark:text-sky-400/80' : 'text-slate-500'} truncate">${fmtDateTime(t.date, t.createdAt)} · ${isInvOut ? 'Investimento (Ativo)' : esc(t.cat || 'Geral')} · ${esc(accName)}${t.paymentMethod ? ' · ' + esc(t.paymentMethod) : ''}${t.status === 'pending' ? ' · Classificar' : ''}</p></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-black ${valCls}">${signChar} ${money(t.amount)}</span><button type="button" onclick="event.stopPropagation();estornarTx('${esc(t.id)}')" title="Estornar" class="text-[11px] px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:text-indigo-500 cursor-pointer">↩</button><button type="button" onclick="event.stopPropagation();deleteTx('${esc(t.id)}')" title="Excluir" class="text-[11px] px-1.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold cursor-pointer">✕</button></div></div>`;
+  return `<div onclick="openDetalheTx('${esc(t.id)}')" class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer ${isClassify ? 'border-l-2 border-sky-500 bg-sky-500/5' : ''}"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center font-bold shrink-0 text-xs">${iconChar}</div><div class="min-w-0"><p class="text-xs font-bold ${isClassify ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'} truncate">${esc(shortenDesc(t.desc))}</p><p class="text-[10px] ${isClassify ? 'text-sky-600/80 dark:text-sky-400/80' : 'text-slate-500'} truncate">${fmtDateTime(t.date, t.createdAt)} · ${isInvOut ? 'Investimento (Ativo)' : esc(t.cat || 'Geral')} · ${esc(accName)}${t.paymentMethod ? ' · ' + esc(t.paymentMethod) : ''}${t.status === 'pending' ? ' · Classificar' : ''}</p></div></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-black ${valCls}">${signChar} ${money(t.amount)}</span><button type="button" onclick="event.stopPropagation();estornarTx('${esc(t.id)}')" title="Estornar" class="text-[11px] px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:text-blue-500 cursor-pointer">↩</button><button type="button" onclick="event.stopPropagation();deleteTx('${esc(t.id)}')" title="Excluir" class="text-[11px] px-1.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold cursor-pointer">✕</button></div></div>`;
 }
 
 window.openGroupTxModal = function(dateKey, catKey) {
@@ -3084,7 +3141,7 @@ function renderAdmin() {
 
   document.querySelectorAll('[data-adm-tab]').forEach(b => {
     const on = b.dataset.admTab === window.admTab;
-    b.className = 'py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ' + (on ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300');
+    b.className = 'py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ' + (on ? 'bg-blue-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300');
   });
 
   document.getElementById('adm-tab-pedidos').classList.toggle('hidden', window.admTab !== 'pedidos');
@@ -3104,7 +3161,7 @@ function renderAdmPedidos() {
   }).join('') : '<p class="p-6 text-center text-xs text-slate-400">Nenhum pedido.</p>';
 
   const rank = getRanking();
-  document.getElementById('adm-ranking').innerHTML = rank.length ? rank.map((c, i) => `<div class="p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 ${i === 0 ? 'bg-indigo-500/10' : ''}"><button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700'}">${i + 1}</span><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">${c.count} pedido(s) · ${c.meses.size} mês(es) · toque p/ ver</p></div></button><div class="flex items-center gap-2 shrink-0"><p class="text-xs font-black text-emerald-600">${money(c.lucro)}</p><button type="button" data-cliente="${esc(c.name)}" onclick="deleteClient(this.dataset.cliente)" title="Excluir cliente" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-black flex items-center justify-center cursor-pointer">✕</button></div></div>`).join('') : '<p class="p-6 text-center text-xs text-slate-400">Sem clientes.</p>';
+  document.getElementById('adm-ranking').innerHTML = rank.length ? rank.map((c, i) => `<div class="p-3 flex justify-between items-center gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 ${i === 0 ? 'bg-blue-500/10' : ''}"><button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${i === 0 ? 'bg-blue-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700'}">${i + 1}</span><div class="min-w-0"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">${c.count} pedido(s) · ${c.meses.size} mês(es) · toque p/ ver</p></div></button><div class="flex items-center gap-2 shrink-0"><p class="text-xs font-black text-emerald-600">${money(c.lucro)}</p><button type="button" data-cliente="${esc(c.name)}" onclick="deleteClient(this.dataset.cliente)" title="Excluir cliente" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-black flex items-center justify-center cursor-pointer">✕</button></div></div>`).join('') : '<p class="p-6 text-center text-xs text-slate-400">Sem clientes.</p>';
 }
 
 function renderAdmRelatorio() {
@@ -3162,7 +3219,7 @@ function renderAdmRelatorio() {
     const badgeCls = isInvOut ? 'bg-orange-500/15 text-orange-500' : (neutro ? 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : (inc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'));
     const icon = isInvOut ? '📈' : (neutro ? '⇄' : (inc ? '↙' : '↗'));
     const valCls = isInvOut ? 'text-orange-500' : (neutro ? 'text-slate-500' : (inc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'));
-    return `<button type="button" data-tx="${esc(t.id)}" onclick="openDetalheTx(this.dataset.tx)" class="w-full text-left p-3 hover:bg-indigo-500/10 active:bg-indigo-500/15 transition flex items-center justify-between gap-2.5 cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl ${badgeCls} flex items-center justify-center font-black text-xs shrink-0">${icon}</div><div class="min-w-0"><p class="text-xs font-black ${valCls}">${inc ? '+' : '−'} ${money(t.amount)}</p><p class="text-[11px] font-bold text-slate-800 dark:text-slate-200 truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-400 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(accName)} · ${esc(t.cat || '')}</p></div></div><span class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold shrink-0">Ver ›</span></button>`;
+    return `<button type="button" data-tx="${esc(t.id)}" onclick="openDetalheTx(this.dataset.tx)" class="w-full text-left p-3 hover:bg-blue-500/10 active:bg-blue-500/15 transition flex items-center justify-between gap-2.5 cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl ${badgeCls} flex items-center justify-center font-black text-xs shrink-0">${icon}</div><div class="min-w-0"><p class="text-xs font-black ${valCls}">${inc ? '+' : '−'} ${money(t.amount)}</p><p class="text-[11px] font-bold text-slate-800 dark:text-slate-200 truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-400 truncate">${fmtDateTime(t.date, t.createdAt)} · ${esc(accName)} · ${esc(t.cat || '')}</p></div></div><span class="px-2 py-1 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold shrink-0">Ver ›</span></button>`;
   }).join('') : '<p class="p-6 text-center text-xs text-slate-400">Sem lançamentos.</p>';
 }
 
@@ -3268,8 +3325,8 @@ function diarioEvolucaoHTML(ym) {
     return `<rect x="${x - 13}" y="${base - he}" width="11" height="${he}" rx="3" fill="#10B981"><title>${m.rot} entradas ${money(m.ent)}</title></rect><rect x="${x + 2}" y="${base - hs}" width="11" height="${hs}" rx="3" fill="#EF4444"><title>${m.rot} saídas ${money(m.sai)}</title></rect><text x="${x}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#94A3B8" font-weight="700">${m.rot}</text>`;
   }).join('');
   const pts = meses.map((m, i) => (i * slot + slot / 2) + ',' + yRes(m.res)).join(' ');
-  const dots = meses.map((m, i) => `<circle cx="${i * slot + slot / 2}" cy="${yRes(m.res)}" r="3.5" fill="#8B5CF6" stroke="#fff" stroke-width="1.5"><title>${m.rot} resultado ${money(m.res)}</title></circle>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Evolução de entradas, saídas e resultado dos últimos 6 meses"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#94A3B8" stroke-opacity=".35"/>${bars}<polyline points="${pts}" fill="none" stroke="#8B5CF6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+  const dots = meses.map((m, i) => `<circle cx="${i * slot + slot / 2}" cy="${yRes(m.res)}" r="3.5" fill="#2563EB" stroke="#fff" stroke-width="1.5"><title>${m.rot} resultado ${money(m.res)}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Evolução de entradas, saídas e resultado dos últimos 6 meses"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#94A3B8" stroke-opacity=".35"/>${bars}<polyline points="${pts}" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
 }
 
 const MARCO_ZERO_RESUMO = { saldoPF: 248.35, saldoPJ: 14444.85, prolaboreUsado: 345, gastosEvitaveis: 195.9, aPagarPF: 3020.71, projecaoPF: -117.36, pjEntradas: 14796.85, pjSaidas: 7, pjProlabore: 345, invAReceber: 1430 };
@@ -3467,11 +3524,11 @@ window.desenhaFechamento = function() {
 
   let h = fechado
     ? `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-between"><span>🔒 Mês ${mesTxt} fechado · histórico</span><span class="text-[10px]">somente estorno</span></div>`
-    : `<button type="button" onclick="fecharMes('${esc(ym)}')" class="w-full mb-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-violet-600 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar Mês ${mesTxt}</button>`;
+    : `<button type="button" onclick="fecharMes('${esc(ym)}')" class="w-full mb-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-blue-600 text-white text-xs font-extrabold cursor-pointer">🔒 Fechar Mês ${mesTxt}</button>`;
 
   h += `<div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-100 dark:bg-[#151A24] border border-slate-200 dark:border-[#232A3B] mb-3" role="tablist" aria-label="Pessoal ou Empresa">
-    <button type="button" onclick="setFechTab('pf')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pf' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pf' ? 'background:#8B5CF6' : ''}">Pessoal (PF)</button>
-    <button type="button" onclick="setFechTab('pj')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pj' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pj' ? 'background:#8B5CF6' : ''}">Empresa (PJ)</button>
+    <button type="button" onclick="setFechTab('pf')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pf' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pf' ? 'background:#2563EB' : ''}">Pessoal (PF)</button>
+    <button type="button" onclick="setFechTab('pj')" class="py-2.5 rounded-full text-sm font-bold cursor-pointer ${tab === 'pj' ? 'text-white shadow-md' : 'text-slate-500'}" style="${tab === 'pj' ? 'background:#2563EB' : ''}">Empresa (PJ)</button>
   </div>`;
 
   if (tab === 'pf') {
@@ -3496,7 +3553,7 @@ window.desenhaFechamento = function() {
 
     const byCat = {};
     d.teto.itens.forEach(t => { const k = t.cat || 'Gasto'; byCat[k] = (byCat[k] || 0) + (Number(t.amount) || 0); });
-    const palette = ['#8B5CF6', '#3B82F6', '#F59E0B', '#10B981', '#EF4444', '#06B6D4', '#EC4899'];
+    const palette = ['#2563EB', '#3B82F6', '#F59E0B', '#10B981', '#EF4444', '#06B6D4', '#EC4899'];
     const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value], i) => ({ label, value, color: palette[i % palette.length] }));
     h += `<div class="${card} mb-3"><h2 class="${secTitle}">Para onde foi o dinheiro (Mês)</h2>` + diarioDonutHTML(entries, 'Gastos', 'Sem gastos pessoais neste mês.') + `</div>`;
 
@@ -3520,7 +3577,7 @@ window.desenhaFechamento = function() {
     const faltaTxt = d.saldoPJ < metas.meta1
       ? 'Faltam ' + money(metas.meta1 - d.saldoPJ) + ' para a Meta 1'
       : (d.saldoPJ < metas.meta2 ? 'Faltam ' + money(metas.meta2 - d.saldoPJ) + ' para a Meta 2' : 'Meta 2 atingida 🎉');
-    h += `<div class="rounded-[20px] p-5 text-white relative overflow-hidden mb-3" style="background:linear-gradient(135deg,#8B5CF6 0%,#6D28D9 100%);box-shadow:0 8px 20px rgba(139,92,246,.25)">
+    h += `<div class="rounded-[20px] p-5 text-white relative overflow-hidden mb-3" style="background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);box-shadow:0 8px 20px rgba(37,99,235,.25)">
       <p class="text-[11px] font-bold uppercase tracking-[.08em] text-white/80">Capital de Giro (Caixa Econômica)</p>
       <p class="text-4xl font-extrabold tracking-tight mt-1.5">${money(d.saldoPJ)}</p>
       <p class="inline-block text-xs font-semibold px-2.5 py-1 rounded-xl bg-white/20 mt-2">${faltaTxt}</p>
@@ -3536,7 +3593,7 @@ window.desenhaFechamento = function() {
       </div>
       <div class="mt-4">${diarioDonutHTML([
         { label: 'Operação / Custos', value: d.cn.saiOp, color: '#3B82F6' },
-        { label: 'Pró-labore', value: d.cn.prolabore, color: '#8B5CF6' }
+        { label: 'Pró-labore', value: d.cn.prolabore, color: '#2563EB' }
       ], 'Saídas', 'Sem saídas do negócio neste mês.')}</div>
     </div>`;
 
@@ -3547,7 +3604,7 @@ window.desenhaFechamento = function() {
     };
     h += `<div class="${card} grid gap-4 mb-3">${metaBar(1, metas.meta1, '#3B82F6')}${metaBar(2, metas.meta2, '#10B981')}</div>`;
 
-    h += `<div class="${card} mb-3"><div class="flex items-center justify-between gap-2 mb-1"><h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Evolução do Negócio · 6 meses</h2><p class="text-[10px] font-bold text-slate-400 shrink-0"><span style="color:#10B981">■</span> Entradas <span style="color:#EF4444">■</span> Saídas <span style="color:#8B5CF6">—</span> Resultado</p></div>${diarioEvolucaoHTML(ym)}</div>`;
+    h += `<div class="${card} mb-3"><div class="flex items-center justify-between gap-2 mb-1"><h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Evolução do Negócio · 6 meses</h2><p class="text-[10px] font-bold text-slate-400 shrink-0"><span style="color:#10B981">■</span> Entradas <span style="color:#EF4444">■</span> Saídas <span style="color:#2563EB">—</span> Resultado</p></div>${diarioEvolucaoHTML(ym)}</div>`;
 
     const L = (rot, val, cls) => `<div class="flex justify-between gap-2"><span class="${cls || 'text-slate-500'}">${rot}</span><span class="font-black num-align">${money(val)}</span></div>`;
     h += `<div class="${card} mb-3"><h2 class="${secTitle}">Fechamento do Mês · ${mesTxt}</h2><div class="space-y-1.5 text-xs num-align">
@@ -3563,15 +3620,15 @@ window.desenhaFechamento = function() {
 
     const cats = Object.keys(f.cat).sort((a, b) => f.cat[b].v - f.cat[a].v);
     if (cats.length) {
-      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-violet-500 mt-4 mb-1.5">Despesas do Mês · toque para detalhar</p><div class="space-y-1.5 text-xs num-align">`
-        + cats.map(k => `<button type="button" data-ym="${esc(ym)}" data-cat="${esc(k)}" onclick="openCatDetalhe(this.dataset.ym,this.dataset.cat)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 hover:bg-violet-500/20 transition cursor-pointer"><span class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#8B5CF6"></span><span class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(k)}</span><span class="px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-500 text-[10px] font-extrabold shrink-0">${f.cat[k].n}</span></span><span class="font-black text-rose-500 shrink-0">${money(f.cat[k].v)} <span class="text-violet-500">›</span></span></button>`).join('')
+      h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500 mt-4 mb-1.5">Despesas do Mês · toque para detalhar</p><div class="space-y-1.5 text-xs num-align">`
+        + cats.map(k => `<button type="button" data-ym="${esc(ym)}" data-cat="${esc(k)}" onclick="openCatDetalhe(this.dataset.ym,this.dataset.cat)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 transition cursor-pointer"><span class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#2563EB"></span><span class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(k)}</span><span class="px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-500 text-[10px] font-extrabold shrink-0">${f.cat[k].n}</span></span><span class="font-black text-rose-500 shrink-0">${money(f.cat[k].v)} <span class="text-blue-500">›</span></span></button>`).join('')
         + `</div>`;
     }
 
     const rank = getRanking(ym);
     if (rank.length) {
       h += `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 mt-4 mb-1.5">Ranking do Mês · toque para abrir</p><div class="space-y-1.5 text-xs num-align">`
-        + rank.slice(0, 8).map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0E14] border border-slate-200/70 dark:border-[#232A3B] hover:bg-violet-500/10 transition cursor-pointer"><span class="font-semibold truncate"><b class="text-violet-500 mr-1.5">${i + 1}.</b>${esc(c.name)}</span><span class="font-black text-emerald-500 shrink-0">${money(c.lucro)} <span class="text-slate-400">›</span></span></button>`).join('')
+        + rank.slice(0, 8).map((c, i) => `<button type="button" data-cliente="${esc(c.name)}" onclick="openDetalheCliente(this.dataset.cliente)" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0E14] border border-slate-200/70 dark:border-[#232A3B] hover:bg-blue-500/10 transition cursor-pointer"><span class="font-semibold truncate"><b class="text-blue-500 mr-1.5">${i + 1}.</b>${esc(c.name)}</span><span class="font-black text-emerald-500 shrink-0">${money(c.lucro)} <span class="text-slate-400">›</span></span></button>`).join('')
         + `</div>`;
     }
     h += `</div>`;
@@ -3698,7 +3755,7 @@ window.openCatDetalhe = function(ym, cat) {
   const c = document.getElementById('catModalContent');
   if (!m || !c) return;
   const it = list.map(t => `<div class="flex justify-between items-center gap-2 px-3 py-2.5 rounded-xl qr-subbox"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-white truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDateTime(t.date, t.createdAt)}</p></div><p class="text-xs font-black text-rose-600 shrink-0">${money(t.amount)}</p></div>`).join('');
-  c.innerHTML = `<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">DETALHES DA CATEGORIA</p><h3 class="text-sm font-black text-slate-900 dark:text-white">${esc(cat)}</h3></div><button type="button" onclick="document.getElementById('catModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill font-black cursor-pointer">✕</button></div><p class="text-[11px] font-bold text-slate-500">${list.length} lançamento(s) · total <span class="text-rose-500 font-black">${money(tot)}</span></p><div class="space-y-1.5">${it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>'}</div>`;
+  c.innerHTML = `<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">DETALHES DA CATEGORIA</p><h3 class="text-sm font-black text-slate-900 dark:text-white">${esc(cat)}</h3></div><button type="button" onclick="document.getElementById('catModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill font-black cursor-pointer">✕</button></div><p class="text-[11px] font-bold text-slate-500">${list.length} lançamento(s) · total <span class="text-rose-500 font-black">${money(tot)}</span></p><div class="space-y-1.5">${it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>'}</div>`;
   m.classList.remove('hidden');
 };
 
@@ -3732,7 +3789,7 @@ function getActiveBellNotifs() {
   (db.orders || []).forEach(o => {
     if (o.isFinalized || !o.entrega || o.entrega > hoje) return;
     if (o.notifReadDue === hoje) return;
-    items.push({ key: 'ord:' + o.id, kind: 'order', id: o.id, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Prevista para hoje' : `Previsão ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, color: 'text-indigo-400' });
+    items.push({ key: 'ord:' + o.id, kind: 'order', id: o.id, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Prevista para hoje' : `Previsão ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, color: 'text-blue-400' });
   });
   return items;
 }
@@ -3833,7 +3890,7 @@ const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|conta|sa
 const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\s*R\$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe]|renegocia[çc][ãa]o|oportunidades dispon)/i;
 const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate|corre pro app)/i;
 const IN_WORDS  = /te enviou|voc[êe] recebeu|recebemos|recebeu|recebido|recebida|recebimento|valor adicionado|dinheiro adicionado|adicionado|adicionada|adicionou|creditado|creditada|dep[óo]sito|entrada|entrou na|caiu na|reembolso|estorno|pix recebido|transfer[êe]ncia recebida/i;
-const OUT_WORDS = /voc[êe] enviou|voc[êe] transferiu|transferiu|transferimos|enviamos|mandou|enviado|enviada|transfer[êe]ncia enviada|transfer[êe]ncia realizada|transfer[êe]ncia feita|pix enviado|pix realizado|pix feito|saiu da|pagou|pagamento efetuado|pagamento realizado|pagamento aprovado|compra|d[ée]bito|debitado|debitada|saque/i;
+const OUT_WORDS = /voc[êe] enviou|voc[êe] transferiu|transferiu|transferimos|enviamos|mandou|enviado|enviada|transfer[êe]ncia enviada|transfer[êe]ncia realizada|transfer[êe]ncia feita|pix enviado|pix realizado|pix feito|saiu da|pagou|pagamento efetuado|pagamento realizado|pagamento aprovado|transa(?:cao|ção) aprovada|compra aprovada|compra|d[ée]bito|debitado|debitada|saque/i;
 
 function toLocalISODate(ms) {
   const d = new Date(ms);
@@ -4035,22 +4092,25 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
       }
     }
 
-    db.txs.unshift({
+    const newTx = {
       id: txId, type, desc, rawNotif: raw, amount, date: eventDateISO,
       accountId: isTriagem ? 'pending' : targetAccountId,
       cat, status: isTriagem ? 'pending' : 'paid',
       createdAt: eventIsoStr,
       sourceApp: sourceApp,
       ...(transferPeer ? { transferPeerId: transferPeer.id } : {})
-    });
+    };
+    db.txs.unshift(newTx);
 
-    if (cardId && !isTriagem && !learnedRule) {
-      const card = db.cards.find(c => c.id === cardId);
-      if (card) {
-        card.bill = Math.round((card.bill + amount) * 100) / 100;
-        if (!Array.isArray(card.history)) card.history = [];
-        card.history.unshift({ id: txId, note: desc, amount, createdAt: new Date().toISOString(), status: 'open' });
+    const targetCard = !isTriagem ? (db.cards || []).find(c => c.id === targetAccountId) : null;
+    if (targetCard && !newTx.cardBillApplied) {
+      const delta = type === 'income' ? -amount : amount;
+      targetCard.bill = Math.max(0, Math.round(((Number(targetCard.bill) || 0) + delta) * 100) / 100);
+      if (!Array.isArray(targetCard.history)) targetCard.history = [];
+      if (!targetCard.history.some(h => String(h.id) === String(txId))) {
+        targetCard.history.unshift({ id: txId, note: desc, amount: delta, createdAt: new Date().toISOString(), status: 'open' });
       }
+      newTx.cardBillApplied = true;
     }
 
     persistDB();
@@ -4136,8 +4196,8 @@ function initPullToRefresh() {
   const icon = indicator?.querySelector('svg');
   if (!indicator || !icon) return;
   let startY = null, lastY = null, pulling = false;
-  const threshold = 75;
-  const deadZone = 16;
+  const threshold = 140;
+  const deadZone = 28;
 
   const reset = () => {
     startY = null; lastY = null; pulling = false;
@@ -4151,7 +4211,7 @@ function initPullToRefresh() {
   document.addEventListener('touchstart', e => {
     const anyModalOpen = !!document.querySelector('[id$="Modal"]:not(.hidden)');
     const inModal = anyModalOpen || (e.target && e.target.closest && e.target.closest('.modal-scroll, [role="dialog"], [id$="Modal"], input, textarea, select'));
-    const topY = window.scrollY || document.documentElement.scrollTop || 0;
+    const scroller = document.querySelector('main'); const topY = scroller ? scroller.scrollTop : 0;
     if (!inModal && topY <= 3 && e.touches?.length === 1) {
       startY = e.touches[0].clientY;
       lastY = startY;
@@ -4164,7 +4224,7 @@ function initPullToRefresh() {
 
   document.addEventListener('touchmove', e => {
     if (startY === null || !e.touches?.length || e.touches.length > 1) return;
-    const topY = window.scrollY || document.documentElement.scrollTop || 0;
+    const scroller = document.querySelector('main'); const topY = scroller ? scroller.scrollTop : 0;
     if (topY > 3) { reset(); return; }
     lastY = e.touches[0].clientY;
     const dist = lastY - startY;
