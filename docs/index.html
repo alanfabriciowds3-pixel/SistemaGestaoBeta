@@ -1176,7 +1176,7 @@ window.importJSON = e => {
       const parsed = JSON.parse(content);
       let importou = false;
 
-      if (Array.isArray(parsed.accounts) && Array.isArray(parsed.cards) && !parsed.cardsConfig && parsed.version !== '2.0') {
+      if (Array.isArray(parsed.accounts) && Array.isArray(parsed.cards) && Array.isArray(parsed.txs)) {
         db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
         db.cards = parsed.cards.map(c => ({
           ...c,
