@@ -61,8 +61,8 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .money-prefix{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);pointer-events:none;z-index:2}
 .num-align{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
-.qr-pct-fab{position:fixed;left:18px;bottom:22px;width:56px;height:56px;border-radius:9999px;border:none;background:#10b981;color:#fff;font-size:15px;font-weight:900;box-shadow:0 12px 28px rgba(16,185,129,.35);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,background .3s ease}
-.qr-nav-fab{position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:9999px;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.25);box-shadow:0 12px 28px rgba(15,23,42,.45);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,border-color .2s ease}
+.qr-pct-fab{position:fixed;left:18px;bottom:74px;width:56px;height:56px;border-radius:9999px;border:none;background:#10b981;color:#fff;font-size:15px;font-weight:900;box-shadow:0 12px 28px rgba(16,185,129,.35);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,background .3s ease}
+.qr-nav-fab{position:fixed;right:18px;bottom:74px;width:56px;height:56px;border-radius:9999px;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.25);box-shadow:0 12px 28px rgba(15,23,42,.45);cursor:pointer;z-index:45;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease,border-color .2s ease}
 html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,23,42,.14);box-shadow:0 12px 28px rgba(15,23,42,.16)}
 #bottom-nav{display:none}#bottom-nav.show{display:flex}
 #ptr-indicator{position:fixed;top:10px;left:50%;transform:translateX(-50%) translateY(-60px);width:40px;height:40px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;z-index:9999;transition:transform .2s ease;pointer-events:none}
@@ -227,7 +227,7 @@ setTimeout(function(){
 <div class="scroll-x num-align" id="cards-container"></div>
 </div>
 <div class="grid grid-cols-2 gap-3 num-align">
-<div onclick="showFinanceInfo('total')" class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-blue-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between cursor-pointer hover:shadow-md transition">
+<div class="bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-2xl border-l-4 border-blue-500 border-y border-r border-slate-200/70 dark:border-slate-700 shadow-xs flex flex-col justify-between cursor-pointer hover:shadow-md transition">
 <div class="flex items-center justify-between gap-1">
 <p class="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400 truncate">Valor Total</p>
 <div class="flex items-center gap-1 shrink-0">
@@ -567,10 +567,10 @@ setTimeout(function(){
 </div>
 </div>
 </div>
-<div id="clientHistModal" onclick="if(event.target.id==='clientHistModal')this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 num-align max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 id="clientHistTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Cliente</h3><button type="button" onclick="document.getElementById('clientHistModal').classList.add('hidden')" class="text-slate-400 text-xl font-bold px-1 cursor-pointer">×</button></div><div id="clientHistBody" class="space-y-1.5 text-xs"></div></div></div>
-<div id="detalheModal" onclick="if(event.target.id==='detalheModal')this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[88vh] overflow-y-auto"><div class="flex justify-between items-center no-print-recibo"><div class="min-w-0"><h3 id="detTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Detalhe</h3><p id="detSub" class="text-[10px] text-slate-500"></p></div><button type="button" onclick="document.getElementById('detalheModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button></div><div id="detBody" class="space-y-2 num-align"></div></div></div>
-<div id="bensModal" onclick="if(event.target.id==='bensModal')this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print animate-in"><div id="bensModalContent" class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[88vh] overflow-y-auto space-y-3"></div></div>
-<div id="catModal" onclick="if(event.target.id==='catModal')this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in"><div id="catModalContent" class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[85vh] overflow-y-auto space-y-2.5"></div></div>
+<div id="clientHistModal" onclick="if(event.target.id==='clientHistModal')closeModal('clientHistModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 num-align max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center"><h3 id="clientHistTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Cliente</h3><button type="button" onclick="closeModal('clientHistModal')" class="text-slate-400 text-xl font-bold px-1 cursor-pointer">×</button></div><div id="clientHistBody" class="space-y-1.5 text-xs"></div></div></div>
+<div id="detalheModal" onclick="if(event.target.id==='detalheModal')closeModal('detalheModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in"><div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3 max-h-[88vh] overflow-y-auto"><div class="flex justify-between items-center no-print-recibo"><div class="min-w-0"><h3 id="detTitle" class="font-extrabold text-slate-900 dark:text-white text-sm truncate">Detalhe</h3><p id="detSub" class="text-[10px] text-slate-500"></p></div><button type="button" onclick="closeModal('detalheModal')" class="w-8 h-8 rounded-xl qr-pill text-sm font-bold cursor-pointer shrink-0">✕</button></div><div id="detBody" class="space-y-2 num-align"></div></div></div>
+<div id="bensModal" onclick="if(event.target.id==='bensModal')closeModal('bensModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print animate-in"><div id="bensModalContent" class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[88vh] overflow-y-auto space-y-3"></div></div>
+<div id="catModal" onclick="if(event.target.id==='catModal')closeModal('catModal')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print animate-in"><div id="catModalContent" class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 max-h-[85vh] overflow-y-auto space-y-2.5"></div></div>
 <nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
 <div class="w-full flex justify-around px-1">
 <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Busca</span></button>
@@ -656,7 +656,7 @@ const DEFAULT_DB = {
   metasCapital: { meta1: 35000, meta2: 60000 },
   profile: { name: 'Meu Perfil' },
   teto: { limit: 3000, alertLimit: 1800, notified: {} },
-  prefs: { theme: 'dark', font: 'medium' },
+  prefs: { theme: 'dark', font: 'medium', escutaOn: true, hidePatrimonio: false },
   queueSync: { lastTime: 0, seenIds: [] }
 };
 
@@ -766,6 +766,7 @@ window.hideToast = () => document.getElementById('appToast')?.classList.add('hid
 window.closeModal = id => document.getElementById(id)?.classList.add('hidden');
 
 window.askAppConfirm = (title, msg, isDanger = true) => new Promise(res => {
+  if (confirmResolver) confirmResolver(false);
   confirmResolver = res;
   document.getElementById('appConfirmTitle').textContent = title;
   document.getElementById('appConfirmMessage').textContent = msg;
@@ -782,6 +783,7 @@ window.resolveAppConfirm = r => {
 };
 
 window.askAppPrompt = (title, msg, defVal = '') => new Promise(res => {
+  if (promptResolver) promptResolver(null);
   promptResolver = res;
   document.getElementById('appPromptTitle').textContent = title;
   document.getElementById('appPromptMessage').textContent = msg;
@@ -935,7 +937,7 @@ function loadDB() {
   if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
   if (!db.queueSync) db.queueSync = { lastTime: 0, seenIds: [] };
   if (!Array.isArray(db.queueSync.seenIds)) db.queueSync.seenIds = [];
-  db.isPatrimonioHidden = Boolean(db.isPatrimonioHidden ?? db.prefs.hidePatrimonio);
+  db.prefs.hidePatrimonio = Boolean(db.prefs.hidePatrimonio ?? db.isPatrimonioHidden); delete db.isPatrimonioHidden;
   applyThemeAndFont();
 }
 
@@ -1210,7 +1212,7 @@ window.importJSON = e => {
         }
         if (Array.isArray(parsed.orders)) {
           db.orders = parsed.orders.map(o => ({
-            id: o.id || String(Date.now()), pedido: o.pedido || 'S/N', cliente: o.cliente || 'Cliente',
+            id: o.id || uid('ord'), pedido: o.pedido || 'S/N', cliente: o.cliente || 'Cliente',
             valorUSD: Number(o.valorUSD) || 0, cotacao: Number(o.cotacao) || 0,
             margem: Number(o.margem) || 0, frete: Number(o.frete) || 0,
             freteCliente: Number(o.freteCliente) || 0,
@@ -1237,7 +1239,6 @@ window.importJSON = e => {
 
       if (importou) {
         if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
-        db.prefs.migratedNov2026_v1 = true;
         reconcileOwnTransfers();
         persistDB();
         preloadedRawDB = JSON.parse(JSON.stringify(db));
@@ -1270,7 +1271,6 @@ window.resetAllData = async () => {
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   await idbClear();
   db = JSON.parse(JSON.stringify(DEFAULT_DB));
-  db.prefs.migratedNov2026_v1 = true;
   db.queueSync = { lastTime: Math.floor(Date.now() / 1000), seenIds: [] };
   persistDB();
   renderAll();
@@ -1314,7 +1314,7 @@ window.switchTab = function(tab) {
 function acharPorValor(texto) {
   const num = toAmount(texto);
   if (!num) return [];
-  return db.txs.filter(t => Math.abs((Number(t.amount) || 0) - num) < 0.005).slice(0, 4);
+  return db.txs.filter(t => isTxVisibleD0(t) && Math.abs((Number(t.amount) || 0) - num) < 0.005).slice(0, 4);
 }
 
 window.handleQuickInput = function() {
@@ -1359,15 +1359,15 @@ window.handleQuickInput = function() {
     document.getElementById('qrDynamicPanel').classList.add('hidden');
     document.getElementById('qrLatestObsRow').classList.remove('hidden');
   } else {
-    isKeywordMode = false;
     chip.textContent = 'Gasto Rápido'; chip.classList.remove('hidden');
+    matches.classList.add('hidden');
     openQuickPanel('gasto', trimmed);
   }
 
   if (!isKeywordMode) {
     const mCli = getAllClientNames().filter(n => n.toLowerCase().includes(low)).slice(0, 3);
     const mOrd = db.orders.filter(o => (o.pedido || '').toLowerCase().includes(low) || (o.cliente || '').toLowerCase().includes(low)).slice(0, 4);
-    const mTx = db.txs.filter(t => (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
+    const mTx = db.txs.filter(t => isTxVisibleD0(t) && (t.desc || '').toLowerCase().includes(low)).slice(0, 4);
     const mVal = isNumericOnly ? acharPorValor(trimmed) : [];
     const vistos = new Set();
     let html = '';
@@ -1518,8 +1518,9 @@ function renderAgendaBar() {
   });
 
   (db.orders || []).forEach(o => {
-    if (o.isFinalized || !o.entrega || o.entrega > limStr) return;
-    list.push({ date: o.entrega, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Entrega hoje' : `Entrega ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, cls: 'text-blue-400', action: "switchTab('orders')" });
+    const dataPed = String(o.entrega || o.saida || o.date || '').slice(0, 10);
+    if (o.isFinalized || !dataPed || dataPed > limStr) return;
+    list.push({ date: dataPed, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: dataPed === hoje ? 'Entrega hoje' : `Entrega ${fmtDate(dataPed)}`, amount: calcOrder(o).fat, cls: 'text-blue-400', action: "switchTab('orders')" });
   });
 
   list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -1541,8 +1542,8 @@ window.confirmQuickCard = function() {
   if (val > (card.limit - card.bill)) return showToast('Limite insuficiente!', false);
   card.bill = Math.round((card.bill + val) * 100) / 100;
   if (!Array.isArray(card.history)) card.history = [];
-  card.history.unshift({ id: String(Date.now()), note, amount: val, createdAt: new Date().toISOString(), status: 'open' });
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${card.name}: ${note}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: card.id, cat: 'Cartão de Crédito', status: 'paid' });
+  card.history.unshift({ id: uid('tx'), note, amount: val, createdAt: new Date().toISOString(), status: 'open' });
+  db.txs.unshift({ id: uid('tx'), type: 'expense', desc: `${card.name}: ${note}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: card.id, cat: 'Cartão de Crédito', status: 'paid' });
   document.getElementById('qrCardNote').value = '';
   document.getElementById('qrCardVal').value = '';
   persistDB(); renderAll(); clearQuickSearch(); showToast(`${money(val)} lançado no ${card.name}!`);
@@ -1552,7 +1553,7 @@ window.confirmQuickCard = function() {
 window.saveObs = function() {
   const txt = document.getElementById('qrObsInput').value.trim();
   if (!txt) return showToast('Escreva um lembrete.', false);
-  db.obs.unshift({ id: String(Date.now()), text: txt, createdAt: new Date().toISOString() });
+  db.obs.unshift({ id: uid('tx'), text: txt, createdAt: new Date().toISOString() });
   document.getElementById('qrObsInput').value = '';
   persistDB(); renderObsList(); renderAll(); showToast('Lembrete salvo!');
 };
@@ -1767,7 +1768,7 @@ window.renderTetoModal = function(ym) {
       ? t.itens.map(x => {
           const accName = db.accounts.find(a => a.id === x.accountId)?.name || db.cards.find(c => c.id === x.accountId)?.name || x.accountId;
           const ev = isEvitavelTx(x);
-          return `<div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0 text-[11px]"><div class="min-w-0"><p class="font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(x.desc))}</p><p class="text-[10px] text-slate-400 truncate">${fmtDate(x.date)} · ${esc(x.cat || 'Gasto')} · ${esc(accName)}${ev ? ' · EVITÁVEL' : ''}</p></div><span class="font-black text-rose-500 shrink-0">${money(x.amount)}</span><button type="button" onclick="toggleEvitavel('${x.id}','${t.mes}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold ${ev ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${ev ? 'Evitável ✓' : 'Marcar evitável'}</button></div>`;
+          return `<div class="flex justify-between items-center gap-2 py-1.5 border-b border-slate-200/50 dark:border-slate-700/40 last:border-b-0 text-[11px]"><div class="min-w-0"><p class="font-bold text-slate-800 dark:text-slate-200 truncate">${esc(shortenDesc(x.desc))}</p><p class="text-[10px] text-slate-400 truncate">${fmtDate(x.date)} · ${esc(x.cat || 'Gasto')} · ${esc(accName)}${ev ? ' · EVITÁVEL' : ''}</p></div><span class="font-black text-rose-500 shrink-0">${money(x.amount)}</span><button type="button" onclick="toggleEvitavel('${esc(x.id)}','${esc(t.mes)}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold ${ev ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${ev ? 'Evitável ✓' : 'Marcar evitável'}</button></div>`;
         }).join('')
       : '<p class="text-[11px] text-slate-400 text-center py-2">Nenhum lançamento pessoal neste mês.</p>';
   }
@@ -1955,7 +1956,7 @@ window.estornarTx = function(id) {
       card.bill = Math.max(0, Math.round((Number(card.bill || 0) - (Number(tx.amount) || 0)) * 100) / 100);
       if (Array.isArray(card.history)) card.history = card.history.filter(h => String(h.id) !== String(tx.id));
     }
-    db.txs.unshift({ id: String(Date.now()), refEstornoId: tx.id, type: tx.type === 'income' ? 'expense' : 'income', desc: `Estorno: ${shortenDesc(tx.desc)}`, amount: Number(tx.amount) || 0, date: todayISO(), createdAt: new Date().toISOString(), accountId: tx.accountId, cat: 'Ajuste', status: 'paid' });
+    db.txs.unshift({ id: uid('tx'), refEstornoId: tx.id, type: tx.type === 'income' ? 'expense' : 'income', desc: `Estorno: ${shortenDesc(tx.desc)}`, amount: Number(tx.amount) || 0, date: todayISO(), createdAt: new Date().toISOString(), accountId: tx.accountId, cat: 'Ajuste', status: 'paid' });
     persistDB(); renderAll();
     document.getElementById('detalheModal')?.classList.add('hidden');
     if (!document.getElementById('groupTxModal').classList.contains('hidden')) window.closeModal('groupTxModal');
@@ -1973,7 +1974,7 @@ window.deleteTx = function(id) {
   if (fechado) {
     askAppConfirm(`Mês ${mes} Fechado`, `O mês está fechado. Deseja estornar "${shortenDesc(tx.desc)}" (${money(tx.amount)}) hoje sem alterar o mês fechado?`, false).then(ok => {
       if (!ok) return;
-      db.txs.unshift({ id: String(Date.now()), type: tx.type === 'income' ? 'expense' : 'income', desc: `Estorno: ${shortenDesc(tx.desc)}`, amount: Number(tx.amount) || 0, date: todayISO(), createdAt: new Date().toISOString(), accountId: tx.accountId, cat: 'Ajuste', status: 'paid' });
+      db.txs.unshift({ id: uid('tx'), type: tx.type === 'income' ? 'expense' : 'income', desc: `Estorno: ${shortenDesc(tx.desc)}`, amount: Number(tx.amount) || 0, date: todayISO(), createdAt: new Date().toISOString(), accountId: tx.accountId, cat: 'Ajuste', status: 'paid' });
       persistDB(); renderAll(); showToast('Estornado.');
     });
     return;
@@ -2159,7 +2160,7 @@ window.lancarTriagem = async function(id) {
   const escolha = await askAppPrompt('Escolher Conta', lista, '1');
   const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
   if (!acc) return showToast('Conta inválida.', false);
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: acc.id === 'caixa' ? 'Operação' : 'Gasto', status: 'paid' });
+  db.txs.unshift({ id: uid('tx'), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: acc.id === 'caixa' ? 'Operação' : 'Gasto', status: 'paid' });
   db.triagem = (db.triagem || []).filter(i => String(i.id) !== String(id));
   persistDB(); window.openPendingModal(); renderAll(); showToast('Lançado.');
 };
@@ -2336,7 +2337,7 @@ window.payCardBill = function() {
   }
 
   const cat = herdada ? 'Fatura herdada' : (acc === 'caixa' ? 'Pró-labore' : 'Fatura de cartão');
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid', refCardPayId: c.id });
+  db.txs.unshift({ id: uid('tx'), type: 'expense', desc: `${herdada ? 'Fatura herdada' : 'Fatura'} ${c.name}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, status: 'paid', refCardPayId: c.id });
 
   persistDB(); window.closeModal('cardModal'); renderAll();
   showToast(c.bill === 0 ? 'Fatura quitada!' : `Pago ${money(val)} · resta ${money(c.bill)}`);
@@ -2424,15 +2425,14 @@ window.saveEditBalance = function(e) {
   const id = document.getElementById('editBalAccId').value, acc = db.accounts.find(a => a.id === id); if (!acc) return;
   const cur = calcBal(id), target = toAmount(document.getElementById('editBalNew').value), diff = Math.round((target - cur) * 100) / 100;
   if (Math.abs(diff) > 0.005) {
-    db.txs.unshift({ id: String(Date.now()), type: diff > 0 ? 'income' : 'expense', desc: `Ajuste de Saldo (${acc.name})`, amount: Math.abs(diff), date: todayISO(), createdAt: new Date().toISOString(), accountId: id, cat: 'Ajuste', status: 'paid' });
+    db.txs.unshift({ id: uid('tx'), type: diff > 0 ? 'income' : 'expense', desc: `Ajuste de Saldo (${acc.name})`, amount: Math.abs(diff), date: todayISO(), createdAt: new Date().toISOString(), accountId: id, cat: 'Ajuste', status: 'paid' });
     persistDB(); renderAll(); showToast('Saldo atualizado!');
   }
   window.closeModal('editBalanceModal');
 };
 
 window.togglePatrimonioEye = function() {
-  db.isPatrimonioHidden = !db.isPatrimonioHidden;
-  db.prefs.hidePatrimonio = db.isPatrimonioHidden;
+  db.prefs.hidePatrimonio = !db.prefs.hidePatrimonio;
   persistDB(); renderFinance();
 };
 
@@ -2482,7 +2482,7 @@ window.addFormTrecho = function() {
   const data = (dataEl && dataEl.value) ? dataEl.value : todayISO();
   const forma = (formaEl && formaEl.value) ? formaEl.value : 'Pix';
   const quemPagou = (pagadorEl && pagadorEl.value) ? pagadorEl.value : 'Empresa';
-  formTrechos.push({ id: String(Date.now()) + '_' + formTrechos.length, valor, data, forma, quemPagou, synced: false });
+  formTrechos.push({ id: uid('tx') + '_' + formTrechos.length, valor, data, forma, quemPagou, synced: false });
   if (valEl) valEl.value = '';
   renderFormTrechos();
   previewOrder();
@@ -2724,7 +2724,7 @@ window.addFrete = async function(id) {
   const mapa = { '1': 'Dinheiro', '2': 'Pix', '3': 'Débito', '4': 'Crédito', '5': 'Cliente' };
   const forma = mapa[String(formaTxt || '').trim()] || 'Pix';
   if (!Array.isArray(o.freightPayments)) o.freightPayments = [];
-  o.freightPayments.push({ id: String(Date.now()), valor, data: todayISO(), forma, quemPagou: forma === 'Cliente' ? 'Cliente' : 'Empresa', synced: true });
+  o.freightPayments.push({ id: uid('tx'), valor, data: todayISO(), forma, quemPagou: forma === 'Cliente' ? 'Cliente' : 'Empresa', synced: true });
   if (forma === 'Dinheiro') {
     const ts = new Date().toISOString();
     const tuid = String(Date.now()) + '_frete';
@@ -2732,7 +2732,7 @@ window.addFrete = async function(id) {
     db.txs.unshift({ id: tuid + '_in', type: 'income', desc: `Espécie p/ Frete ${o.pedido}`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Transferência', status: 'paid', refOrderId: String(o.id) });
     db.txs.unshift({ id: tuid + '_out', type: 'expense', desc: `Frete ${o.pedido} (Dinheiro)`, amount: valor, date: todayISO(), createdAt: ts, accountId: 'cash', cat: 'Logística', status: 'paid' });
   } else if (forma !== 'Cliente') {
-    db.txs.unshift({ id: String(Date.now()) + '_frete', type: 'expense', desc: `Frete ${o.pedido} (${forma})`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Logística', status: 'paid' });
+    db.txs.unshift({ id: uid('tx') + '_frete', type: 'expense', desc: `Frete ${o.pedido} (${forma})`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Logística', status: 'paid' });
   }
   persistDB(); renderAll(); showToast(`Frete registrado (${forma}).`);
 };
@@ -2745,7 +2745,7 @@ window.receberPedido = function(id) {
   askAppConfirm('Receber Pedido', `Receber ${money(v.fat)} do pedido ${o.pedido} · ${o.cliente}? Entra na Caixa Econômica como Vendas.`, false).then(ok => {
     if (!ok) return;
     o.isFinalized = true; o.finalizedAt = new Date().toISOString(); o.receivableAmount = v.fat;
-    db.txs.unshift({ id: String(Date.now()), type: 'income', desc: `Recebimento ${o.pedido} · ${o.cliente}`, amount: v.fat, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Vendas', status: 'paid', refOrderId: o.id });
+    db.txs.unshift({ id: uid('tx'), type: 'income', desc: `Recebimento ${o.pedido} · ${o.cliente}`, amount: v.fat, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Vendas', status: 'paid', refOrderId: o.id });
     persistDB(); renderAll(); showToast('Pedido recebido!');
   });
 };
@@ -2759,12 +2759,12 @@ function reverterPedidoParaAberto(o, fromTx = null) {
 
   if (anyClosed) {
     recTxs.forEach(t => { t.estornado = true; });
-    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Estorno ${o.pedido} · ${o.cliente}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Ajuste', status: 'paid' });
+    db.txs.unshift({ id: uid('tx'), type: 'expense', desc: `Estorno ${o.pedido} · ${o.cliente}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Ajuste', status: 'paid' });
   } else if (recTxs.length) {
     const removeIds = new Set(recTxs.map(t => String(t.id)));
     db.txs = db.txs.filter(t => !removeIds.has(String(t.id)));
   } else if (val > 0) {
-    db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Estorno ${o.pedido} · ${o.cliente}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Ajuste', status: 'paid' });
+    db.txs.unshift({ id: uid('tx'), type: 'expense', desc: `Estorno ${o.pedido} · ${o.cliente}`, amount: val, date: todayISO(), createdAt: new Date().toISOString(), accountId: 'caixa', cat: 'Ajuste', status: 'paid' });
   }
 
   o.isFinalized = false; o.finalizedAt = ''; o.receivableAmount = 0; o.pagoMerc = true;
@@ -2879,7 +2879,7 @@ window.aportarInv = async function(id) {
   i.capital = Math.round(((Number(i.capital) || 0) + valor) * 100) / 100;
   i.aReceber = Math.round(((Number(i.aReceber) || 0) + valor) * 100) / 100;
   i.status = 'a receber';
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Aporte', status: 'paid', refInvId: i.id });
+  db.txs.unshift({ id: uid('tx'), type: 'expense', desc: `Aporte ${i.nome}`, amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Aporte', status: 'paid', refInvId: i.id });
   persistDB(); renderAll(); showToast('Aporte registrado (neutro).');
 };
 
@@ -2895,8 +2895,8 @@ window.retornoInv = async function(id) {
   if (!acc) return showToast('Conta inválida.', false);
   const capital = Math.min(valor, Number(i.capital) || 0);
   const lucro = Math.round((valor - capital) * 100) / 100;
-  if (capital > 0) db.txs.unshift({ id: String(Date.now()) + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Resgate', status: 'paid', refInvId: i.id });
-  if (lucro > 0) db.txs.unshift({ id: String(Date.now()) + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid', refInvId: i.id });
+  if (capital > 0) db.txs.unshift({ id: uid('tx') + '_cap', type: 'income', desc: `Retorno capital ${i.nome}`, amount: capital, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Resgate', status: 'paid', refInvId: i.id });
+  if (lucro > 0) db.txs.unshift({ id: uid('tx') + '_luc', type: 'income', desc: `Lucro ${i.nome}`, amount: lucro, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Investimento', status: 'paid', refInvId: i.id });
   i.capital = Math.round(((Number(i.capital) || 0) - capital) * 100) / 100;
   i.aReceber = Math.max(0, Math.round(((Number(i.aReceber) || 0) - valor) * 100) / 100);
   i.status = i.aReceber > 0 ? 'a receber' : 'recebido';
@@ -3031,7 +3031,7 @@ window.renderFinance = function() {
   const recCard = document.getElementById('fin-receber-card');
   if (recCard) recCard.classList.toggle('opacity-40', rec < 0.005);
 
-  const hide = Boolean(db.isPatrimonioHidden);
+  const hide = Boolean(db.prefs.hidePatrimonio);
   document.getElementById('fin-patrimonio').textContent = hide ? 'R$ ••••••' : money(totalBal + rec);
   document.getElementById('btn-patrimonio-eye').textContent = hide ? '🙈' : '👁️';
 
@@ -3732,7 +3732,7 @@ window.openBens = function() {
   const b = db.bens;
   const tot = b.reduce((s, x) => s + Number(x.valor || 0), 0);
   const it = b.map(x => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/60"><div class="min-w-0"><p class="text-xs font-bold truncate text-slate-800 dark:text-white">${esc(x.desc)}</p><p class="text-[10px] text-slate-500">${esc(x.cat || 'Geral')}</p></div><div class="flex items-center gap-2"><span class="text-xs font-black num-align">${money(x.valor)}</span><button type="button" onclick="delBem('${esc(x.id)}')" class="text-rose-600 font-black text-xs px-1 cursor-pointer">X</button></div></div>`).join('');
-  c.innerHTML = `<div class="flex items-center justify-between"><h3 class="text-sm font-black text-slate-900 dark:text-white">Inventario de Bens</h3><button type="button" onclick="document.getElementById('bensModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 font-black cursor-pointer">X</button></div><div class="rounded-xl p-3 text-white" style="background:linear-gradient(135deg,#065f46,#10b981)"><p class="text-[10px] uppercase font-bold text-emerald-100">Total em bens</p><p class="text-xl font-black">${money(tot)}</p></div><div class="space-y-1.5">${it || '<p class="text-center text-xs text-slate-400 py-3">Nenhum bem cadastrado.</p>'}</div><input type="text" id="bemDesc" class="field" placeholder="Ex: Notebook Dell"><div class="grid grid-cols-2 gap-2"><input type="text" id="bemValor" inputmode="decimal" class="field" placeholder="Valor R$"><select id="bemCat" class="field py-0"><option>Equipamento</option><option>Veiculo</option><option>Movel</option><option>Imovel</option><option>Outro</option></select></div><button type="button" onclick="addBem()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Adicionar bem</button>`;
+  c.innerHTML = `<div class="flex items-center justify-between"><h3 class="text-sm font-black text-slate-900 dark:text-white">Inventario de Bens</h3><button type="button" onclick="closeModal('bensModal')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 font-black cursor-pointer">X</button></div><div class="rounded-xl p-3 text-white" style="background:linear-gradient(135deg,#065f46,#10b981)"><p class="text-[10px] uppercase font-bold text-emerald-100">Total em bens</p><p class="text-xl font-black">${money(tot)}</p></div><div class="space-y-1.5">${it || '<p class="text-center text-xs text-slate-400 py-3">Nenhum bem cadastrado.</p>'}</div><input type="text" id="bemDesc" class="field" placeholder="Ex: Notebook Dell"><div class="grid grid-cols-2 gap-2"><input type="text" id="bemValor" inputmode="decimal" class="field" placeholder="Valor R$"><select id="bemCat" class="field py-0"><option>Equipamento</option><option>Veiculo</option><option>Movel</option><option>Imovel</option><option>Outro</option></select></div><button type="button" onclick="addBem()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Adicionar bem</button>`;
   m.classList.remove('hidden');
 };
 
@@ -3741,7 +3741,7 @@ window.addBem = function() {
   const desc = d ? d.value : '', val = toAmount(v ? v.value : '');
   if (!desc.trim() || !(val > 0)) return showToast('Informe descricao e valor.', false);
   if (!db.bens) db.bens = [];
-  db.bens.push({ id: String(Date.now()), desc: desc.trim(), cat: c ? c.value : 'Geral', valor: val });
+  db.bens.push({ id: uid('tx'), desc: desc.trim(), cat: c ? c.value : 'Geral', valor: val });
   persistDB(); window.openBens(); renderAdmin(); showToast('Bem adicionado.');
 };
 
@@ -3757,7 +3757,7 @@ window.openCatDetalhe = function(ym, cat) {
   const c = document.getElementById('catModalContent');
   if (!m || !c) return;
   const it = list.map(t => `<div class="flex justify-between items-center gap-2 px-3 py-2.5 rounded-xl qr-subbox"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-white truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDateTime(t.date, t.createdAt)}</p></div><p class="text-xs font-black text-rose-600 shrink-0">${money(t.amount)}</p></div>`).join('');
-  c.innerHTML = `<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">DETALHES DA CATEGORIA</p><h3 class="text-sm font-black text-slate-900 dark:text-white">${esc(cat)}</h3></div><button type="button" onclick="document.getElementById('catModal').classList.add('hidden')" class="w-8 h-8 rounded-xl qr-pill font-black cursor-pointer">✕</button></div><p class="text-[11px] font-bold text-slate-500">${list.length} lançamento(s) · total <span class="text-rose-500 font-black">${money(tot)}</span></p><div class="space-y-1.5">${it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>'}</div>`;
+  c.innerHTML = `<div class="flex justify-between items-center"><div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">DETALHES DA CATEGORIA</p><h3 class="text-sm font-black text-slate-900 dark:text-white">${esc(cat)}</h3></div><button type="button" onclick="closeModal('catModal')" class="w-8 h-8 rounded-xl qr-pill font-black cursor-pointer">✕</button></div><p class="text-[11px] font-bold text-slate-500">${list.length} lançamento(s) · total <span class="text-rose-500 font-black">${money(tot)}</span></p><div class="space-y-1.5">${it || '<p class="p-4 text-center text-xs text-slate-400">Nada aqui.</p>'}</div>`;
   m.classList.remove('hidden');
 };
 
@@ -3789,9 +3789,10 @@ function getActiveBellNotifs() {
     }
   });
   (db.orders || []).forEach(o => {
-    if (o.isFinalized || !o.entrega || o.entrega > hoje) return;
+    const dataPed = String(o.entrega || o.saida || o.date || '').slice(0, 10);
+    if (o.isFinalized || !dataPed || dataPed > hoje) return;
     if (o.notifReadDue === hoje) return;
-    items.push({ key: 'ord:' + o.id, kind: 'order', id: o.id, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: o.entrega === hoje ? 'Prevista para hoje' : `Previsão ${fmtDate(o.entrega)}`, amount: calcOrder(o).fat, color: 'text-blue-400' });
+    items.push({ key: 'ord:' + o.id, kind: 'order', id: o.id, title: `Entrega #${o.pedido} · ${o.cliente}`, sub: dataPed === hoje ? 'Prevista para hoje' : `Previsão ${fmtDate(dataPed)}`, amount: calcOrder(o).fat, color: 'text-blue-400' });
   });
   return items;
 }
@@ -4312,4 +4313,3 @@ function initApp() {
 </script>
 </body>
 </html>
-</body>
