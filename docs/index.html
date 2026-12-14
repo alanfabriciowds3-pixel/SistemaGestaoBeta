@@ -1240,7 +1240,9 @@ window.importJSON = e => {
         db.prefs.migratedNov2026_v1 = true;
         reconcileOwnTransfers();
         persistDB();
+        preloadedRawDB = JSON.parse(JSON.stringify(db));
         loadDB();
+        renderAll();
         currentTab = 'quick';
         window.switchTab('quick');
         showToast('Backup importado com sucesso!');
