@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestao-raiz-offline-v10';
+const CACHE_NAME = 'gestao-raiz-offline-v11';
 const CORE = ['./index.html', './manifest.json', './icone.svg'];
 
 self.addEventListener('install', event => {
